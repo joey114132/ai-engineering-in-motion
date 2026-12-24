@@ -53,10 +53,10 @@
   "question": "Why report accuracy per group and not only the overall number?",
   "options": [
    "Groups are faster to compute",
-   "The average can hide a group the model serves badly",
-   "Overall accuracy is always wrong"
+   "Overall accuracy is always wrong",
+   "The average can hide a group the model serves badly"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "A small weak group barely moves the average, so 0.70 for ko hides inside 0.91."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "What makes a risk register row complete?",
   "options": [
-   "A control in the repo, an owner role, a review date and a NIST function",
+   "A signature from a manager",
    "A long description of the risk",
-   "A signature from a manager"
+   "A control in the repo, an owner role, a review date and a NIST function"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "register_gaps flags a row that lacks any of those four fields."
  }
 ]

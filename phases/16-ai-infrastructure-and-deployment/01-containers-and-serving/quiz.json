@@ -5,10 +5,10 @@
   "question": "A server needs 25 ms per request and requests arrive faster than 40 per second. What happens to the line?",
   "options": [
    "It stays the same length",
-   "It grows without end",
-   "It empties itself"
+   "It empties itself",
+   "It grows without end"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The server can finish at most 40 requests per second, so any faster arrival rate adds to the line and never lets it shrink."
  },
  {
@@ -17,10 +17,10 @@
   "question": "Why does batching raise the number of requests served per second?",
   "options": [
    "Each request needs less compute inside the model",
-   "The setup cost of a call is shared by every request in the batch",
-   "Requests skip the queue"
+   "Requests skip the queue",
+   "The setup cost of a call is shared by every request in the batch"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Each call pays 20 ms of setup once. Sharing it across a batch of 8 means each request pays only an eighth of it."
  },
  {

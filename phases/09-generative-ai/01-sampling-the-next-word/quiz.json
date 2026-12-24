@@ -1,9 +1,9 @@
 [
  {"id": 1, "stage": "pre", "question": "A model always takes its most likely next word. What tends to happen?",
-  "options": ["The text loops and repeats", "The text becomes random", "The model stops"], "answer": 0,
+  "options": ["The model stops", "The text becomes random", "The text loops and repeats"], "answer": 2,
   "explanation": "Greedy decoding has no chance to leave a likely loop, so phrases like 'the cat the cat' repeat."},
  {"id": 2, "stage": "check", "question": "With the lesson's eight scores, how many words does top-p 0.9 keep?",
-  "options": ["Four", "Five", "Eight"], "answer": 1,
+  "options": ["Four", "Eight", "Five"], "answer": 2,
   "explanation": "The top four reach 0.890, which is under 0.9. The fifth brings the total to 0.957, so five words are kept."},
  {"id": 3, "stage": "check", "question": "After top-p keeps five words, why are the kept probabilities divided by 0.957?",
   "options": ["To make them add up to one again", "To lower the temperature", "To drop the largest word"], "answer": 0,

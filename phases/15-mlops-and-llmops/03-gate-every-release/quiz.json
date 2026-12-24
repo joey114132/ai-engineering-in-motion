@@ -16,11 +16,11 @@
   "stage": "check",
   "question": "The majority-tuned candidate has overall 0.795 against a baseline of 0.787. Why is it blocked?",
   "options": [
-   "Its rare slice fell from 0.738 to 0.625",
+   "Its common slice fell",
    "Its overall score is too high",
-   "Its common slice fell"
+   "Its rare slice fell from 0.738 to 0.625"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "The average rose a little, but the rare slice dropped by 0.113, far more than the 0.03 allowed. The average hid the damage."
  },
  {
@@ -29,10 +29,10 @@
   "question": "What does run_ci return for a blocked candidate?",
   "options": [
    "0",
-   "1",
-   "The overall score"
+   "The overall score",
+   "1"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "A non-zero exit code is how CI knows to stop. The lesson returns 1 for a block and 0 for a pass."
  },
  {

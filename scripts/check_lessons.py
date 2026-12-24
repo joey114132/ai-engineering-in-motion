@@ -186,6 +186,12 @@ def check_quiz(d: Path, name: str) -> list[str]:
     return errs
 
 
+def quiz_spread(answers: list[int]) -> list[str]:
+    """picking the same letter every time must not pass a round: A, B and C each hold two of the six answers"""
+    n = [answers.count(i) for i in range(3)]
+    return [] if n == [2, 2, 2] else [f"quiz answers sit at A {n[0]}, B {n[1]}, C {n[2]}: want 2 each"]
+
+
 def check_motion(d: Path) -> list[str]:
     """the lesson's moving pictures: the clip script (scripts/build_clips.py renders it), a caption per language"""
     errs = [] if (d / "code" / "clip.py").exists() else ["missing code/clip.py"]
@@ -201,6 +207,10 @@ def check_motion(d: Path) -> list[str]:
     except json.JSONDecodeError as e:
         return errs + [f"fun.json invalid: {e}"]
     errs += [f"fun.json {lang}.clip caption is empty" for lang in ("en", "ko") if not str((fun.get(lang) or {}).get("clip", "")).strip()]
+    for lang in ("en", "ko"):   # the Build It box leaves the reader at the repo root, so a mission command must work from there
+        for path in re.findall(r"python3 (\S+\.py)", str((fun.get(lang) or {}).get("mission", ""))):
+            if not (ROOT / path).exists():
+                errs.append(f"fun.json {lang}.mission: `python3 {path}` does not run from the repo root")
     return errs
 
 
@@ -223,6 +233,7 @@ def check_lesson(d: Path) -> list[str]:
         b = [x["answer"] for x in json.loads((d / "quiz.ko.json").read_text())]
         if a != b:
             errs.append("quiz answers differ between en and ko")
+        errs += quiz_spread(a)
     return errs
 
 

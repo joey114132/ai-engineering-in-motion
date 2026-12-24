@@ -16,11 +16,11 @@
   "stage": "check",
   "question": "레슨에서 첫 token 전에 0.3초 token마다 0.05초가 들 때 스트리밍하는 20 token 답은 글이 언제 처음 보입니까?",
   "options": [
-   "0.35초",
    "1.30초",
+   "0.35초",
    "0.05초"
   ],
-  "answer": 0,
+  "answer": 1,
   "explanation": "0.3 + 0.05 = 0.35초입니다. 답 전체는 0.3 + 20 x 0.05 = 1.30초가 필요합니다."
  },
  {
@@ -28,11 +28,11 @@
   "stage": "check",
   "question": "레슨의 형식에서 Server-Sent Event 하나의 끝을 알리는 것은 무엇입니까?",
   "options": [
-   "빈 줄",
+   "연결 닫기",
    "쉼표",
-   "연결 닫기"
+   "빈 줄"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "event는 data 줄 한 줄 이상 뒤에 빈 줄이 붙습니다."
  },
  {
@@ -52,11 +52,11 @@
   "stage": "post",
   "question": "답이 스트리밍되는 동안에도 client가 서버로 메시지를 보내야 합니다. 어느 전송 방식이 맞습니까?",
   "options": [
-   "WebSocket",
    "Server-Sent Events",
+   "WebSocket",
    "둘 다 안 된다"
   ],
-  "answer": 0,
+  "answer": 1,
   "explanation": "Server-Sent Events는 한 방향입니다. WebSocket은 연결이 열려 있어 양쪽으로 메시지를 보냅니다."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "답이 20 token에서 100 token으로 길어집니다. 스트리밍할 때 first-token wait는 어떻게 됩니까?",
   "options": [
-   "0.35초로 그대로다",
+   "0으로 줄어든다",
    "5.30초로 늘어난다",
-   "0으로 줄어든다"
+   "0.35초로 그대로다"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "첫 token은 여전히 시작 지연에 token 하나만 더하면 됩니다. 답 전체를 기다리면 5.30초가 걸립니다."
  }
 ]

@@ -15,6 +15,6 @@
   "options": ["Nothing, since 8 bits is plenty", "Sets a coarse step from the 30, so the small weights round badly", "Drops the 30"], "answer": 1,
   "explanation": "The step is the largest weight divided by 127, about 0.236, so small weights lose precision. The mean error is 0.061."},
  {"id": 6, "stage": "post", "question": "What repairs the outlier problem in the lesson?",
-  "options": ["Using a separate step for each block of 64 weights", "Rounding to fewer bits", "Training LoRA longer"], "answer": 0,
+  "options": ["Training LoRA longer", "Rounding to fewer bits", "Using a separate step for each block of 64 weights"], "answer": 2,
   "explanation": "Each block gets its own step, so the outlier only coarsens its own block. The mean error drops to 0.0085."}
 ]

@@ -65,10 +65,10 @@
   "question": "Your training loss rises step after step. What is the first thing to try?",
   "options": [
    "Raise the learning rate",
-   "Lower the learning rate",
-   "Add more settings"
+   "Add more settings",
+   "Lower the learning rate"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "A loss that grows means each step overshoots. A smaller lr brings the step back under the limit."
  }
 ]

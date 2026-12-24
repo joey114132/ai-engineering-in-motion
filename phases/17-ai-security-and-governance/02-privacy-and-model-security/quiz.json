@@ -41,10 +41,10 @@
   "question": "Which kind of personal data can the lesson's patterns not catch?",
   "options": [
    "Email addresses",
-   "Names and street addresses",
-   "Phone numbers"
+   "Phone numbers",
+   "Names and street addresses"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "A name or address has no fixed shape, so patterns miss it. A tool that reads meaning is needed."
  },
  {

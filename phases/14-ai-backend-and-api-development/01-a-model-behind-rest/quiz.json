@@ -17,10 +17,10 @@
   "question": "Which code does the lesson's API return for a body that is not valid JSON?",
   "options": [
    "404",
-   "400",
-   "422"
+   "422",
+   "400"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The body cannot even be parsed, so it is a 400. A 422 is for valid JSON of the wrong shape."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "Why does the lesson test `handle` as a plain function before using a real server?",
   "options": [
-   "It needs no network, so tests are fast and exact",
+   "The function is faster than HTTP",
    "Servers cannot be tested",
-   "The function is faster than HTTP"
+   "It needs no network, so tests are fast and exact"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "A pure function of method, path and body is easy to check. One test then confirms the socket layer gives the same status."
  }
 ]

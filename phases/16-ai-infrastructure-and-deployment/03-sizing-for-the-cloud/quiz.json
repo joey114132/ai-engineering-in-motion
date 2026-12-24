@@ -5,10 +5,10 @@
   "question": "Traffic is 100 requests a second at night and 500 at noon. What does sizing for noon cost you?",
   "options": [
    "Dropped requests at noon",
-   "Money for idle machines at night",
-   "Slower code"
+   "Slower code",
+   "Money for idle machines at night"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Noon capacity is enough at noon, so nothing drops there. The cost is paying for the same machines all night."
  },
  {
@@ -53,10 +53,10 @@
   "question": "Reserving 2 instances on top of autoscaling cut the cost from 143 to 123.8. What changed in dropped requests?",
   "options": [
    "It rose",
-   "It stayed at 1.9 percent",
-   "It fell to zero"
+   "It fell to zero",
+   "It stayed at 1.9 percent"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The reserved instances replace instances the scaler would have run anyway, so capacity per hour is unchanged and only the price falls."
  },
  {

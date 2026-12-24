@@ -16,11 +16,11 @@
   "stage": "check",
   "question": "In the lesson, how does the index decide which lists to open?",
   "options": [
-   "It opens the lists whose centres are nearest the query",
+   "It opens the biggest lists",
    "It opens lists at random",
-   "It opens the biggest lists"
+   "It opens the lists whose centres are nearest the query"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "A query ranks the centres by distance and opens the nearest few lists."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "A new product line makes your recall at one probe fall. What is the cheapest fix to try first?",
   "options": [
-   "Raise the probe count and measure again",
+   "Switch to brute force at once",
    "Delete the index",
-   "Switch to brute force at once"
+   "Raise the probe count and measure again"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "More probes raise recall at a known price in work, and measuring shows if the price is acceptable."
  }
 ]

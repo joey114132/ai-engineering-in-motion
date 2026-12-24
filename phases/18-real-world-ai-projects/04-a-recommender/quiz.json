@@ -5,10 +5,10 @@
   "question": "Why compare a recommender with a 'most popular' list?",
   "options": [
    "It is the fastest model",
-   "It shows whether the model adds anything beyond what everyone likes",
-   "It is required by law"
+   "It is required by law",
+   "It shows whether the model adds anything beyond what everyone likes"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "If a model cannot beat the popularity list, personal tastes are adding nothing."
  },
  {
@@ -65,10 +65,10 @@
   "question": "What happens to a user with no likes?",
   "options": [
    "They get an empty list",
-   "They get the popularity list",
-   "They get a random list"
+   "They get a random list",
+   "They get the popularity list"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Their scores are all zero, so top_k falls back to popularity for them."
  }
 ]

@@ -4,11 +4,11 @@
   "stage": "pre",
   "question": "행렬에 vector를 곱하면 무엇이 나옵니까?",
   "options": [
-   "숫자 하나",
    "다른 vector",
+   "숫자 하나",
    "더 큰 행렬"
   ],
-  "answer": 1,
+  "answer": 0,
   "explanation": "행렬의 각 행과 vector의 내적이 출력 숫자 하나가 되므로 행마다 숫자가 하나씩 있는 새 vector가 나옵니다."
  },
  {
@@ -17,10 +17,10 @@
   "question": "행렬이 3행 2열입니다. 어떤 vector에 작용할 수 있고 무엇이 나옵니까?",
   "options": [
    "길이 3인 vector에 작용하고 길이 2인 vector가 나온다",
-   "길이 2인 vector에 작용하고 길이 3인 vector가 나온다",
-   "길이는 상관없고 길이 3인 vector가 나온다"
+   "길이는 상관없고 길이 3인 vector가 나온다",
+   "길이 2인 vector에 작용하고 길이 3인 vector가 나온다"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "각 행과 vector를 내적하므로 vector에는 열마다 숫자가 하나씩 필요하고 그 수는 2입니다. 결과에는 행마다 숫자가 하나씩 있으므로 3입니다."
  },
  {

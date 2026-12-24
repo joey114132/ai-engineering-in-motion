@@ -17,10 +17,10 @@
   "question": "`Sandbox.path`는 `../evil.txt`를 어떻게 처리하나요?",
   "options": [
    "폴더 옆에 쓴다",
-   "PermissionError를 낸다",
-   "쓰기를 조용히 버린다"
+   "쓰기를 조용히 버린다",
+   "PermissionError를 낸다"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "풀어낸 경로가 과제 폴더 밖이므로 호출을 소리 내어 거절합니다."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "루프에 timeout과 시도 횟수 상한을 두는 이유는 무엇인가요?",
   "options": [
-   "멈춰 버리는 패치나 끝없는 재시도가 영원히 돌지 못하게 하려고",
+   "pytest가 요구해서",
    "테스트를 색깔로 보려고",
-   "pytest가 요구해서"
+   "멈춰 버리는 패치나 끝없는 재시도가 영원히 돌지 못하게 하려고"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "패치가 멈출 수도 있고 모델이 계속 실패할 수도 있으므로 제한이 어느 쪽이든 실행을 끝냅니다."
  }
 ]

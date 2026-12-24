@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "With lr set too large, the gradient descent error grows each step. Why?",
   "options": [
-   "The data got noisier",
+   "Steps overshoot the bottom",
    "The baseline changed",
-   "Steps overshoot the bottom"
+   "The data got noisier"
   ],
-  "answer": 2,
+  "answer": 0,
   "explanation": "Each nudge jumps past the lowest point and lands higher up the other side, so the error explodes."
  }
 ]

@@ -52,11 +52,11 @@
   "stage": "post",
   "question": "Why must every loop in a graph have a max_steps cap?",
   "options": [
-   "A check that never passes would run forever",
+   "The state would grow too large to print",
    "It makes each node faster",
-   "The state would grow too large to print"
+   "A check that never passes would run forever"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "If the check never passes, nothing else stops the loop, so a cap returns control."
  },
  {
@@ -65,10 +65,10 @@
   "question": "A task is: translate a sentence, then print it. Which shape fits?",
   "options": [
    "A graph with a loop",
-   "A chain, since each step runs once",
-   "A graph with three checks"
+   "A graph with three checks",
+   "A chain, since each step runs once"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Nothing in the task can show that an earlier step fell short, so a fixed chain is enough."
  }
 ]

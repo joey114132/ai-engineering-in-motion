@@ -41,10 +41,10 @@
   "question": "What does the unpinned bot answer at turn 6?",
   "options": [
    "Your name is Mina.",
-   "I do not know your name.",
-   "Noted."
+   "Noted.",
+   "I do not know your name."
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The name message is gone from the window, so the stand-in model cannot find it."
  },
  {

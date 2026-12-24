@@ -28,11 +28,11 @@
   "stage": "check",
   "question": "Why does a pre-filter keep returning 5 results?",
   "options": [
-   "It searches only among points that already passed",
+   "It ignores the filter",
    "It asks for more results",
-   "It ignores the filter"
+   "It searches only among points that already passed"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "Every candidate passes, so the 5 nearest of them are 5 valid results as long as 5 pass."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "Your rows already live in PostgreSQL and the data is modest. Which placement fits first?",
   "options": [
-   "Add a vector column with pgvector",
+   "Store vectors in a spreadsheet",
    "Move everything to a new managed service",
-   "Store vectors in a spreadsheet"
+   "Add a vector column with pgvector"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "Keeping vectors beside the rows lets ordinary SQL filters and joins work without a second system."
  }
 ]

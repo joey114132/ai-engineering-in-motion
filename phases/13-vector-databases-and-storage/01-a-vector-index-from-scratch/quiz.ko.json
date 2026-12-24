@@ -16,11 +16,11 @@
   "stage": "check",
   "question": "레슨에서 index는 어느 list를 열지 어떻게 정합니까?",
   "options": [
-   "중심이 질의에 가장 가까운 list를 연다",
+   "가장 큰 list를 연다",
    "list를 무작위로 연다",
-   "가장 큰 list를 연다"
+   "중심이 질의에 가장 가까운 list를 연다"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "질의는 중심을 거리순으로 늘어놓고 가장 가까운 몇 개의 list를 엽니다."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "새 상품군 때문에 probe 한 번의 recall이 떨어집니다. 가장 먼저 해 볼 값싼 해결은 무엇입니까?",
   "options": [
-   "probe 수를 올리고 다시 재 본다",
+   "곧바로 전수 검색으로 바꾼다",
    "index를 지운다",
-   "곧바로 전수 검색으로 바꾼다"
+   "probe 수를 올리고 다시 재 본다"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "probe를 늘리면 알려진 일의 대가로 recall이 오르고 재 보면 그 대가가 받아들일 만한지 알 수 있습니다."
  }
 ]

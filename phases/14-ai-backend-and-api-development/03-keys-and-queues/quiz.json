@@ -4,11 +4,11 @@
   "stage": "pre",
   "question": "An API stores callers' keys. What is the safest thing to keep in the database?",
   "options": [
-   "A hash of each key",
+   "Nothing at all",
    "Each key in plain text",
-   "Nothing at all"
+   "A hash of each key"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "A hash lets the server check a key without being able to read it back, so a database leak does not hand out working keys."
  },
  {
@@ -28,11 +28,11 @@
   "stage": "check",
   "question": "What does a lease do for a job in the queue?",
   "options": [
-   "Frees the job again if its worker has not finished by the deadline",
    "Makes the job run faster",
+   "Frees the job again if its worker has not finished by the deadline",
    "Deletes the job after one try"
   ],
-  "answer": 0,
+  "answer": 1,
   "explanation": "A running job whose lease has run out can be claimed by another worker, which is how a crashed worker's job is recovered."
  },
  {
@@ -52,11 +52,11 @@
   "stage": "post",
   "question": "With the database queue, how many tries does job 3 use in the same crash?",
   "options": [
-   "2",
+   "3",
    "1",
-   "3"
+   "2"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "The first try ends in the crash. After the 5 s lease runs out, the second try finishes it."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "You set MAX_TRIES to 1 and repeat the crash. What happens to job 3?",
   "options": [
-   "It is marked dead",
    "It still finishes",
+   "It is marked dead",
    "It runs forever"
   ],
-  "answer": 0,
+  "answer": 1,
   "explanation": "After one try the limit is reached, so the next claim marks it dead. The other five jobs finish."
  }
 ]

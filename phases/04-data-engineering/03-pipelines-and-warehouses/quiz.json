@@ -17,10 +17,10 @@
   "question": "Six raw rows arrive and one amount says \"x\". How many rows does the SQL accept?",
   "options": [
    "6",
-   "5",
-   "4"
+   "4",
+   "5"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The rule keeps amounts that cast to a number above zero. \"x\" casts to zero, so one row is rejected and 5 are accepted."
  },
  {
@@ -40,11 +40,11 @@
   "stage": "check",
   "question": "What does ana's total come to across both days?",
   "options": [
-   "15",
    "19.5",
+   "15",
    "4.5"
   ],
-  "answer": 1,
+  "answer": 0,
   "explanation": "Day one is 10.5 + 4.5 = 15 and day two is 4.5. Together that is 19.5."
  },
  {
@@ -65,10 +65,10 @@
   "question": "In the warehouse, which table holds the user names?",
   "options": [
    "fact_spend",
-   "dim_user",
-   "raw_events"
+   "raw_events",
+   "dim_user"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The dimension table holds names. The fact table holds totals and points to it with a user id."
  }
 ]

@@ -5,10 +5,10 @@
   "question": "A model's inputs slowly change after launch, but the service never errors. What is this called?",
   "options": [
    "A crash",
-   "Drift",
-   "A cache miss"
+   "A cache miss",
+   "Drift"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Drift is the inputs moving away from what the model was trained on. The service keeps answering, so only a monitor can notice it."
  },
  {
@@ -53,10 +53,10 @@
   "question": "The live mean stays at 0 but the spread doubles. What does PSI do?",
   "options": [
    "Stays near zero because the mean did not move",
-   "Rises above the threshold because the shape changed",
-   "Becomes negative"
+   "Becomes negative",
+   "Rises above the threshold because the shape changed"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "PSI compares bin shares, not means. More values in the outer bins change the shares, so a wider spread raises the score."
  },
  {

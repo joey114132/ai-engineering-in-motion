@@ -40,11 +40,11 @@
   "stage": "check",
   "question": "At 200 characters there are 9 chunks. What are the recall values?",
   "options": [
-   "Both 1.00",
+   "Both 0.83",
    "0.50 and 0.83",
-   "Both 0.83"
+   "Both 1.00"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "Larger chunks keep each answer phrase whole, so both recalls reach 1.00 here."
  },
  {
@@ -53,10 +53,10 @@
   "question": "What does the answer `[warranty#0]` at the end of a reply mean?",
   "options": [
    "The reply took 0 seconds",
-   "The text came from chunk 0 of the warranty document",
-   "The warranty expired"
+   "The warranty expired",
+   "The text came from chunk 0 of the warranty document"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The tag names the source document and the chunk number the answer was read from."
  },
  {

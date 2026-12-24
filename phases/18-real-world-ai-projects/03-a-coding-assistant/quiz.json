@@ -17,10 +17,10 @@
   "question": "What does `Sandbox.path` do with `../evil.txt`?",
   "options": [
    "Writes it next to the folder",
-   "Raises PermissionError",
-   "Silently drops the write"
+   "Silently drops the write",
+   "Raises PermissionError"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The resolved path is outside the task folder, so the call is refused loudly."
  },
  {
@@ -64,11 +64,11 @@
   "stage": "post",
   "question": "Why does the loop have a timeout and an attempt cap?",
   "options": [
-   "So a hanging patch or endless retries cannot run forever",
+   "Because pytest requires it",
    "So tests run in color",
-   "Because pytest requires it"
+   "So a hanging patch or endless retries cannot run forever"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "A patch can hang and a model can keep failing. The limits end the run either way."
  }
 ]

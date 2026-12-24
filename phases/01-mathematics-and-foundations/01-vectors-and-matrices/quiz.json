@@ -4,11 +4,11 @@
   "stage": "pre",
   "question": "You multiply a matrix by a vector. What comes out?",
   "options": [
-   "A single number",
    "Another vector",
+   "A single number",
    "A bigger matrix"
   ],
-  "answer": 1,
+  "answer": 0,
   "explanation": "Each output number is one row of the matrix dotted with the vector, so you get a new vector with one number per row."
  },
  {
@@ -17,10 +17,10 @@
   "question": "A matrix has 3 rows and 2 columns. Which vector can it act on, and what comes out?",
   "options": [
    "A vector of length 3, giving a vector of length 2",
-   "A vector of length 2, giving a vector of length 3",
-   "A vector of any length, giving a vector of length 3"
+   "A vector of any length, giving a vector of length 3",
+   "A vector of length 2, giving a vector of length 3"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "Each row is dotted with the vector, so the vector needs one number per column, which is 2. The result has one number per row, which is 3."
  },
  {

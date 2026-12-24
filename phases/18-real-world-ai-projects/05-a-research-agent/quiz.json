@@ -5,10 +5,10 @@
   "question": "Who should set the maximum number of steps for a research agent?",
   "options": [
    "The model, as it sees fit",
-   "Your code, as a fixed cap",
-   "The web page being read"
+   "The web page being read",
+   "Your code, as a fixed cap"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "The model may never finish, so the limit must live in code."
  },
  {
@@ -17,10 +17,10 @@
   "question": "What does the fetch gate do with `http://169.254.169.254/latest`?",
   "options": [
    "Fetches it",
-   "Refuses it as a private address",
-   "Fetches it but hides the result"
+   "Fetches it but hides the result",
+   "Refuses it as a private address"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "169.254.x.x is a link-local address, so the gate raises PermissionError."
  },
  {
@@ -52,11 +52,11 @@
   "stage": "post",
   "question": "Why does the verifier flag the line 'Anna Roe painted it in 1950.'?",
   "options": [
-   "It is too short",
    "No saved note supports it",
+   "It is too short",
    "It uses a date"
   ],
-  "answer": 1,
+  "answer": 0,
   "explanation": "The cited url is not in the notes, so nothing backs the sentence."
  },
  {

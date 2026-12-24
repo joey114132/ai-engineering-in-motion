@@ -3,7 +3,7 @@
   "options": ["It sends the output of one command to the next command", "It runs two commands at random", "It saves the output to a file"], "answer": 0,
   "explanation": "A pipe connects the left command's output to the right command's input, so small tools can be chained."},
  {"id": 2, "stage": "check", "question": "What decides a commit's id?",
-  "options": ["The time you typed the command", "A hash of its files, its parent's id and its message", "A counter that goes up by one"], "answer": 1,
+  "options": ["The time you typed the command", "A counter that goes up by one", "A hash of its files, its parent's id and its message"], "answer": 2,
   "explanation": "Because the id is a hash of the content and the parent id, any change anywhere changes the id."},
  {"id": 3, "stage": "check", "question": "You change one character of a file. About how many of the 160 hash bits change?",
   "options": ["1", "About 80", "All 160"], "answer": 1,

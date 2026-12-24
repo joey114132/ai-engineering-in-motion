@@ -12,7 +12,7 @@
   "options": ["0", "1", "3"], "answer": 2,
   "explanation": "After the repeat is dropped, one cell is text and two are impossible numbers. All three become missing, so the count goes from 0 to 3."},
  {"id": 5, "stage": "post", "question": "Why did missing ages rise from 0 to 3 while cleaning?",
-  "options": ["Cleaning broke the data", "The problems were hiding as text and numbers", "Rows were deleted"], "answer": 1,
+  "options": ["Cleaning broke the data", "Rows were deleted", "The problems were hiding as text and numbers"], "answer": 2,
   "explanation": "\"n/a\" was just text and 410 was just a number, so nothing counted them as missing until the rules ran."},
  {"id": 6, "stage": "post", "question": "You run clean() on an already clean table. What should you get?",
   "options": ["The same table", "An empty table", "A table with more missing values"], "answer": 0,

@@ -41,10 +41,10 @@
   "question": "고정하지 않은 봇은 6번째 턴에서 뭐라고 답하나요?",
   "options": [
    "Your name is Mina.",
-   "I do not know your name.",
-   "Noted."
+   "Noted.",
+   "I do not know your name."
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "이름 메시지가 창에서 빠져서 가짜 모델이 찾을 수 없습니다."
  },
  {

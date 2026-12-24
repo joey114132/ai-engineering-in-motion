@@ -5,10 +5,10 @@
   "question": "Why write down the settings next to each run's score?",
   "options": [
    "So the log file looks complete",
-   "So you can repeat the best run later",
-   "So training runs faster"
+   "So training runs faster",
+   "So you can repeat the best run later"
   ],
-  "answer": 1,
+  "answer": 2,
   "explanation": "A score without its settings cannot be reproduced. The record lets you rebuild the run that scored best."
  },
  {
@@ -16,11 +16,11 @@
   "stage": "check",
   "question": "What does the lesson's log_run write for each run?",
   "options": [
-   "One JSON line with the settings, the scores and the data hash",
+   "Only the best score so far",
    "The whole trained model",
-   "Only the best score so far"
+   "One JSON line with the settings, the scores and the data hash"
   ],
-  "answer": 0,
+  "answer": 2,
   "explanation": "Each run appends one line holding its params, its metrics and the hash of its data, so any run can be found and compared later."
  },
  {
