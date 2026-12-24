@@ -1,8 +1,8 @@
 # Git과 셸 (Git and the Shell)
 
-> git이 역사의 어떤 변경도 알아차리는 이유를 보고 작은 셸 도구를 pipe로 잇는 법을 익힙니다.
+> git이 지난 기록이 바뀌면 바로 알아차리는 이유를 보고 작은 셸 도구를 pipe로 잇는 법을 익힙니다.
 
-**유형:** 만들기   **선수 지식:** 없음   **시간:** 약 15분
+**유형:** 만들기   **선수 지식:** Python 조금   **시간:** 약 15분
 
 ![Git과 셸 (Git and the Shell) 표지 그림](../assets/cover.jpg)
 
@@ -12,11 +12,11 @@
 
 git은 모든 쪽에 그 쪽의 내용과 바로 앞쪽의 지문을 찍어 두는 공책과 같아요. 옛날 쪽을 몰래 고치면 그 쪽의 지문이 바뀌어서 다음 쪽과 맞지 않게 되고 어긋남이 끝까지 이어져요.
 
-셸도 같은 정신으로 작은 도구를 이어 붙여요. 한 도구가 글자를 내보내면 다음 도구가 그 글자를 읽어요.
+셸도 비슷하게 작은 도구를 이어서 써요. 한 도구가 글자를 내보내면 다음 도구가 그 글자를 읽어요.
 
 ## 핵심 용어
 
-- **Commit**: 파일의 저장된 스냅샷에 바로 앞 commit을 가리키는 표시가 붙은 것입니다.
+- **Commit**: 그때의 파일을 통째로 저장한 것입니다. 바로 앞 commit이 무엇인지도 함께 적혀 있습니다.
 - **Hash**: 내용으로 계산한 고정 길이의 지문입니다. 내용이 조금만 달라도 다른 값이 나옵니다.
 - **Branch**: 한 commit을 가리키며 옮길 수 있는 이름표입니다.
 - **Shell**: bash처럼 명령을 입력하는 프로그램입니다.
@@ -24,7 +24,7 @@ git은 모든 쪽에 그 쪽의 내용과 바로 앞쪽의 지문을 찍어 두�
 
 ## 문제
 
-지난달에 학습시킨 모델이 오늘 것보다 결과가 좋았는데 무엇이 바뀌었는지 아무도 기억하지 못합니다. 프로젝트가 모든 버전을 남기고 아무것도 바뀌지 않았음을 어떻게 보일 수 있을까요?
+지난달에 학습시킨 모델이 오늘 것보다 결과가 좋았는데 무엇이 바뀌었는지 아무도 기억하지 못합니다. 프로젝트가 모든 버전을 남기고 옛 버전을 아무도 몰래 고치지 않았다는 것을 어떻게 보일 수 있을까요?
 
 ## 개념
 
@@ -44,7 +44,7 @@ AI 작업은 코드와 데이터와 설정이 계속 바뀌므로 몰래 고쳐 
 
 ![글자 하나를 고칠 때 바뀌는 해시 비트](../assets/fig-hash-bits.gif)
 
-*글자 하나를 고치면 160비트 중 절반쯤이 뒤집힙니다.*
+*글자 하나를 고치면 0 또는 1인 칸 160개(160비트) 중 절반쯤이 뒤집힙니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,24 +56,53 @@ commit의 id에는 파일들과 부모의 id가 들어갑니다. 그래서 네 �
 
 ## 만들기
 
-commit은 파일 id와 부모 id와 메시지를 해시합니다. 같은 파일이 두 commit에 있어도 id가 같으므로 한 번만 저장됩니다.
+명령은 [git](https://git-scm.com/downloads)을 설치한 뒤 Terminal(macOS, Linux)이나 Git Bash(Windows)에 입력합니다.
+
+commit의 id는 파일 id, 부모 id, 메시지를 합쳐 만든 지문입니다. 같은 파일이 두 commit에 있어도 id가 같으므로 한 번만 저장됩니다.
 
 ```python
-def blob_id(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"hello"
+    # header "blob <length>" + a zero byte (\0) + the content; %d becomes the length
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # the fingerprint as 40 letters and digits
 ```
 
-`Repo.commit`과 `log`와 `checkout`과 `diff`가 그 위에 올라가고 `uniq_count`는 `sort | uniq -c`가 하는 일을 합니다. 여기의 commit 글은 단순화한 것이라 파일 id만 git과 같습니다.
+`Repo.commit`, `log`, `checkout`, `diff`는 이 함수를 바탕으로 만들고 `uniq_count`는 `sort | uniq -c`가 하는 일을 합니다. 여기의 commit 글은 단순화한 것이라 파일 id만 git과 같습니다.
+
+`replay`는 (파일, 메시지) 쌍의 list를 차례로 commit합니다.
+
+```python
+h = [({"a.txt": "v1\n"}, "init"),
+     ({"a.txt": "v1\n", "b.txt": "data\n"}, "add data"),
+     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]  # the mission changes only "tune"
+print([i[:7] for i in replay(h)])  # ['f2246f5', '3b4830b', '143a16c']
+```
 
 ```bash
 cd ai-engineering-roadmap-guide
 python3 -m pytest phases/02-programming-fundamentals/03-git-and-the-shell -q
-python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py
+python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py  # hello blob: ce013625030ba8dba906f756967f9e9ca394464a
+```
+
+이제 진짜 git과 pipe를 써 보세요.
+
+```bash
+mkdir -p ~/demo && cd ~/demo     # a new practice folder
+pwd                             # shows the folder you are in
+git init                        # start a history here
+git config user.name "You"      # name and email for this folder only
+git config user.email "you@example.com"
+echo hello > notes.txt          # make a file
+ls                              # list the files
+git add notes.txt               # stage it
+git commit -m "first note"      # seal it
+git log --oneline               # show the history
+printf "ERROR a\nok\nERROR b\nERROR a\n" > run.log   # a small log
+grep ERROR run.log | sort | uniq -c                    # 2 ERROR a, 1 ERROR b
 ```
 
 ## 실제 도구로 보기
 
-진짜 git은 `git log`와 `git diff`와 `git checkout`으로 같은 일을 합니다. 셸에서 `grep ERROR run.log | sort | uniq -c`를 해 보세요.
+진짜 git은 `git log`와 `git diff`와 `git checkout`으로 같은 일을 합니다.
 
 Sources: [Pro Git](https://git-scm.com/book/en/v2),
 [The Linux Command Line](https://linuxcommand.org/tlcl.php).

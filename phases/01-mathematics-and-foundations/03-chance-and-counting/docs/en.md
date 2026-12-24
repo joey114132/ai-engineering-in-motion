@@ -2,7 +2,7 @@
 
 > Turn a question about chance into two counts, and see why a good test can still be wrong.
 
-**Type:** Build   **Prerequisites:** high-school algebra   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** high-school algebra, a little Python   **Time:** ~15 minutes
 
 ![Cover illustration for Chance and Counting](../assets/cover.jpg)
 
@@ -32,7 +32,7 @@ Many AI systems score or flag things, so you must know what a flag means when th
 
 [![Running estimate of spam share among flagged mail settling](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each email is random, so the estimate wobbles first and then settles near the exact value.*
+*Random emails make the estimate wobble, then settle near the exact value.*
 
 ![Two dice counted to get one sixth](../assets/diagram-two-counts.gif)
 
@@ -40,11 +40,11 @@ Many AI systems score or flag things, so you must know what a flag means when th
 
 ![Ten thousand emails split into flagged piles](../assets/diagram-flagged-pile.gif)
 
-*Flagged mail is mostly good mail, because good mail is far more common.*
+*Good mail is far more common, so only about 29% of flagged mail is spam.*
 
 ![Flagged spam share against the base rate for two filters](../assets/fig-flagged-share.gif)
 
-*A rarer event makes a flag mean less, and a pickier filter makes it mean more.*
+*Rarer spam makes a flag less trustworthy; a pickier filter, more trustworthy.*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,17 +56,35 @@ For 10,000 emails, 200 are spam and 198 of them are flagged. Of 9,800 good email
 
 ## Build It
 
-`comb` multiplies the top of the fraction and divides by the bottom. `counts` pictures n emails, and `bayes` gives the same answer from probabilities.
+`comb(n, k)` (the picture calls it `choose`) counts the ways to pick k of n.
 
 ```python
+count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): 36 rolls of two dice, 6 sum to 7
+comb(5, 2)  # (5 * 4) / (2 * 1) = 10
+```
+
+```python
+# 10,000 emails: 200 spam (2%) and 9,800 good
+# flagged: 99% of 200 = 198 spam, 5% of 9,800 = 490 good
+198 / (198 + 490)  # 198 / 688 = 0.2878, about 29% spam
+198 / (198 + 49)   # only 0.5% of good mail flagged (49): about 0.80
+```
+
+`counts` splits n emails into four piles, and `bayes` gives the same share from probabilities.
+
+```python
+# prior: share of mail that is spam (base rate); tpr: share of spam flagged; fpr: share of good mail flagged
 def bayes(prior, tpr, fpr):
     return prior * tpr / (prior * tpr + (1 - prior) * fpr)
 
 def simulate(n, prior, tpr, fpr, seed=0):  # share of spam among flagged mail so far
-    ...
+    ...  # in main.py: draw each email, count the flagged ones, store the spam share
+
+# the line in main.py that the mission changes: the first number in bayes is the base rate
+print(counts(10_000, 0.02, 0.99, 0.05), "exact", round(bayes(0.02, 0.99, 0.05), 4))
 ```
 
-`simulate` streams random emails with a seeded generator. A test checks that it settles within 0.03 of `bayes`.
+`simulate` makes random emails one by one, the same ones each run. A test checks it ends within 0.03 of `bayes`.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -76,7 +94,7 @@ python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.p
 
 ## Use It
 
-`math.comb` and `random` do this in the standard library, and NumPy samples whole arrays at once. Compare `comb` with `math.comb`.
+The standard library has `math.comb` and `random`; NumPy samples whole arrays. Compare `comb` with `math.comb`.
 
 Sources: [Dive into Deep Learning, probability](https://d2l.ai/chapter_preliminaries/probability.html),
 [Mathematics for Computer Science](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf).
@@ -87,6 +105,6 @@ Sources: [Dive into Deep Learning, probability](https://d2l.ai/chapter_prelimina
 
 ## Exercises
 
-1. Compute `bayes(0.5, 0.99, 0.05)` before running it. Say whether the flag means more or less.
+1. Compute `bayes(0.5, 0.99, 0.05)` before running it. Is a flagged email now more or less likely to be spam than before?
 2. Use `count_outcomes(3, ...)` to count the rolls of three dice that sum to 10.
 3. Change `fpr` to 0.005 in `simulate` and compare its last value with `bayes`.

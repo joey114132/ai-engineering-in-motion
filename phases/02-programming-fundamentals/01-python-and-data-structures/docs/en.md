@@ -2,7 +2,7 @@
 
 > Count what matters in a pile of data with a dict, a heap and a small class, and see why the structure sets the speed.
 
-**Type:** Build   **Prerequisites:** none   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** basic Python (variables, functions, loops)   **Time:** ~15 minutes
 
 ![Cover illustration for Python and Data Structures](../assets/cover.jpg)
 
@@ -12,14 +12,14 @@
 
 A dict finds an item by its key in one jump, like a coat-check desk that hands over your coat for a ticket. A list is the rack: you pass every hanger until a tag matches.
 
-So counting words with a dict stays quick as the text grows. A heap then keeps only the best few counts at hand, and the weakest of them is the next to leave.
+So counting words with a dict stays quick as the text grows. A heap then keeps only the best few counts, and the weakest of them is the next to leave.
 
 ## Key Terms
 
 - **List**: items stored in order. Finding one means checking them one by one.
 - **Dict**: a table from keys to values. Finding a key takes about one step, however big it gets.
 - **Heap**: a list arranged so the smallest item is always first. Adding or removing one is fast.
-- **Dataclass**: a Python class for a bundle of named fields, with the boilerplate written for you.
+- **Dataclass**: a Python class for a bundle of named fields, with the setup code written for you.
 - **Big-O**: how the number of steps grows as the data grows. Constant means it does not.
 
 ## The Problem
@@ -28,11 +28,11 @@ A model's training text has millions of words, and you want the most common few.
 
 ## The Concept
 
-Every AI data job counts, ranks or looks something up, and the right structure keeps it fast as data grows.
+AI data jobs count, rank and look things up. The right structure keeps them fast.
 
 [![Word bars growing and trading places as words arrive](../assets/clip.gif)](../assets/clip.mp4)
 
-*Bars grow with each arriving word, and a word that overtakes another takes its row.*
+*A word that overtakes another takes its row.*
 
 ![Words flow through a dict and a heap to the top 3](../assets/diagram-words-to-top-k.gif)
 
@@ -44,7 +44,7 @@ Every AI data job counts, ranks or looks something up, and the right structure k
 
 ![Steps to find one item as data grows](../assets/fig-list-vs-dict.gif)
 
-*The list search grows with the data, and the dict stays at 1 step.*
+*Only the list search grows with the data.*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,7 +56,17 @@ A list holding 1000 items needs up to 1000 comparisons, and a dict needs 1 looku
 
 ## Build It
 
-`count_words` uses a dict. `Entry` is a frozen dataclass whose order says which entry is weaker. The heap swaps an added item up while it is smaller than its parent.
+`Entry` is a frozen dataclass: a word and its count.
+The smaller count is weaker. On ties, the alphabetically earlier word wins.
+
+```python
+TEXT = ("the model reads the text and the model writes the text then the user reads "
+        "the answer and the model learns from the text")
+print("top 3:", top_k(TEXT.split(), 3))  # the mission changes this 3
+# top 3: [('the', 8), ('model', 3), ('text', 3)]
+```
+
+The heap swaps an added item up while it is smaller than its parent. The children of slot `i` are slots `2i+1` and `2i+2`, so slot 1 has children 3 and 4.
 
 ```python
 def push(self, x):
@@ -68,7 +78,7 @@ def push(self, x):
         i = (i - 1) // 2
 ```
 
-`top_k` pushes each word's entry and pops the weakest whenever the heap holds more than k.
+`top_k` pops the weakest whenever the heap exceeds k.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -78,17 +88,17 @@ python3 phases/02-programming-fundamentals/01-python-and-data-structures/code/ma
 
 ## Use It
 
-The standard library has `collections.Counter` and `heapq`. Compare `Heap` with `heapq.heappush` and `top_k` with `Counter.most_common`.
+Compare `Heap` with `heapq.heappush` and `top_k` with `collections.Counter.most_common`.
 
 Sources: [The Python Tutorial](https://docs.python.org/3/tutorial/),
 [heapq](https://docs.python.org/3/library/heapq.html).
 
 ## Ship It
 
-`outputs/skill-pick-a-structure.md` picks a list, dict, set or heap for a counting, lookup or ranking job.
+`outputs/skill-pick-a-structure.md` picks a list, dict, set or heap for a job.
 
 ## Exercises
 
 1. Add a second `top_k` call with k equal to 1 and say which word it returns.
 2. Make `Entry` rank ties by the later alphabet word instead, and see which of model and text wins.
-3. Time `scan_steps` against `word in counts` for 100,000 words and describe the gap.
+3. In `code/main.py`, build `counts = count_words([f"w{i}" for i in range(100_000)])`. Then use `timeit` to compare `scan_steps(list(counts.items()), "w99999")`, which checks a list pair by pair, with `"w99999" in counts`.

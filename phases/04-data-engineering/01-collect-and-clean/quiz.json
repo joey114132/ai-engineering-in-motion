@@ -16,5 +16,5 @@
   "explanation": "\"n/a\" was just text and 410 was just a number, so nothing counted them as missing until the rules ran."},
  {"id": 6, "stage": "post", "question": "You run clean() on an already clean table. What should you get?",
   "options": ["The same table", "An empty table", "A table with more missing values"], "answer": 0,
-  "explanation": "Cleaning is idempotent, so a second run changes nothing. That makes a pipeline safe to rerun."}
+  "explanation": "Cleaning twice gives the same table as cleaning once (this is called idempotent), so a pipeline is safe to rerun."}
 ]

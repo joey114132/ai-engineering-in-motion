@@ -2,7 +2,7 @@
 
 > See what a matrix does to every point, and find the directions it never turns.
 
-**Type:** Build   **Prerequisites:** high-school algebra   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** high-school algebra, a little Python   **Time:** ~15 minutes
 
 ![Cover illustration for Vectors and Matrices](../assets/cover.jpg)
 
@@ -24,11 +24,11 @@ Most arrows get longer and tilt toward the pull. An arrow lying exactly along th
 
 ## The Problem
 
-A neural network layer turns the list of numbers for a word into another list. That layer is a matrix. What does a given matrix do, without trying every input?
+A neural network turns numbers into new numbers in steps called layers. Here a layer is a matrix. What does it do, without trying every input?
 
 ## The Concept
 
-A layer is a matrix, so what a matrix does to arrows is what a layer does to data.
+What a matrix does to arrows, a layer does to data.
 
 [![A grid pulled along one diagonal by a matrix](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -44,21 +44,29 @@ A layer is a matrix, so what a matrix does to arrows is what a layer does to dat
 
 ![Turn and stretch against input direction](../assets/fig-turn-and-stretch.gif)
 
-*The turn is zero at exactly two directions, where stretch is extreme.*
+*The turn is zero at exactly two directions, where stretch is largest or smallest.*
 
 <details><summary>The math (optional)</summary>
 
 A matrix times a vector is `Ax`. Applying `B` first and `A` second is the single matrix `AB`, and `AB` differs from `BA`. An eigenvector satisfies `Av = λv`.
 
-For a 2 by 2 matrix with entries a, b, c, d, the eigenvalues solve `λ² - (a+d)λ + (ad - bc) = 0`. Here `A = [[1.5, 0.5], [0.5, 1.5]]`, so `λ² - 3λ + 2 = 0` gives `λ = 2` and `λ = 1`, with eigenvectors along (1, 1) and (1, -1).
+For a 2 by 2 matrix with entries a, b, c, d, the eigenvalues solve `λ² - (a+d)λ + (ad - bc) = 0`. Here `A = [[1.5, 0.5], [0.5, 1.5]]` (one inner bracket per row), so `λ² - 3λ + 2 = 0` gives `λ = 2` and `λ = 1`, with eigenvectors along (1, 1) and (1, -1).
 
-The arrow (1, 0) is on neither line. It lands on (1.5, 0.5), turned 18.4 degrees. The determinant is 2 times 1, which is 2, so the unit square grows to area 2. Repeating `A` makes every arrow lean toward (1, 1).
+The arrow (1, 0) is on neither line. It lands on (1.5, 0.5), turned 18.4 degrees. The determinant is 2 times 1, which is 2, so the unit square grows to area 2. Repeating `A` makes arrows off both lines lean toward (1, 1).
 
 </details>
 
 ## Build It
 
-Each output number is one row dotted with the vector. Doing `B` first, then `A`, is one matrix, `matmul(A, B)`.
+Each output number is one row *dotted* with the vector: multiply matching numbers, then add.
+
+```python
+A = [[1.5, 0.5], [0.5, 1.5]]  # each inner bracket is one row
+[1.5 * 1 + 0.5 * 0, 0.5 * 1 + 1.5 * 0]  # A times [1, 0] gives [1.5, 0.5]
+# A again gives [2.5, 1.5], and again [4.5, 3.5]
+```
+
+Apply `A` again and again, and (1, 0) leans ever closer to (1, 1). Doing `B` first, then `A`, is `matmul(A, B)`, because the matrix next to the vector acts first: `A(Bx)`.
 
 ```python
 def matvec(A, x):
@@ -69,9 +77,10 @@ def matmul(A, B):
     return [[col[i] for col in cols] for i in range(len(A))]
 ```
 
-A 3 by 2 matrix times a vector of length 2 gives length 3. Other lengths raise a shape error. `eig2()` solves for the eigenvalues, then a unit eigenvector each. A pure rotation has none, so it raises an error.
+A 3 by 2 matrix turns a length 2 vector into length 3; other lengths raise a shape error. `eig2()` finds each eigenvalue and a unit eigenvector. A 90-degree turn has none, so it fails.
 
 ```python
+(a, b), (c, d) = A  # the two rows of A
 lam = (a + d) / 2 + s * math.sqrt((a + d) ** 2 / 4 - (a * d - b * c))  # s is +1 or -1
 v = [b, lam - a]  # solves (A - lam I) v = 0 when b is not zero
 ```
@@ -84,7 +93,7 @@ python3 phases/01-mathematics-and-foundations/01-vectors-and-matrices/code/main.
 
 ## Use It
 
-NumPy does this at any size: `A @ x` and `np.linalg.eig(A)`. Compare it with `eig2`. NumPy does not sort the eigenvalues and may flip a sign.
+NumPy does this at any size: `A @ x` and `np.linalg.eig(A)`. Unlike `eig2`, it does not sort eigenvalues and may flip a sign.
 
 Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eig.html),
 [Mathematics for Machine Learning](https://mml-book.github.io/).
@@ -96,5 +105,5 @@ Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/num
 ## Exercises
 
 1. Use `[[2, 0], [0, 1]]` and predict its eigenvectors before running `eig2`.
-2. Swap `A` and `B` in `matmul` and describe the change.
+2. Compare `matmul(A, B)` with `matmul(B, A)` for `B = [[2, 0], [0, 1]]`.
 3. Try `[[0, -1], [1, 0]]` and say why `eig2` raises an error.

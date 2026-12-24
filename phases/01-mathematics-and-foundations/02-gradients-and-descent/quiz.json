@@ -26,7 +26,7 @@
  {
   "id": 3,
   "stage": "check",
-  "question": "The lesson's loss bends with curvature 2 along x and 8 along y. What is the largest safe learning rate?",
+  "question": "The loss bends with curvature 2 along x and 8 along y. Where is the limit: any learning rate below it shrinks the loss, and any rate above it blows it up?",
   "options": [
    "0.1",
    "0.25",

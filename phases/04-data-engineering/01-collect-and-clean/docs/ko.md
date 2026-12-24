@@ -1,8 +1,8 @@
 # 수집과 정리 (Collect and Clean)
 
-> 데이터를 예의 바르게 모은 다음 모델이 보기 전에 이름 붙일 수 있는 규칙으로 고칩니다.
+> 사이트 규칙을 지켜 데이터를 모으고 모델에 넣기 전에 정해진 규칙으로 고칩니다.
 
-**유형:** 만들기   **선수 지식:** 기본 Python   **시간:** 약 15분
+**유형:** 만들기   **선수 지식:** 기본 Python(list, dict, 함수). 여기서는 가르치지 않습니다   **시간:** 약 15분
 
 ![수집과 정리 (Collect and Clean) 표지 그림](../assets/cover.jpg)
 
@@ -10,20 +10,20 @@
 
 ## 쉽게 말하면
 
-데이터 정리는 설문 답을 합치기 전에 설문지를 다듬는 일과 같아요. 한 학생은 나이에 "n/a"라고 적었고 다른 학생은 사람이 가질 수 없는 나이를 적었고 설문지 한 장은 두 번 제출됐어요.
+데이터 정리는 설문 답을 더해 계산하기 전에 설문지를 손보는 일과 같아요. 한 학생은 나이에 "n/a"라고 적었고 다른 학생은 사람이 가질 수 없는 나이를 적었고 설문지 한 장은 두 번 제출됐어요.
 
-시트를 그대로 합치면 두 번 낸 설문지는 두 번 세어지고 말도 안 되는 나이 때문에 평균이 끌려 올라가요. 정리 규칙은 같은 문제를 매번 같은 방식으로 고쳐서 나중에 아무도 짐작할 필요가 없게 해요.
+시트를 그대로 더하면 두 번 낸 설문지는 두 번 세어지고 말도 안 되는 나이 때문에 평균이 끌려 올라가요. 정리 규칙은 같은 문제를 매번 같은 방식으로 고쳐서 나중에 아무도 짐작할 필요가 없게 해요.
 
 ## 핵심 용어
 
 - **robots.txt**: 사이트가 자동 방문자에게 허용하는 경로를 적어 둔 파일입니다. 예의 바른 수집기는 가장 먼저 읽습니다.
 - **Duplicate**: 똑같이 반복된 행입니다. 사본을 모두 두면 사실 하나가 두 번 세어집니다.
-- **Missing value**: 쓸 수 있는 답이 없는 칸입니다. 비워 두고 0으로 바꾸지 않습니다.
+- **Missing value**: 빈 값(결측)이며 쓸 수 있는 답이 없는 칸입니다. 비워 두고 0으로 바꾸지 않습니다.
 - **Normalise**: 같은 것에 철자 하나만 씁니다. 도시 이름의 빈칸과 대소문자 차이가 하나의 이름이 됩니다.
 
 ## 문제
 
-모델은 표에 적힌 것을 실수까지 그대로 배웁니다. 이 표에는 반복된 행과 숫자 자리에 들어간 글자와 410이라는 나이와 두 도시의 철자 네 가지가 있습니다. 무엇을 바꿨는지 숨기지 않고 어떻게 고칠 수 있을까요?
+모델은 표에 적힌 것을 실수까지 그대로 배웁니다. 이 표에는 반복된 행과 숫자 자리에 들어간 글자와 410이라는 나이가 있고 두 도시 이름이 네 가지로 적혀 있습니다. 무엇을 바꿨는지 숨기지 않고 어떻게 고칠 수 있을까요?
 
 ## 개념
 
@@ -47,7 +47,7 @@
 
 <details><summary>The math (optional)</summary>
 
-원래 표는 6행입니다. 반복된 행을 지우면 5행이 남습니다. 나이 `"n/a"`와 `"410"`과 `"-1"`은 모두 결측이 되어서 결측 나이가 0에서 3으로 늘어납니다. 도시 철자 네 가지(`" Seoul"`, `"busan"`, `"SEOUL "`, `"Busan"`)는 Seoul과 Busan 두 이름으로 모입니다.
+원래 표는 6행입니다. 반복된 행을 지우면 5행이 남습니다. 나이 `"n/a"`와 `"410"`과 `"-1"`은 모두 결측이 되어서 결측 나이가 0에서 3으로 늘어납니다. 네 가지로 적힌 도시 이름(`" Seoul"`, `"busan"`, `"SEOUL "`, `"Busan"`)은 Seoul과 Busan 두 이름으로 모입니다.
 
 정리는 idempotent합니다. `clean(clean(x)) == clean(x)`이므로 pipeline을 다시 돌려도 안전합니다.
 
@@ -55,29 +55,59 @@
 
 ## 만들기
 
-가져오기 규칙은 글자이므로 네트워크 없이 시험할 수 있습니다.
+robots.txt는 글자로 된 파일이라 직접 짧게 써 놓고 인터넷 없이 확인할 수 있습니다. 페이지를 내려받은 뒤에는 `main.py`의 `titles(html)`이 `<h2>` 제목 안에 있는 링크의 글자를 읽습니다.
 
 ```python
-def can_fetch(robots_txt, url, agent="learner"):
+from urllib import robotparser  # built into Python, reads robots.txt
+
+def can_fetch(robots_txt, url, agent="learner"):  # agent: your collector's name
     rp = robotparser.RobotFileParser()
-    rp.parse(robots_txt.splitlines())
+    rp.parse(robots_txt.splitlines())  # one rule per line
     return rp.can_fetch(agent, url)
+
+rules = "User-agent: *\nDisallow: /private/"
+can_fetch(rules, "https://example.com/blog/a")     # True
+can_fetch(rules, "https://example.com/private/a")  # False
 ```
 
-정리는 순서대로 적용하는 작은 함수 네 개입니다. 읽을 수 없는 칸은 `None`이 됩니다.
+`clean(rows)`는 작은 함수 네 개를 순서대로 돌립니다. 읽을 수 없는 칸은 `None`이 됩니다. 도시 하나는 처음부터 비어 있습니다.
+`clean`은 두 번 돌려도 한 번 돌린 표와 같습니다.
 
 ```python
+RAW = [
+    {"id": 1, "age": "34", "city": " Seoul"},
+    {"id": 2, "age": "n/a", "city": "busan"},
+    {"id": 2, "age": "n/a", "city": "busan"},
+    {"id": 3, "age": "29", "city": "SEOUL "},
+    {"id": 4, "age": "410", "city": None},
+    {"id": 5, "age": "-1", "city": "Busan"},
+]
+
+def drop_duplicates(rows):
+    return [r for i, r in enumerate(rows) if r not in rows[:i]]
+
 def to_number(text):
-    try:
+    try:                 # if float() fails, run the except part
         return float(text)
     except (TypeError, ValueError):
         return None
 
 def valid_age(x):
     return x if x is not None and 0 <= x <= 120 else None
+
+def tidy_city(c):
+    return None if c is None else c.strip().title()
 ```
 
-`stages()`는 단계마다 표를 돌려주고 `metrics()`는 행과 결측 칸과 철자 수를 셉니다.
+프로그램은 원래 표와 각 단계 뒤의 개수를 출력합니다.
+
+```text
+0 {'rows': 6, 'missing_ages': 0, 'missing_cities': 1, 'spellings': 4}
+1 {'rows': 5, 'missing_ages': 0, 'missing_cities': 1, 'spellings': 4}
+2 {'rows': 5, 'missing_ages': 1, 'missing_cities': 1, 'spellings': 4}
+3 {'rows': 5, 'missing_ages': 3, 'missing_cities': 1, 'spellings': 4}
+4 {'rows': 5, 'missing_ages': 3, 'missing_cities': 1, 'spellings': 2}
+```
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -87,7 +117,7 @@ python3 phases/04-data-engineering/01-collect-and-clean/code/main.py
 
 ## 실제 도구로 보기
 
-pandas는 각 단계를 한 번에 해 줍니다. `drop_duplicates`와 `to_numeric(errors="coerce")`와 `str.strip().str.title()`입니다. 결측 개수를 `metrics()`와 비교해 보세요.
+pandas에서는 `drop_duplicates`가 반복을 지우고 `to_numeric(errors="coerce")`가 숫자가 아닌 칸을 비웁니다. `str.strip().str.title()`은 앞뒤 빈칸을 지우고 단어 첫 글자를 대문자로 바꿉니다.
 
 Sources: [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309),
 [pandas missing data](https://pandas.pydata.org/docs/user_guide/missing_data.html).

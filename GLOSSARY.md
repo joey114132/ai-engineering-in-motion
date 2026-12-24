@@ -17,7 +17,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Attention** | a weighted look at every earlier item, so distant words are one hop away. | [06-03](phases/06-deep-learning/03-memory-in-sequences/docs/en.md) |
 | **Autograd** | code that records each operation, then walks the record backward to get every gradient. | [06-04](phases/06-deep-learning/04-autograd-and-gpus/docs/en.md) |
 | **Autoscaling** | starting and stopping instances as the load changes. | [16-03](phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/docs/en.md) |
-| **Axis** | the direction an operation runs along, such as down the rows. | [03-01](phases/03-python-for-ai/01-arrays-that-think-in-bulk/docs/en.md) |
+| **Axis** | the direction an operation runs along. Axis 0 goes down the rows, giving one result per column. | [03-01](phases/03-python-for-ai/01-arrays-that-think-in-bulk/docs/en.md) |
 | **Background job** | slow work that is saved and done after the reply, so the caller is not kept waiting. | [14-03](phases/14-ai-backend-and-api-development/03-keys-and-queues/docs/en.md) |
 | **Backpropagation** | the chain rule run backward, giving every weight its share of the blame. | [06-01](phases/06-deep-learning/01-a-neural-network-from-scratch/docs/en.md) |
 | **Base rate** | how common something is before any test, such as the share of mail that is spam. | [01-03](phases/01-mathematics-and-foundations/03-chance-and-counting/docs/en.md) |
@@ -35,6 +35,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Citation** | a tag that names the document and chunk an answer came from. | [18-02](phases/18-real-world-ai-projects/02-a-knowledge-assistant/docs/en.md) |
 | **Citation check** | a test that every report line names a page and repeats that page's saved quote. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/en.md) |
 | **Classification** | predicting a category, such as pass or fail. | [05-01](phases/05-machine-learning/01-fit-a-line-draw-a-boundary/docs/en.md) |
+| **Client and server** | the client is the program that asks; the server is the program that keeps running and answers. | [03-03](phases/03-python-for-ai/03-a-first-model-behind-an-api/docs/en.md) |
 | **Clustering** | sorting items into groups by similarity, with no labels. | [05-02](phases/05-machine-learning/02-finding-groups/docs/en.md) |
 | **Column** | all the values of one named field, such as accuracy. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/en.md) |
 | **Combination** | a way to choose k things out of n when order does not matter. | [01-03](phases/01-mathematics-and-foundations/03-chance-and-counting/docs/en.md) |
@@ -48,16 +49,17 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Cosine similarity** | how closely two vectors point the same way, from -1 to 1. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/en.md) |
 | **Critic** | an agent that checks a draft against written rules and lists every broken rule. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/en.md) |
 | **Cross-validation** | rotating which slice is held out, then averaging the scores. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/en.md) |
+| **CSV** | a table saved as plain text, one row per line, with commas between cells. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/en.md) |
 | **Curvature** | how sharply the loss bends. The steepest bend caps the safe learning rate. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
 | **Data leakage** | test-row information sneaking into training, which makes scores look better than they are. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/en.md) |
 | **Data parallelism** | every GPU holds the full model and trains on its own shard. | [16-02](phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/docs/en.md) |
-| **Dataclass** | a Python class for a bundle of named fields, with the boilerplate written for you. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
+| **Dataclass** | a Python class for a bundle of named fields, with the setup code written for you. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
 | **Denoiser** | a model that guesses which part of a noisy input is noise. | [09-02](phases/09-generative-ai/02-diffusion-from-noise/docs/en.md) |
 | **Determinant** | the factor by which a matrix scales areas. Zero means the sheet is flattened. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
 | **Dict** | a table from keys to values. Finding a key takes about one step, however big it gets. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
 | **Dimension table** | a small table of names that facts point to, such as users. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/en.md) |
 | **Discount (gamma)** | how much a reward one step later is worth today. | [05-04](phases/05-machine-learning/04-learning-by-reward/docs/en.md) |
-| **Distribution** | how the values of one column are spread out. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/en.md) |
+| **Distribution** | how the values of one column are spread out. Spread is how far they usually sit from their average. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/en.md) |
 | **Drift** | a change in what the model receives compared with what it was trained on. | [15-02](phases/15-mlops-and-llmops/02-watch-for-drift/docs/en.md) |
 | **Duplicate** | a row repeated exactly. Keeping every copy makes one fact count twice. | [04-01](phases/04-data-engineering/01-collect-and-clean/docs/en.md) |
 | **Edge** | the link that says which node runs next. It can be fixed or chosen from the state. | [12-01](phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/docs/en.md) |
@@ -102,7 +104,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Hyperparameter** | a setting you choose before fitting, such as polynomial degree. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/en.md) |
 | **Idempotent** | running it twice leaves the same result as running it once. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/en.md) |
 | **Imputation** | filling a gap with a learned value, such as the median of the training rows. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/en.md) |
-| **Index** | a lookup table that finds rows by key without checking each one. | [02-02](phases/02-programming-fundamentals/02-sql-from-scratch/docs/en.md) |
+| **Index** | a lookup table built once, so a join finds each match without checking every pair. | [02-02](phases/02-programming-fundamentals/02-sql-from-scratch/docs/en.md) |
 | **Indirect injection** | an injection hidden in a web page, email or document the system retrieves, not typed by the user. | [17-01](phases/17-ai-security-and-governance/01-prompt-injection-and-guardrails/docs/en.md) |
 | **Inertia** | the total squared distance from points to their centre. | [05-02](phases/05-machine-learning/02-finding-groups/docs/en.md) |
 | **Instance** | one rented virtual machine that serves requests. | [16-03](phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/docs/en.md) |
@@ -140,6 +142,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Normalise** | give one thing one spelling, so stray spaces and capital letters in a city name become one name. | [04-01](phases/04-data-engineering/01-collect-and-clean/docs/en.md) |
 | **Note** | a saved record of a page address and a short quote from that page. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/en.md) |
 | **NULL** | a missing value. It is not zero, and comparisons with it are never true. | [02-02](phases/02-programming-fundamentals/02-sql-from-scratch/docs/en.md) |
+| **NumPy** | the Python library this lesson uses for arrays. Code calls it np. | [03-01](phases/03-python-for-ai/01-arrays-that-think-in-bulk/docs/en.md) |
 | **On demand** | paying by the hour, only while an instance runs. | [16-03](phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/docs/en.md) |
 | **One-hot encoding** | turning a category into one yes-or-no column per category. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/en.md) |
 | **Open weights** | a model whose trained numbers you can download and run yourself. Its license says how you may use it. | [08-03](phases/08-large-language-models/03-fine-tune-and-shrink/docs/en.md) |
@@ -209,7 +212,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Spectrogram** | a picture of how strong each pitch is in each short slice of a sound. | [09-03](phases/09-generative-ai/03-sound-video-and-mixed-inputs/docs/en.md) |
 | **Speedup** | how many times faster a step is than on one GPU. | [16-02](phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/docs/en.md) |
 | **Standardisation** | shifting a column to mean zero and spread one, so columns share one scale. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/en.md) |
-| **Standardize** | rescale each column to average zero and equal spread, so no column dominates. | [03-01](phases/03-python-for-ai/01-arrays-that-think-in-bulk/docs/en.md) |
+| **Standardize** | rescale each column to average zero and spread one. Spread means how far values usually sit from the average. | [03-01](phases/03-python-for-ai/01-arrays-that-think-in-bulk/docs/en.md) |
 | **State** | the shared notes of one run, such as the question, the answer so far and what is still missing. | [12-01](phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/docs/en.md) |
 | **Status code** | a number in the response that says how it went, such as 200 for success and 422 for a problem with the input. | [03-03](phases/03-python-for-ai/03-a-first-model-behind-an-api/docs/en.md) |
 | **Step cap** | a fixed limit on how many tool calls one run may make. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/en.md) |

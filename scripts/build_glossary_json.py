@@ -32,6 +32,10 @@ def sentence(text):
     return text[0].upper() + text[1:]
 
 
+# a common word gets its tooltip only from this lesson on: "small tools" in 02/03 are not an agent's tools
+FIRST = {"Tool": "11-00"}
+
+
 def build():
     found = {}
     for doc in sorted(ROOT.glob("phases/*/*/docs/en.md")):
@@ -50,7 +54,7 @@ def build():
             raise SystemExit(f"glossary term {name!r} is not a Key Term in any lesson")
         en, ko = found[name]
         tid = "".join(c if c.isalnum() else "-" for c in name.lower()).strip("-")
-        out.append({"id": tid, "term": name, "match": [name, *more_en, *more_ko], "en": sentence(en), "ko": ko})
+        out.append({"id": tid, "term": name, "match": [name, *more_en, *more_ko], "en": sentence(en), "ko": ko, **({"first": FIRST[name]} if name in FIRST else {})})
     return out
 
 

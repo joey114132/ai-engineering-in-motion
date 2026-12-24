@@ -2,7 +2,7 @@
 
 > Learn how a model finds its best settings by feeling the slope and stepping downhill.
 
-**Type:** Build   **Prerequisites:** high-school algebra, Vectors and Matrices   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** high-school algebra, Vectors and Matrices, a little Python   **Time:** ~15 minutes
 
 ![Cover illustration for Gradients and Descent](../assets/cover.jpg)
 
@@ -10,9 +10,9 @@
 
 ## In Plain Words
 
-Gradient descent finds a loss's lowest point by stepping downhill again and again. On a foggy hillside you feel only which way the ground tilts, and you stride farther where it is steeper.
+Gradient descent finds a loss's lowest point by stepping downhill repeatedly. On a foggy hillside you feel only which way the ground tilts, and you stride farther where it is steeper.
 
-A stride that is too long jumps over the valley floor and lands higher on the far slope. That slope is steeper, so the next jump is longer and lands higher still.
+A stride that is too long jumps over the valley floor and lands higher on the far slope. That slope is steeper, so the next jump is longer still.
 
 ## Key Terms
 
@@ -24,7 +24,7 @@ A stride that is too long jumps over the valley floor and lands higher on the fa
 
 ## The Problem
 
-A model has thousands of settings, and nobody can see the loss surface. You can only compute the loss and its slope at the spot you stand on. How do you reach the bottom with that alone?
+A model has thousands of settings, and nobody sees the whole loss surface. You only know the loss and slope where you stand. How do you reach the bottom?
 
 ## The Concept
 
@@ -32,7 +32,7 @@ Training is descent on a loss, so the learning rate decides whether a model lear
 
 [![Three paths down one valley at three step sizes](../assets/clip.gif)](../assets/clip.mp4)
 
-*Grey crawls, green arrives, orange jumps farther off with every step.*
+*Grey crawls, green arrives, orange jumps farther off.*
 
 ![The loop of measuring the slope and stepping](../assets/diagram-descent-loop.gif)
 
@@ -44,7 +44,7 @@ Training is descent on a loss, so the learning rate decides whether a model lear
 
 ![Loss against step for four learning rates](../assets/fig-loss-by-rate.gif)
 
-*The loss falls below 0.25 and blows up above it.*
+*Below lr 0.25 the loss falls; above, it blows up. Each gridline down is 1,000 times smaller.*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,9 +56,29 @@ Each step multiplies the distance from the floor by `1 - lr * c`, where c is the
 
 ## Build It
 
-The slope can be found by hand, or by nudging each number a tiny bit up and down, which works for any loss.
+```python
+CURVE = [2.0, 8.0]  # how sharply the loss bends along x and y
+
+def f(p):  # the loss, floor at (1, -0.5)
+    return CURVE[0] / 2 * (p[0] - 1) ** 2 + CURVE[1] / 2 * (p[1] + 0.5) ** 2
+
+# at (-2, 1.5) the loss is 25 and the slope is [2 * (-2 - 1), 8 * (1.5 + 0.5)] = [-6, 16]
+# one step at lr 0.1: [-2 - 0.1 * -6, 1.5 - 0.1 * 16] = [-1.4, -0.1], loss 6.4
+```
+
+Each step multiplies the y distance from the floor by `1 - lr * 8`:
 
 ```python
+1 - 0.1 * 8  #  0.2: a fifth is left
+1 - 0.3 * 8  # -1.4: lands on the other side, farther away
+```
+
+A factor between -1 and 1 shrinks it, so lr must stay below 2 divided by the steepest curvature: 2 / 8 = 0.25.
+
+Nudging finds any loss's slope:
+
+```python
+# x squared at 3: (3.01**2 - 2.99**2) / 0.02 = 6, the slope
 def num_grad(fn, p, h=1e-5):
     out = []
     for i in range(len(p)):
@@ -69,7 +89,7 @@ def num_grad(fn, p, h=1e-5):
     return out
 ```
 
-`step(p, g, lr)` moves each number against its slope, and `descend` repeats it. `lr_limit()` returns 0.25.
+`descend` repeats `step` downhill. `lr_limit()` computes that limit.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -79,7 +99,7 @@ python3 phases/01-mathematics-and-foundations/02-gradients-and-descent/code/main
 
 ## Use It
 
-Deep learning frameworks compute the slope for you with automatic differentiation, and optimizers such as SGD and Adam apply the step. Compare `num_grad` with that exact slope.
+Libraries find the slope for you and offer step rules called optimizers, such as SGD and Adam. Compare `num_grad` with the hand-worked `grad` in `code/main.py`.
 
 Sources: [Dive into Deep Learning, calculus](https://d2l.ai/chapter_preliminaries/calculus.html),
 [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980).
@@ -91,5 +111,5 @@ Sources: [Dive into Deep Learning, calculus](https://d2l.ai/chapter_preliminarie
 ## Exercises
 
 1. Change `CURVE` to `[2.0, 20.0]` and predict the new `lr_limit()`.
-2. Run `descend` from `[3.0, 3.0]` at lr 0.1 and find the step where the loss first drops below 0.001.
-3. Use `num_grad` on `lambda p: abs(p[0])` at 0 and explain why the slope is not defined there.
+2. Put `CURVE` back to `[2.0, 8.0]`, run `descend` from `[3.0, 3.0]` at lr 0.1 and find the first step with loss below 0.001.
+3. Write `def g(p): return abs(p[0])`, run `num_grad(g, [0.0])` and explain why no true slope exists there.

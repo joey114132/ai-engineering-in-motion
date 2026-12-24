@@ -5,7 +5,7 @@
  {"id": 2, "stage": "check", "question": "commit의 id는 무엇이 정할까요?",
   "options": ["명령을 입력한 시각", "하나씩 올라가는 번호", "파일과 부모 id와 메시지의 해시"], "answer": 2,
   "explanation": "id가 내용과 부모 id의 해시라서 어디든 조금만 바뀌어도 id가 바뀌어요."},
- {"id": 3, "stage": "check", "question": "파일의 글자 하나를 바꿨어요. 160개의 해시 비트 중 대략 몇 개가 바뀔까요?",
+ {"id": 3, "stage": "check", "question": "파일의 글자 하나를 바꿨어요. 0 또는 1인 해시 비트 160개 중 대략 몇 개가 바뀔까요?",
   "options": ["1개", "약 80개", "160개 전부"], "answer": 1,
   "explanation": "좋은 해시는 어떤 변경에도 비트의 절반쯤을 뒤집어서 160개 중 약 80개가 바뀌어요."},
  {"id": 4, "stage": "check", "question": "프로젝트에 commit이 4개 있어요. 첫 commit의 메시지만 고쳤어요. commit id는 몇 개 바뀔까요?",

@@ -1,8 +1,8 @@
 # SQL From Scratch
 
-> Ask a table a question with SELECT, and build WHERE, JOIN and GROUP BY yourself to see what they do.
+> Ask a table questions with SELECT, then build WHERE, JOIN and GROUP BY yourself.
 
-**Type:** Build   **Prerequisites:** none   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** a little Python   **Time:** ~15 minutes
 
 ![Cover illustration for SQL From Scratch](../assets/cover.jpg)
 
@@ -20,19 +20,19 @@ To print names beside scores, look up each number on the second sheet. Grouping 
 - **Join**: connects rows of two tables whose key columns match.
 - **Group by**: puts rows with the same value into one pile so each pile gets one result.
 - **NULL**: a missing value. It is not zero, and comparisons with it are never true.
-- **Index**: a lookup table that finds rows by key without checking each one.
+- **Index**: a lookup table built once, so a join finds each match without checking every pair.
 
 ## The Problem
 
-Your training data lives in two tables: reviews with a length, and the names of their labels. Do positive or negative reviews run longer? No single table holds the answer.
+Your training data lives in two tables: reviews with a length, and the names of their labels. Do positive or negative reviews run longer? Neither table answers that.
 
 ## The Concept
 
-Most AI data lives in tables, and four verbs answer most questions about it: filter, join, group and count.
+Most AI data lives in tables. Filter, join, group and count answer most questions.
 
 [![Reviews flying to their label piles while counts grow](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each review finds its label and drops into a pile. One review has no label and is left out.*
+*Each review drops into its label's pile; one has no label.*
 
 ![The four steps of one SELECT](../assets/diagram-select-steps.gif)
 
@@ -40,7 +40,7 @@ Most AI data lives in tables, and four verbs answer most questions about it: fil
 
 ![A join looks each row up in an index](../assets/diagram-join-lookup.gif)
 
-*Found rows are joined, and unmatched rows are dropped or kept empty.*
+*Unmatched rows are dropped or kept empty.*
 
 ![Reviews and average words per label](../assets/fig-group-by-label.gif)
 
@@ -56,27 +56,66 @@ Negative averages (31 + 40 + 35 + 28) / 4 = 33.5 and neutral (25 + 22 + 18) / 3 
 
 ## Build It
 
-`join` builds an index of the right table once, then looks each left row up in it.
-
-```python
-index = {}
-for r in right:
-    index.setdefault(r[key], []).append(r)
-for row in left:
-    out += [{**row, **r} for r in index.get(row[key], [])]
+```text
+samples (5 of 13 rows)          labels
+sid  words  label_id            label_id  name
+1    12     1                   1         positive
+2    31     2                   2         negative
+4    25     3                   3         neutral
+12   NULL   1
+13   14     9
 ```
 
-`group_stats` makes one pile per key and averages the values that are not missing. `main.py` loads the same rows into `sqlite3` so the tests can compare both.
+```sql
+SELECT l.name, COUNT(*), AVG(s.words) FROM samples s
+JOIN labels l ON s.label_id = l.label_id
+GROUP BY l.name ORDER BY l.name;
+```
+
+```text
+name      COUNT(*)  AVG(s.words)
+negative  4         33.5
+neutral   3         21.666666666666668
+positive  5         11.0
+```
+
+`COUNT(*)` counts every row, but `COUNT(words)` skips empty `words`: 5 and 4 for positive. Adding `WHERE s.words <= 20`
+before `GROUP BY` leaves neutral 1 (18.0) and positive 4 (11.0). Comparing with NULL is never true, so the row with no words is skipped.
+
+Row 13 points at label 9, which does not exist. `JOIN` (an inner join) drops it; `LEFT JOIN` keeps it with an empty name.
+
+In Python:
+
+```python
+def where(rows, keep):  # WHERE: keep the rows for which keep(row) is true
+    return [r for r in rows if keep(r)]
+
+def join(left, right, key, keep_left=False):  # left = samples, right = labels, key = "label_id"
+    index = {}
+    for r in right:  # look-up table: key value -> rows of the right table
+        index.setdefault(r[key], []).append(r)  # setdefault starts an empty list for a new key
+    out = []
+    for row in left:
+        matches = index.get(row[key], [])
+        out += [{**row, **r} for r in matches]  # {**row, **r} merges the two rows into one
+        if not matches and keep_left:  # LEFT JOIN keeps the row and leaves the right columns empty
+            out.append({**{c: None for r in right[:1] for c in r}, **row})
+    return out
+
+LABEL_OF = [1, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1, 9]  # label of each review; the mission edits the last one
+```
+
+`group_stats` averages each pile, skipping missing values. Tests compare it with real SQL in `sqlite3`.
 
 ```bash
 cd ai-engineering-roadmap-guide
 python3 -m pytest phases/02-programming-fundamentals/02-sql-from-scratch -q
-python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py
+python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py  # "sql :" is SQLite, "mine:" is our Python
 ```
 
 ## Use It
 
-Python ships SQLite as `sqlite3`, so the same query runs with no server. Compare `SQL` with `group_stats`.
+Python ships SQLite as `sqlite3`, with no server needed.
 
 Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 [the sqlite3 module](https://docs.python.org/3/library/sqlite3.html).
@@ -87,6 +126,12 @@ Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 
 ## Exercises
 
-1. Run `where` for reviews of 20 words or fewer and predict the count.
-2. Use `keep_left=True` and say which row gets an empty name.
-3. Write the SQL for the labels that have no reviews, using a LEFT JOIN from `labels`.
+1. Predict how many reviews have 20 words or fewer, then run the first line below.
+2. Run the second line and say which row has an empty name.
+3. Write SQL that lists labels with no reviews (none here), using a LEFT JOIN from `labels`.
+
+```python
+# add at the end of code/main.py
+print(len(where(SAMPLES, lambda r: r["words"] is not None and r["words"] <= 20)))  # exercise 1
+print(join(SAMPLES, LABELS, "label_id", keep_left=True))  # exercise 2
+```

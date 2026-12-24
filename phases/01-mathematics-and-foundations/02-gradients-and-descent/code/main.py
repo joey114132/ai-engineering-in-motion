@@ -4,12 +4,12 @@ CURVE = [2.0, 8.0]  # how sharply the loss bends along x and along y
 
 def f(p: list[float]) -> float:
     """The loss: a bowl whose floor is at (1, -0.5), steeper along y than along x."""
-    return (p[0] - 1) ** 2 + 4 * (p[1] + 0.5) ** 2
+    return CURVE[0] / 2 * (p[0] - 1) ** 2 + CURVE[1] / 2 * (p[1] + 0.5) ** 2
 
 
 def grad(p: list[float]) -> list[float]:
     """The slope of the loss along each axis, worked out by hand."""
-    return [2 * (p[0] - 1), 8 * (p[1] + 0.5)]
+    return [CURVE[0] * (p[0] - 1), CURVE[1] * (p[1] + 0.5)]
 
 
 def num_grad(fn, p: list[float], h: float = 1e-5) -> list[float]:

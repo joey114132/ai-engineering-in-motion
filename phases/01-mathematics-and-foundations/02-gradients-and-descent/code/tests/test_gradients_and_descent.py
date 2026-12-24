@@ -55,3 +55,11 @@ def test_the_rate_limit_is_two_over_the_steepest_curvature():
 def test_a_smaller_rate_needs_more_steps_and_an_oversized_one_never_arrives():
     assert m.steps_to(0.01) > m.steps_to(0.1) > 0
     assert m.steps_to(0.3) is None
+
+
+def test_changing_curve_reshapes_the_valley_and_moves_the_limit(monkeypatch):
+    # the mission: with the y curvature at 20 the limit drops to 0.1, and 0.24 that used to work now blows up
+    monkeypatch.setattr(m, "CURVE", [2.0, 20.0])
+    assert m.lr_limit() == 0.1 and m.grad([-2.0, 1.5]) == [-6.0, 40.0]
+    assert np.allclose(m.num_grad(m.f, [0.3, 0.7]), m.grad([0.3, 0.7]), atol=1e-5)
+    assert m.steps_to(0.24) is None and m.steps_to(0.05) is not None

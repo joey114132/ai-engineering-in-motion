@@ -13,7 +13,7 @@
   "explanation": "Length differs by 5 for email 1 and by 70 for email 2, while links are small numbers, so email 1 wins by 9.43 against 70."},
  {"id": 5, "stage": "post", "question": "After standardizing both columns, which email is nearest to email 0?",
   "options": ["Email 2", "Email 1", "Email 3"], "answer": 0,
-  "explanation": "Now 8 links count as 2.7 spreads, so email 1 is 2.68 away and email 2 only 0.57."},
+  "explanation": "The 8-link gap is now 2.7 spreads, so email 1 is 2.68 away and email 2 only 0.57."},
  {"id": 6, "stage": "post", "question": "You compute X - X.mean(axis=1) on a (6, 2) array and get an error. What fixes it?",
   "options": ["Use keepdims=True so the mean has shape (6, 1)", "Use a for loop", "Transpose X twice"], "answer": 0,
   "explanation": "The row means have shape (6,), which does not line up with (6, 2). Keeping the dimension makes it (6, 1), which stretches across the columns."}

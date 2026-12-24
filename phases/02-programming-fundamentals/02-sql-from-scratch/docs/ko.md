@@ -2,7 +2,7 @@
 
 > SELECT로 표에 질문하고 WHERE와 JOIN과 GROUP BY를 직접 만들어 무슨 일을 하는지 봅니다.
 
-**유형:** 만들기   **선수 지식:** 없음   **시간:** 약 15분
+**유형:** 만들기   **선수 지식:** Python 조금   **시간:** 약 15분
 
 ![처음부터 만드는 SQL (SQL From Scratch) 표지 그림](../assets/cover.jpg)
 
@@ -20,15 +20,15 @@ SQL 질의는 행으로 이루어진 표에 질문을 하는 것이에요. join�
 - **Join**: 두 표에서 key 열의 값이 같은 행끼리 이어 붙입니다.
 - **Group by**: 값이 같은 행을 한 더미로 모아 더미마다 결과 하나를 만듭니다.
 - **NULL**: 비어 있는 값입니다. 0이 아니며 이 값과의 비교는 참이 되지 않습니다.
-- **Index**: 행을 하나씩 확인하지 않고 key로 찾게 해 주는 찾기표입니다.
+- **Index**: 한 번 만들어 두는 찾기표입니다. join이 모든 쌍을 확인하지 않고 짝을 찾게 해 줍니다.
 
 ## 문제
 
-학습 데이터가 표 두 개에 나뉘어 있습니다. 길이가 적힌 리뷰 표와 레이블 이름 표입니다. 긍정 리뷰와 부정 리뷰 중 어느 쪽이 더 길까요? 표 하나에는 답이 없습니다.
+학습 데이터가 표 두 개에 나뉘어 있습니다. 길이가 적힌 리뷰 표와 레이블 이름 표입니다. 긍정 리뷰와 부정 리뷰 중 어느 쪽이 더 길까요? 표 하나만 봐서는 답을 알 수 없습니다.
 
 ## 개념
 
-AI 데이터는 대부분 표에 있고 거르기와 잇기와 묶기와 세기 네 가지로 대부분의 질문에 답할 수 있습니다.
+AI 데이터는 대부분 표에 있고 거르기, 잇기, 묶기, 세기 네 가지로 대부분의 질문에 답할 수 있습니다.
 
 [![리뷰가 레이블 더미로 날아가며 개수가 늘어나는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -40,7 +40,7 @@ AI 데이터는 대부분 표에 있고 거르기와 잇기와 묶기와 세기 
 
 ![join이 각 행을 index에서 찾는 방법](../assets/diagram-join-lookup.gif)
 
-*찾은 행은 이어 붙이고 짝이 없는 행은 빼거나 빈 채로 남깁니다.*
+*짝이 없는 행은 빼거나 빈 채로 남깁니다.*
 
 ![레이블마다 리뷰 수와 평균 낱말 수](../assets/fig-group-by-label.gif)
 
@@ -56,27 +56,69 @@ AI 데이터는 대부분 표에 있고 거르기와 잇기와 묶기와 세기 
 
 ## 만들기
 
-`join`은 오른쪽 표의 index를 한 번 만들고 왼쪽 행마다 그것으로 찾습니다.
+실제 표 두 개와 질의 하나입니다.
 
-```python
-index = {}
-for r in right:
-    index.setdefault(r[key], []).append(r)
-for row in left:
-    out += [{**row, **r} for r in index.get(row[key], [])]
+```text
+samples (5 of 13 rows)          labels
+sid  words  label_id            label_id  name
+1    12     1                   1         positive
+2    31     2                   2         negative
+4    25     3                   3         neutral
+12   NULL   1
+13   14     9
 ```
 
-`group_stats`는 key마다 한 더미를 만들고 비어 있지 않은 값만 평균을 냅니다. `main.py`는 같은 행을 `sqlite3`에도 넣어서 테스트가 둘을 비교합니다.
+```sql
+SELECT l.name, COUNT(*), AVG(s.words) FROM samples s
+JOIN labels l ON s.label_id = l.label_id
+GROUP BY l.name ORDER BY l.name;
+```
+
+```text
+name      COUNT(*)  AVG(s.words)
+negative  4         33.5
+neutral   3         21.666666666666668
+positive  5         11.0
+```
+
+`COUNT(*)`는 모든 행을 세고 `COUNT(words)`는 `words`가 빈 행을 빼고 셉니다. 긍정은 5와 4입니다.
+`GROUP BY` 앞에 `WHERE s.words <= 20`을 넣으면 중립 1개(18.0)와 긍정 4개(11.0)만 남습니다.
+NULL과의 비교는 참이 되지 않아서 빈 행은 빠집니다.
+
+13번 행은 없는 레이블 9를 가리킵니다. `JOIN`(inner join)은 이 행을 버리고 `LEFT JOIN`은 이름을 비운 채 남깁니다.
+
+`join`은 같은 일을 Python으로 합니다.
+
+```python
+def where(rows, keep):  # WHERE: keep the rows for which keep(row) is true
+    return [r for r in rows if keep(r)]
+
+def join(left, right, key, keep_left=False):  # left = samples, right = labels, key = "label_id"
+    index = {}
+    for r in right:  # look-up table: key value -> rows of the right table
+        index.setdefault(r[key], []).append(r)  # setdefault starts an empty list for a new key
+    out = []
+    for row in left:
+        matches = index.get(row[key], [])
+        out += [{**row, **r} for r in matches]  # {**row, **r} merges the two rows into one
+        if not matches and keep_left:  # LEFT JOIN keeps the row and leaves the right columns empty
+            out.append({**{c: None for r in right[:1] for c in r}, **row})
+    return out
+
+LABEL_OF = [1, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1, 9]  # label of each review; the mission edits the last one
+```
+
+`group_stats`는 빈 값을 건너뛰고 더미마다 평균을 냅니다. 테스트는 이 결과를 `sqlite3`의 진짜 SQL과 비교합니다.
 
 ```bash
 cd ai-engineering-roadmap-guide
 python3 -m pytest phases/02-programming-fundamentals/02-sql-from-scratch -q
-python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py
+python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py  # "sql :" is SQLite, "mine:" is our Python
 ```
 
 ## 실제 도구로 보기
 
-Python은 SQLite를 `sqlite3`로 함께 제공하므로 서버 없이 같은 질의가 돌아갑니다. `SQL`을 `group_stats`와 비교해 보세요.
+Python은 SQLite를 `sqlite3`로 함께 제공하므로 서버가 필요 없습니다.
 
 Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 [the sqlite3 module](https://docs.python.org/3/library/sqlite3.html).
@@ -87,6 +129,12 @@ Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 
 ## 연습 문제
 
-1. 20낱말 이하인 리뷰에 `where`를 돌려 개수를 예측하세요.
-2. `keep_left=True`를 쓰고 어느 행의 이름이 비는지 말하세요.
-3. `labels`에서 시작하는 LEFT JOIN으로 리뷰가 없는 레이블을 찾는 SQL을 쓰세요.
+1. 20낱말 이하인 리뷰 수를 예측한 다음 아래 첫 줄을 실행하세요.
+2. 둘째 줄을 실행하고 어느 행의 이름이 비는지 말하세요.
+3. `labels`에서 시작하는 LEFT JOIN으로 리뷰가 없는 레이블을 찾는 SQL을 쓰세요. 이 표에는 그런 레이블이 없어서 빈 결과가 나옵니다.
+
+```python
+# add at the end of code/main.py
+print(len(where(SAMPLES, lambda r: r["words"] is not None and r["words"] <= 20)))  # exercise 1
+print(join(SAMPLES, LABELS, "label_id", keep_left=True))  # exercise 2
+```

@@ -2,7 +2,7 @@
 
 > See why git can notice any change to history, and chain small shell tools with pipes.
 
-**Type:** Build   **Prerequisites:** none   **Time:** ~15 minutes
+**Type:** Build   **Prerequisites:** a little Python   **Time:** ~15 minutes
 
 ![Cover illustration for Git and the Shell](../assets/cover.jpg)
 
@@ -12,7 +12,7 @@
 
 Git works like a notebook where every page is stamped with a fingerprint of its contents and of the page before it. Change an old page secretly and its fingerprint changes, so the next page no longer matches, and the mismatch runs to the end.
 
-The shell lets you chain small tools in the same spirit. Each one prints text, and the next one reads that text.
+The shell lets you chain small tools. Each one prints text, and the next one reads that text.
 
 ## Key Terms
 
@@ -44,7 +44,7 @@ AI work changes code, data and settings constantly, so you need a history that c
 
 ![Hash bits changed by editing one character](../assets/fig-hash-bits.gif)
 
-*Editing one character flips about half of the 160 hash bits.*
+*Editing one character flips about half of the 160 hash bits (0s and 1s).*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,24 +56,53 @@ A commit's id covers its files and its parent's id. Editing commit 1 of 4 theref
 
 ## Build It
 
+Type commands in Terminal (macOS, Linux) or Git Bash (Windows), after installing [git](https://git-scm.com/downloads).
+
 A commit hashes its file ids, the parent id and the message. The same file in two commits is stored once, because its id is the same.
 
 ```python
-def blob_id(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"hello"
+    # header "blob <length>" + a zero byte (\0) + the content; %d becomes the length
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # the fingerprint as 40 letters and digits
 ```
 
 `Repo.commit`, `log`, `checkout` and `diff` build on it, and `uniq_count` does what `sort | uniq -c` does. Our commit text is simplified, so only the file ids match git.
 
+`replay` commits a list of (files, message) pairs:
+
+```python
+h = [({"a.txt": "v1\n"}, "init"),
+     ({"a.txt": "v1\n", "b.txt": "data\n"}, "add data"),
+     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]  # the mission changes only "tune"
+print([i[:7] for i in replay(h)])  # ['f2246f5', '3b4830b', '143a16c']
+```
+
 ```bash
 cd ai-engineering-roadmap-guide
 python3 -m pytest phases/02-programming-fundamentals/03-git-and-the-shell -q
-python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py
+python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py  # hello blob: ce013625030ba8dba906f756967f9e9ca394464a
+```
+
+Now try real git and a pipe:
+
+```bash
+mkdir -p ~/demo && cd ~/demo     # a new practice folder
+pwd                             # shows the folder you are in
+git init                        # start a history here
+git config user.name "You"      # name and email for this folder only
+git config user.email "you@example.com"
+echo hello > notes.txt          # make a file
+ls                              # list the files
+git add notes.txt               # stage it
+git commit -m "first note"      # seal it
+git log --oneline               # show the history
+printf "ERROR a\nok\nERROR b\nERROR a\n" > run.log   # a small log
+grep ERROR run.log | sort | uniq -c                    # 2 ERROR a, 1 ERROR b
 ```
 
 ## Use It
 
-Real git does the same with `git log`, `git diff` and `git checkout`. In a shell, try `grep ERROR run.log | sort | uniq -c`.
+Real git does the same with `git log`, `git diff` and `git checkout`.
 
 Sources: [Pro Git](https://git-scm.com/book/en/v2),
 [The Linux Command Line](https://linuxcommand.org/tlcl.php).

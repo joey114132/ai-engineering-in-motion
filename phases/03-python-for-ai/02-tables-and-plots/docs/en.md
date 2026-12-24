@@ -12,27 +12,38 @@
 
 An average is a one-line summary of a crowd. Two classes can both average the same mark while one is full of similar students and the other is split between stars and strugglers.
 
-A plot puts every student on the page, so you see the split at once. Tables hold the facts, summaries compress them, and plots check that the compression kept what matters.
+A plot puts every student on the page, so you see the split at once.
 
 ## Key Terms
 
 - **Table**: rows of records, each holding one value per named field.
+- **CSV**: a table saved as plain text, one row per line, with commas between cells.
 - **Column**: all the values of one named field, such as accuracy.
 - **Group by**: split rows by a key, such as the model name, and handle each group separately.
-- **Distribution**: how the values of one column are spread out.
+- **Distribution**: how the values of one column are spread out. Spread is how far they usually sit from their average.
 - **Histogram**: bars that count how many values fall in each equal-width range.
 
 ## The Problem
 
-Two models each ran several times and both average eighty percent accuracy. Your table has one row per run, and one score is missing. Are the models equally good?
+Two AI models took the same test several times, and accuracy is the share of right answers. Each try, or run, is one row, and both models average eighty percent. Run 17 has no score, so are the models equally good?
+
+```text
+run,model,acc
+1,A,0.77
+2,B,0.60
+3,A,0.79
+4,B,0.98
+...
+17,B,
+```
 
 ## The Concept
 
-Experiments and datasets arrive as tables, so reading, grouping and plotting them correctly is most of data analysis.
+Most data arrives as tables.
 
 [![Two equal mean bars, then each run dropping in as a dot](../assets/clip.gif)](../assets/clip.mp4)
 
-*The bars are equal. The dots show that model B alternates between low and high runs.*
+*The bars are equal. Some of model B's runs are low and others high. The axis starts at 0.5.*
 
 ![From a table to a picture](../assets/diagram-table-to-picture.gif)
 
@@ -44,7 +55,9 @@ Experiments and datasets arrive as tables, so reading, grouping and plotting the
 
 ![Mean bars against every run](../assets/fig-mean-vs-runs.gif)
 
-*Left: identical means. Right: every run, with B in two clusters.*
+*Left: identical means. Right: every run, with B in two clusters. Axes start at 0.5.*
+
+Sorted, B's scores jump from 0.63 to 0.97. That widest gap is 0.34, against 0.02 for A. Spread is 0.016 for A and 0.185 for B.
 
 <details><summary>The math (optional)</summary>
 
@@ -56,14 +69,21 @@ The widest gap between neighbouring sorted scores is 0.02 for A and 0.34 for B. 
 
 ## Build It
 
-`read_table` turns CSV text into one array per column and makes empty cells NaN. `group` collects each model's scores and drops the NaN.
+`read_table` makes one array per column. An empty cell becomes NaN, meaning "no number here". `group` drops NaN, because counting it as 0 would lower B's mean.
 
 ```python
-vals = t[col]
-return {str(k): vals[(t[by] == k) & ~np.isnan(vals)] for k in sorted(set(t[by]))}
+def group(t: dict[str, np.ndarray], by: str, col: str) -> dict[str, np.ndarray]:
+    vals = t[col]
+    return {str(k): vals[(t[by] == k) & ~np.isnan(vals)] for k in sorted(set(t[by]))}
+
+def counts(v: np.ndarray, lo: float = 0.6, hi: float = 1.0, bins: int = 8) -> np.ndarray:
+    return np.histogram(v, bins=bins, range=(lo, hi))[0]
+
+t = read_table(CSV)
+high = where(t, t["acc"] > 0.9)  # keep only the rows above 0.9
 ```
 
-`summary` gives mean and spread, `biggest_gap` finds the widest hole, and `counts` gives histogram bars.
+Call `group(t, "model", "acc")` to split by model. `summary` gives mean and spread, and `biggest_gap` finds the widest gap.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -73,7 +93,16 @@ python3 phases/03-python-for-ai/02-tables-and-plots/code/main.py
 
 ## Use It
 
-pandas reads the same table with `pd.read_csv` and groups it with `groupby`, and matplotlib draws the plot. Both are shown here as code only, so the tests do not need them.
+pandas groups the same table, and matplotlib plots it. Install both with `pip install pandas matplotlib`.
+
+```python
+import matplotlib.pyplot as plt
+import pandas as pd
+df = pd.read_csv(io.StringIO(CSV))  # add this block at the end of code/main.py, where io and CSV exist
+print(df.groupby("model")["acc"].mean())
+plt.scatter(df["model"], df["acc"])
+plt.show()
+```
 
 Sources: [pandas groupby](https://pandas.pydata.org/docs/user_guide/groupby.html),
 [matplotlib scatter](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.scatter.html).
@@ -84,6 +113,6 @@ Sources: [pandas groupby](https://pandas.pydata.org/docs/user_guide/groupby.html
 
 ## Exercises
 
-1. Change the blank score of B to 0.50 and predict B's new mean, then run it.
+1. In `code/main.py`, change the line `17,B,"""` to `17,B,0.50"""`. Predict B's new mean, then run it.
 2. Use `where` to keep only runs above 0.9 and count them per model.
-3. Use `counts` with 4 bins instead of 8 and say what is still visible.
+3. In the last line of `code/main.py`, change `counts(v)` to `counts(v, bins=4)`. What is still visible?
