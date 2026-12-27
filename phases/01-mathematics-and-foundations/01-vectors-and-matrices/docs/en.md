@@ -10,17 +10,17 @@
 
 ## In Plain Words
 
-A matrix is a rule that moves every point of a sheet at once. Pin a rubber sheet at its centre and pull two opposite corners outward. An arrow from the pin to any point follows that point.
+A matrix is a rule that moves every point of a sheet at once. Pin a rubber sheet at its centre and pull two opposite corners outward.
 
-Most arrows get longer and tilt toward the pull. An arrow lying exactly along the pull only gets longer, so it stays on its line. That arrow is an eigenvector.
+Most arrows from the pin tilt toward the pull. Arrows along the pull only get longer, and arrows straight across it stay put. Arrows that keep their line are eigenvectors.
 
 ## Key Terms
 
-- **Vector**: a list of numbers, such as a point's position or the numbers an AI model uses for a word.
-- **Matrix**: a grid of numbers that turns every input vector into an output vector by one fixed rule.
-- **Eigenvector**: a direction the matrix only stretches. The arrow comes out on the same line, never turned.
-- **Eigenvalue**: how many times longer its eigenvector comes out. A negative one also flips it.
-- **Determinant**: the factor by which a matrix scales areas. Zero means the sheet is flattened.
+- **Vector**: a list of numbers, such as (1, 0), which can be drawn as an arrow from (0, 0). AI models use long ones.
+- **Matrix**: a grid of numbers that turns one vector into another. Its lines across are rows and its lines down are columns.
+- **Eigenvector**: an arrow the matrix does not tilt. Its length may change, but it stays on the same line.
+- **Eigenvalue**: how many times longer an eigenvector becomes. Two means double, one means no change, and a negative number flips it.
+- **Determinant**: how many times larger areas become. Two means doubled, and zero means the sheet is squashed flat.
 
 ## The Problem
 
@@ -32,11 +32,35 @@ What a matrix does to arrows, a layer does to data.
 
 [![A grid pulled along one diagonal by a matrix](../assets/clip.gif)](../assets/clip.mp4)
 
-*A pinned grid is pulled along one diagonal. Green only grows, and blue tilts.*
+*Green only grows. Blue tilts.*
+
+Each row gives one number: multiply matching numbers, then add.
+
+```text
+matrix A        vector
+1.5  0.5        (1, 0)
+0.5  1.5
+
+row 1: 1.5 x 1 + 0.5 x 0 = 1.5
+row 2: 0.5 x 1 + 1.5 x 0 = 0.5
+output: (1.5, 0.5)
+```
 
 ![A layer applies one matrix to an input vector](../assets/diagram-layer-flow.gif)
 
-*One matrix acts on every vector that enters.*
+*That sum as a picture.*
+
+Now try the diagonals, then repeat `A` on (1, 0).
+
+```text
+(1, 1)  -> (2, 2)   2 times longer
+(1, -1) -> (1, -1)  no change
+
+(1, 0) -> (1.5, 0.5) -> (2.5, 1.5)
+       -> (4.5, 3.5)
+```
+
+The diagonals are eigenvectors, eigenvalues 2 and 1. The repeated arrow leans toward (1, 1).
 
 ![Arrows along two directions keep their line](../assets/diagram-eigen-cases.gif)
 
@@ -44,40 +68,32 @@ What a matrix does to arrows, a layer does to data.
 
 ![Turn and stretch against input direction](../assets/fig-turn-and-stretch.gif)
 
-*The turn is zero at exactly two directions, where stretch is largest or smallest.*
+*No turn at 45 and 135 degrees. Stretch peaks and bottoms there.*
 
 <details><summary>The math (optional)</summary>
 
-A matrix times a vector is `Ax`. Applying `B` first and `A` second is the single matrix `AB`, and `AB` differs from `BA`. An eigenvector satisfies `Av = λv`.
+An eigenvector `v` and its eigenvalue `λ` (lambda) satisfy `Av = λv`.
 
-For a 2 by 2 matrix with entries a, b, c, d, the eigenvalues solve `λ² - (a+d)λ + (ad - bc) = 0`. Here `A = [[1.5, 0.5], [0.5, 1.5]]` (one inner bracket per row), so `λ² - 3λ + 2 = 0` gives `λ = 2` and `λ = 1`, with eigenvectors along (1, 1) and (1, -1).
+For a matrix with rows (a, b) and (c, d), the eigenvalues solve `λ² - (a+d)λ + (ad - bc) = 0`. For `A` this is `λ² - 3λ + 2 = 0`, so `λ` is 2 or 1.
 
-The arrow (1, 0) is on neither line. It lands on (1.5, 0.5), turned 18.4 degrees. The determinant is 2 times 1, which is 2, so the unit square grows to area 2. Repeating `A` makes arrows off both lines lean toward (1, 1).
+The determinant is `ad - bc`. For `A` it is 1.5 x 1.5 - 0.5 x 0.5 = 2, so a square with sides of 1 grows to area 2.
 
 </details>
 
 ## Build It
 
-Each output number is one row *dotted* with the vector: multiply matching numbers, then add.
-
-```python
-A = [[1.5, 0.5], [0.5, 1.5]]  # each inner bracket is one row
-[1.5 * 1 + 0.5 * 0, 0.5 * 1 + 1.5 * 0]  # A times [1, 0] gives [1.5, 0.5]
-# A again gives [2.5, 1.5], and again [4.5, 3.5]
-```
-
-Apply `A` again and again, and (1, 0) leans ever closer to (1, 1). Doing `B` first, then `A`, is `matmul(A, B)`, because the matrix next to the vector acts first: `A(Bx)`.
+Code writes `A` as `[[1.5, 0.5], [0.5, 1.5]]`, one inner bracket per row. `B` first, then `A`, is `A(Bx)`, or `matmul(A, B)`: the matrix next to `x` acts first.
 
 ```python
 def matvec(A, x):
-    return [dot(row, x) for row in A]
+    return [dot(row, x) for row in A]  # dot: multiply matching numbers, then add
 
 def matmul(A, B):
     cols = [matvec(A, [row[j] for row in B]) for j in range(len(B[0]))]
     return [[col[i] for col in cols] for i in range(len(A))]
 ```
 
-A 3 by 2 matrix turns a length 2 vector into length 3; other lengths raise a shape error. `eig2()` finds each eigenvalue and a unit eigenvector. A 90-degree turn has none, so it fails.
+A matrix with 3 rows and 2 columns takes 2 numbers, one per column, and gives 3, one per row. Other sizes raise a shape error. `eig2()` finds each eigenvalue and a unit eigenvector. A 90-degree turn has none, so it fails.
 
 ```python
 (a, b), (c, d) = A  # the two rows of A
@@ -104,6 +120,14 @@ Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/num
 
 ## Exercises
 
-1. Use `[[2, 0], [0, 1]]` and predict its eigenvectors before running `eig2`.
-2. Compare `matmul(A, B)` with `matmul(B, A)` for `B = [[2, 0], [0, 1]]`.
-3. Try `[[0, -1], [1, 0]]` and say why `eig2` raises an error.
+1. By hand, send (1, 0), (0, 1), (1, 1) through `[[2, 0], [0, 1]]`. Which tilts?
+2. Let `B = [[0, -1], [1, 0]]`. Same place for (1, 0) with `B` then `A` as `A` then `B`?
+3. Why has `B` no eigenvector?
+
+<details><summary>Answers</summary>
+
+1. They land on (2, 0), (0, 1) and (2, 1). Only (1, 1) tilts, so the other two are eigenvectors.
+2. No. `B` then `A` gives (0.5, 1.5). `A` then `B` gives (-0.5, 1.5). Order matters.
+3. `B` turns every arrow by 90 degrees, so none keeps its line.
+
+</details>

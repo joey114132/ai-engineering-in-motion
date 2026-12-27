@@ -103,6 +103,6 @@ Sources: [pypdf](https://pypdf.readthedocs.io/en/stable/), [Sentence Transformer
 
 ## Exercises
 
-1. Set `OVERLAP` to 30 and count the split sentences again.
-2. Add a question about late fees and find its best chunk.
-3. Make `embed` ignore word order on purpose, then explain why "dog bites man" and "man bites dog" match.
+1. Set `OVERLAP` to 60 and count the split sentences and the chunks. What did it cost?
+2. Ask "what do late books cost" and find its best chunk.
+3. `embed` already ignores word order. Explain why "dog bites man" and "man bites dog" get the same vector.

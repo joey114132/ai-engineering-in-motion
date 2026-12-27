@@ -17,7 +17,7 @@ A release gate is that taste test, run by the computer before every deploy.
 ## Key Terms
 
 - **Golden set**: a fixed set of labelled examples used to score every model the same way.
-- **Baseline**: the model now in production, which every candidate must match or beat.
+- **Baseline**: the model now in production. A candidate that scores clearly worse is blocked.
 - **Slice**: a group of examples that share a trait, such as rare inputs, scored on its own.
 - **Release gate**: a check that blocks a release when a candidate scores worse than the baseline.
 - **CI**: a server that runs checks automatically whenever the code or model changes.
@@ -64,7 +64,7 @@ def gate(base, cand, rows, tol=0.01, slice_tol=0.03):
     fails = []
     if c["overall"] < b["overall"] - tol:
         fails.append(f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}")
-    return fails + [f"{s} is below baseline" for s in SLICES if c[s] < b[s] - slice_tol]
+    return fails + [f"{s} {c[s]:.3f} is below baseline {b[s]:.3f}" for s in SLICES if c[s] < b[s] - slice_tol]
 ```
 
 CI only needs an exit code. Zero lets the pipeline go on.
@@ -97,4 +97,4 @@ Sources: [GitHub Actions docs](https://docs.github.com/en/actions),
 
 1. Add a fourth candidate with cuts 0.4 and 1.0 and predict its verdict before running.
 2. Set `slice_tol` to `0.15` and say which candidate now gets through.
-3. Print which rows `flips` marks as broken for the majority-tuned candidate.
+3. `flips` only counts. Write a loop that prints the rows the baseline gets right and the majority-tuned candidate gets wrong. Expect 37.

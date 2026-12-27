@@ -96,6 +96,6 @@ Sources: [MLflow tracking](https://mlflow.org/docs/latest/ml/tracking/), [DVC ge
 
 ## 연습 문제
 
-1. 기록된 실행의 params로 `train(**params)`를 호출하고 기록된 loss와 같은지 확인하세요.
+1. 기록된 실행의 params로 `train(**params)[-1]`을 호출하고 기록된 loss와 같은지 확인하세요.
 2. `make_data`의 숫자 하나를 바꾸고 기록의 데이터 hash가 바뀌는지 확인하세요.
 3. 값이 클수록 좋은 metric도 `best_run(path, metric)`이 다루게 만드세요.

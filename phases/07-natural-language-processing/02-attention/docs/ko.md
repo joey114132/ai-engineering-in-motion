@@ -2,7 +2,7 @@
 
 > 모든 낱말이 다른 모든 낱말을 보고 무엇이 중요한지 정하게 합니다.
 
-**유형:** 만들기   **선수 지식:** 토큰과 임베딩, 순서 속의 기억   **시간:** 약 15분
+**유형:** 만들기   **선수 지식:** 토큰과 임베딩, 시퀀스 속의 기억   **시간:** 약 15분
 
 ![어텐션 (Attention) 표지 그림](../assets/cover.jpg)
 
@@ -94,4 +94,4 @@ Sources: [Attention Is All You Need](https://arxiv.org/abs/1706.03762),
 
 1. `attention`을 `scale=0`으로 돌리고 가중치가 어떻게 되는지 말하세요.
 2. `block`에서 `causal_mask`를 빼고 어떤 규칙을 깼는지 설명하세요.
-3. 위치 코드 없이 `x`의 행을 섞으면 출력에서 무엇이 바뀌는지 말하세요.
+3. `x = np.random.rand(4, 8)`과 `P = init_block(8)`을 만드세요. `x`의 행을 섞고 `attention(x, x, x)`와 `block(x, P)`에 넣으세요. 왜 `attention`의 출력은 자리만 바뀌고 `block`은 숫자까지 바뀔까요?

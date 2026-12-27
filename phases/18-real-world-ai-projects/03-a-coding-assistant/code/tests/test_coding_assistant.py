@@ -52,3 +52,9 @@ def test_median_never_passes_in_three_attempts():
 def test_pass_rates():
     runs = m.run_all()
     assert sum(r[0] for r in runs.values()) == 3 and sum(any(r) for r in runs.values()) == 5 and len(runs) == 6
+
+
+def test_a_patch_aimed_outside_the_folder_costs_an_attempt_and_the_loop_goes_on(monkeypatch):
+    buggy, test, patches = m.TASKS["add"]
+    monkeypatch.setitem(m.TASKS, "add", (buggy, test, [("../evil.txt", "x")] + patches))
+    assert m.solve("add") == [False, True]

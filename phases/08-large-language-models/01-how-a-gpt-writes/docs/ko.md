@@ -50,7 +50,7 @@ GPT의 모든 답은 반복 고리 하나라서 이 고리가 되풀이와 횡�
 temperature `T`를 쓴 softmax는 점수 `z`를 `p_i = exp(z_i / T) / sum_j exp(z_j / T)`로 바꿉니다. "the" 다음에 cat과 dog는 두 번 mat과 log는 한 번 나오므로 점수는 ln 2와 0입니다.
 `T = 1`이면 1/3, 1/3, 1/6, 1/6이 됩니다. `T = 0.5`이면 가중치가 4, 4, 1, 1이라 0.4, 0.4, 0.1, 0.1입니다.
 
-GPT-2 small은 너비 768인 block 12개와 낱말 50,257개의 어휘를 가집니다.
+GPT-2 small은 너비 768인 block 12개와 token 50,257개의 어휘를 가집니다. 낱말이 아니라 낱말 조각의 수입니다.
 token table은 50,257 × 768 = 38,597,376입니다.
 block 하나에 attention이 2,362,368개 MLP가 4,722,432개 있습니다. 전체는 124,439,808입니다.
 
@@ -95,6 +95,6 @@ Sources: [GPT-2 in Transformers](https://huggingface.co/docs/transformers/model_
 
 ## 연습 문제
 
-1. `generate`를 temperature 0.1과 3으로 호출해 되풀이를 비교하세요.
+1. `generate`로 temperature 0.1과 3에서 낱말을 60개씩 쓰고 어떤 낱말이 나오는지 비교하세요.
 2. `TEXT`에 새 문장을 더하고 어떤 확률이 바뀌는지 보세요.
 3. `gpt_parts`에서 `d`를 두 배로 하고 실행하기 전에 새 총합을 예측하세요.

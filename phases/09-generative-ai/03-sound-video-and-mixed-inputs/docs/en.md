@@ -98,4 +98,4 @@ Sources: [Vision Transformer](https://arxiv.org/abs/2010.11929),
 
 1. Change `HOP` to 64 and predict the number of slices per second before running.
 2. Find a patch size that makes a 64 by 64 image 64 tokens.
-3. Add a second video to the mixed sequence and count the pairs.
+3. Add a third image to the mixed sequence and count the pairs.

@@ -21,7 +21,7 @@
    "A hard round cap in code"
   ],
   "answer": 2,
-  "explanation": "The cap is set in the loop, so it holds even when the agents never agree. After the cap, the best draft is returned with the open problems."
+  "explanation": "The cap is set in the loop, so it holds even when the agents never agree. After the cap, the loop returns accepted False and the history of every draft."
  },
  {
   "id": 3,

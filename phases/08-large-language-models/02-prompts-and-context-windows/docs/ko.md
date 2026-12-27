@@ -55,7 +55,7 @@ prompt의 점수는 맞은 수를 사례 수로 나눈 것입니다. bare와 pol
 
 ## 만들기
 
-`score`는 모든 사례를 돌립니다. `fit`은 system message를 남기고 예산이 허락하는 동안 가장 새 메시지부터 거슬러 올라갑니다.
+`call_model`은 진짜 AI가 아니라 정해진 규칙대로 답하는 가짜 모델입니다. `score`는 모든 사례를 돌립니다. `fit`은 system message를 남기고 예산이 허락하는 동안 가장 새 메시지부터 거슬러 올라갑니다.
 
 ```python
 def score(template):

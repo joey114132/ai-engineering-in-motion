@@ -40,7 +40,7 @@ AI 작업은 코드와 데이터와 설정이 계속 바뀌므로 몰래 고쳐 
 
 ![pipe로 이은 셸 도구 세 개](../assets/diagram-shell-pipe.gif)
 
-*각 도구가 앞 도구의 글자를 읽습니다.*
+*`uniq`는 붙어 있는 같은 줄만 합치므로 `sort`를 먼저 합니다.*
 
 ![글자 하나를 고칠 때 바뀌는 해시 비트](../assets/fig-hash-bits.gif)
 
@@ -73,7 +73,7 @@ def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"he
 ```python
 h = [({"a.txt": "v1\n"}, "init"),
      ({"a.txt": "v1\n", "b.txt": "data\n"}, "add data"),
-     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]  # the mission changes only "tune"
+     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]
 print([i[:7] for i in replay(h)])  # ['f2246f5', '3b4830b', '143a16c']
 ```
 
@@ -95,7 +95,8 @@ echo hello > notes.txt          # make a file
 ls                              # list the files
 git add notes.txt               # stage it
 git commit -m "first note"      # seal it
-git log --oneline               # show the history
+git log --oneline               # show the history: a short id, the branch, the message
+git hash-object notes.txt       # ce013625030ba8dba906f756967f9e9ca394464a, as in main.py
 printf "ERROR a\nok\nERROR b\nERROR a\n" > run.log   # a small log
 grep ERROR run.log | sort | uniq -c                    # 2 ERROR a, 1 ERROR b
 ```
@@ -115,4 +116,9 @@ Sources: [Pro Git](https://git-scm.com/book/en/v2),
 
 1. `blob_id(b"hello")`를 돌려 `printf hello | git hash-object --stdin`과 비교하세요.
 2. `replay`에서 마지막 commit 메시지만 바꾸고 id가 몇 개 바뀌는지 세어 보세요.
-3. 로그에서 가장 흔한 줄 세 개를 보여 주는 pipeline을 쓰세요.
+3. 로그에서 가장 흔한 줄 세 개를 보여 주는 pipeline을 쓰세요. `sort -rn`은 큰 개수부터 놓고 `head -3`은 앞의 세 줄만 남깁니다.
+
+```python
+# exercise 1: add at the end of code/main.py, then run it
+print(blob_id(b"hello"))
+```

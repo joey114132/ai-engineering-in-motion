@@ -38,53 +38,61 @@ Many AI systems score or flag things, so you must know what a flag means when th
 
 *Count the ways, count all outcomes, then divide.*
 
+```text
+two dice: 6 x 6 = 36 ways
+sum 7: 1+6 2+5 3+4 4+3 5+2 6+1
+chance: 6 / 36 = 1/6
+```
+
+Count the filter's flagged pile the same way.
+
+```text
+10,000 emails
+spam  2%:   200, 99% flagged: 198
+good 98%: 9,800,  5% flagged: 490
+
+flagged pile: 198 + 490 = 688
+spam in it: 198 / 688 = 0.288
+```
+
 ![Ten thousand emails split into flagged piles](../assets/diagram-flagged-pile.gif)
 
 *Good mail is far more common, so only about 29% of flagged mail is spam.*
+
+A pickier filter flags only 0.5% of good mail, 49 emails. The share rises to 198 / 247, about 0.80.
 
 ![Flagged spam share against the base rate for two filters](../assets/fig-flagged-share.gif)
 
 *Rarer spam makes a flag less trustworthy; a pickier filter, more trustworthy.*
 
+Combinations have a shortcut. To choose 2 of 5 friends, pick 5 ways, then 4. That counts each pair twice, as AB and BA.
+
+```text
+5 x 4 / (2 x 1) = 10 pairs
+```
+
 <details><summary>The math (optional)</summary>
 
-Probability is `favorable / total`. Two dice have 36 outcomes and 6 sum to 7, so the chance is 1/6. Choosing k of n gives `comb(n, k) = n! / (k! (n - k)!)`, so `comb(5, 2) = 10` and `comb(10, 3) = 120`.
+`P(spam | flagged)` is read "the chance of spam, given flagged". It equals `0.02 × 0.99 / (0.02 × 0.99 + 0.98 × 0.05) = 0.2878`. This is Bayes' rule.
 
-For 10,000 emails, 200 are spam and 198 of them are flagged. Of 9,800 good emails, 490 are flagged. So the flagged pile is 198 + 490 = 688 and the spam share is 198 / 688 = 0.2878. As a formula, `P(spam | flagged) = 0.02 × 0.99 / (0.02 × 0.99 + 0.98 × 0.05)`. If the filter flags only 0.5% of good mail, the share rises to 0.8016.
+Choosing k of n things gives `n! / (k! (n - k)!)` ways, where `5!` means 5 x 4 x 3 x 2 x 1.
 
 </details>
 
 ## Build It
 
-`comb(n, k)` (the picture calls it `choose`) counts the ways to pick k of n.
-
 ```python
-count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): 36 rolls of two dice, 6 sum to 7
-comb(5, 2)  # (5 * 4) / (2 * 1) = 10
-```
-
-```python
-# 10,000 emails: 200 spam (2%) and 9,800 good
-# flagged: 99% of 200 = 198 spam, 5% of 9,800 = 490 good
-198 / (198 + 490)  # 198 / 688 = 0.2878, about 29% spam
-198 / (198 + 49)   # only 0.5% of good mail flagged (49): about 0.80
-```
-
-`counts` splits n emails into four piles, and `bayes` gives the same share from probabilities.
-
-```python
-# prior: share of mail that is spam (base rate); tpr: share of spam flagged; fpr: share of good mail flagged
 def bayes(prior, tpr, fpr):
+    # prior: share of mail that is spam (the base rate)
+    # tpr: share of spam that is flagged; fpr: share of good mail that is flagged
     return prior * tpr / (prior * tpr + (1 - prior) * fpr)
 
-def simulate(n, prior, tpr, fpr, seed=0):  # share of spam among flagged mail so far
-    ...  # in main.py: draw each email, count the flagged ones, store the spam share
-
-# the line in main.py that the mission changes: the first number in bayes is the base rate
-print(counts(10_000, 0.02, 0.99, 0.05), "exact", round(bayes(0.02, 0.99, 0.05), 4))
+bayes(0.02, 0.99, 0.05)  # 0.2878, the same as 198 / 688
+comb(5, 2)  # 10; the picture calls it choose
+count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): all rolls r, and those that sum to 7
 ```
 
-`simulate` makes random emails one by one, the same ones each run. A test checks it ends within 0.03 of `bayes`.
+`simulate` makes the random emails, the same ones each run.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -94,7 +102,7 @@ python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.p
 
 ## Use It
 
-The standard library has `math.comb` and `random`; NumPy samples whole arrays. Compare `comb` with `math.comb`.
+Python already has `math.comb` and `random`.
 
 Sources: [Dive into Deep Learning, probability](https://d2l.ai/chapter_preliminaries/probability.html),
 [Mathematics for Computer Science](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf).
@@ -105,6 +113,16 @@ Sources: [Dive into Deep Learning, probability](https://d2l.ai/chapter_prelimina
 
 ## Exercises
 
-1. Compute `bayes(0.5, 0.99, 0.05)` before running it. Is a flagged email now more or less likely to be spam than before?
-2. Use `count_outcomes(3, ...)` to count the rolls of three dice that sum to 10.
-3. Change `fpr` to 0.005 in `simulate` and compare its last value with `bayes`.
+1. By hand, suppose 10% of the 10,000 emails are spam. What share of flagged mail is spam?
+2. By hand, what is the chance that two dice sum to 10?
+3. Add `print(count_outcomes(3, lambda r: sum(r) == 10))` at the bottom of `code/main.py`. What do the two numbers mean?
+
+<details><summary>Answers</summary>
+
+1. 990 spam and 450 good are flagged. 990 / 1,440 is about 0.69.
+2. 4+6, 5+5 and 6+4 are 3 ways of 36, so 1/12.
+3. (216, 27): three dice land in 216 ways, and 27 sum to 10.
+
+Site mission: more likely. Of 10,000 emails, 4,950 spam and 250 good are flagged, a share of about 0.95.
+
+</details>

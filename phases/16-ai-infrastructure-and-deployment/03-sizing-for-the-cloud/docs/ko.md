@@ -24,7 +24,7 @@
 
 ## 문제
 
-트래픽은 밤에 초당 100개이고 낮 12시에 500개이며 instance 하나가 50개를 처리합니다. 낮 12시에 맞추면 밤새 돈이 낭비되고 평균에 맞추면 낮에 요청의 4분의 1이 넘게 떨어집니다.
+트래픽은 밤에 초당 100개이고 낮 12시에 500개이며 instance 하나가 50개를 처리합니다. 낮 12시에 맞추면 밤새 돈이 낭비되고 평균에 맞추면 낮 12시 요청의 절반을 놓칩니다.
 
 ## 개념
 
@@ -64,7 +64,7 @@ cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in 
 dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
 ```
 
-하루 동안 네 전략의 비용은 240, 120, 143, 123.8이고 놓친 요청은 0, 27.2, 1.9, 1.9퍼센트입니다.
+하루 동안 네 전략의 비용은 240, 120, 143, 123.8이고 놓친 요청은 0, 27.2, 1.9, 1.9퍼센트입니다. 마지막 전략은 reserved를 2대만 잡아서 가장 싼 방법은 아닙니다(연습 3).
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -89,4 +89,4 @@ Sources: [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/user
 
 1. `headroom`을 1.5로 바꾸고 비용과 놓친 비율을 읽으세요.
 2. `RESERVED`를 0.9로 올리고 새 손익분기를 구하세요.
-3. reserved를 2대 대신 3대로 잡고 청구액이 내려가는지 올라가는지 말하세요.
+3. headroom 때문에 밤에도 3대가 늘 돕니다. reserved를 3대와 4대로 잡아 보고 가장 싼 쪽을 찾으세요.

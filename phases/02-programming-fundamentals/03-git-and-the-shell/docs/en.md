@@ -28,7 +28,7 @@ A model trained last month gave better results than today's, and nobody remember
 
 ## The Concept
 
-AI work changes code, data and settings constantly, so you need a history that cannot be quietly rewritten.
+Code, data and settings keep changing, so you need a history nobody can quietly rewrite.
 
 [![Commit ids all changing after the first commit is edited](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -40,7 +40,7 @@ AI work changes code, data and settings constantly, so you need a history that c
 
 ![Three shell tools joined by pipes](../assets/diagram-shell-pipe.gif)
 
-*Each tool reads the previous one's text.*
+*`uniq` merges only neighbours, so `sort` comes first.*
 
 ![Hash bits changed by editing one character](../assets/fig-hash-bits.gif)
 
@@ -58,7 +58,7 @@ A commit's id covers its files and its parent's id. Editing commit 1 of 4 theref
 
 Type commands in Terminal (macOS, Linux) or Git Bash (Windows), after installing [git](https://git-scm.com/downloads).
 
-A commit hashes its file ids, the parent id and the message. The same file in two commits is stored once, because its id is the same.
+A commit hashes its file ids, the parent id and the message. The same file in two commits is stored once, since its id matches.
 
 ```python
 def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"hello"
@@ -73,7 +73,7 @@ def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"he
 ```python
 h = [({"a.txt": "v1\n"}, "init"),
      ({"a.txt": "v1\n", "b.txt": "data\n"}, "add data"),
-     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]  # the mission changes only "tune"
+     ({"a.txt": "v2\n", "b.txt": "data\n"}, "tune")]
 print([i[:7] for i in replay(h)])  # ['f2246f5', '3b4830b', '143a16c']
 ```
 
@@ -83,7 +83,7 @@ python3 -m pytest phases/02-programming-fundamentals/03-git-and-the-shell -q
 python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py  # hello blob: ce013625030ba8dba906f756967f9e9ca394464a
 ```
 
-Now try real git and a pipe:
+Now try git and a pipe:
 
 ```bash
 mkdir -p ~/demo && cd ~/demo     # a new practice folder
@@ -95,7 +95,8 @@ echo hello > notes.txt          # make a file
 ls                              # list the files
 git add notes.txt               # stage it
 git commit -m "first note"      # seal it
-git log --oneline               # show the history
+git log --oneline               # show the history: a short id, the branch, the message
+git hash-object notes.txt       # ce013625030ba8dba906f756967f9e9ca394464a, as in main.py
 printf "ERROR a\nok\nERROR b\nERROR a\n" > run.log   # a small log
 grep ERROR run.log | sort | uniq -c                    # 2 ERROR a, 1 ERROR b
 ```
@@ -115,4 +116,9 @@ Sources: [Pro Git](https://git-scm.com/book/en/v2),
 
 1. Run `blob_id(b"hello")` and compare it with `printf hello | git hash-object --stdin`.
 2. Change only the last commit message in `replay` and count how many ids change.
-3. Write the pipeline that lists the three most common lines in a log.
+3. Write a pipeline for a log's three most common lines (`sort -rn`: big counts first; `head -3`: keep three).
+
+```python
+# exercise 1: add at the end of code/main.py, then run it
+print(blob_id(b"hello"))
+```

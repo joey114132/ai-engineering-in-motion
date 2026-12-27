@@ -51,7 +51,7 @@ With `alpha_bar` the running product of `1 - beta`, one jump gives `x_t = sqrt(a
 
 If `eps` is known, `x0 = (x_t - sqrt(1 - alpha_bar) * eps) / sqrt(alpha_bar)`, so training teaches the denoiser to guess `eps`. After 60 steps the signal weight is only 0.09.
 
-Here the guess is exact because the data has just two points. A real model learns it with a neural network.
+Here the guess is exact because the data has just two points. A real model learns it with a neural network. With two points the toy can only return to those two. A model trained on many pictures can land somewhere new.
 
 </details>
 
@@ -66,9 +66,11 @@ def q_sample(x0, t, eps):
 def sample(n, seed=0):
     rng = np.random.default_rng(seed)
     x = rng.normal(size=n)
+    path = [x]
     for t in range(T - 1, -1, -1):
         x = reverse_step(x, t, rng)
-    return x
+        path.append(x)
+    return np.array(path)  # row 0 is the noise, the last row the finished samples
 ```
 
 `reverse_step` removes one step of noise using the noise guess, then adds a little fresh randomness.
@@ -99,4 +101,4 @@ Sources: [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.1
 
 1. Change `BETAS` to end at 0.3 and find the step where the signal weight drops below 0.5.
 2. Run `sample` with `T` cut to 10 steps and describe the samples.
-3. Add a third data point at zero and check where the samples land.
+3. Change `MODE` to 3 and check where the samples land.

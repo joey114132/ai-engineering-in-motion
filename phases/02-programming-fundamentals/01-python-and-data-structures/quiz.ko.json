@@ -14,7 +14,7 @@
  {"id": 5, "stage": "post", "question": "top_k는 k개만 담는 heap을 써요. 그 heap의 맨 위 항목은 무엇을 나타낼까요?",
   "options": ["지금까지 가장 좋은 낱말", "가장 최근의 낱말", "현재 상위 k개 중 가장 약해서 다음에 밀려날 것"], "answer": 2,
   "explanation": "가장 작은 항목이 맨 위에 있고 더 센 낱말이 와서 k개를 넘으면 그것이 빠져요."},
- {"id": 6, "stage": "post", "question": "Entry에 dataclass를 쓰는 이유는 무엇일까요?",
+ {"id": 6, "stage": "post", "question": "낱말과 횟수를 담는 데 dataclass를 쓰는 이유는 무엇일까요?",
   "options": ["이름 붙은 필드를 묶고 반복되는 코드를 대신 써 줘요", "조회가 빨라져요", "heap을 정렬해 줘요"], "answer": 0,
   "explanation": "dataclass는 필드를 한 번만 선언하면 초기화와 비교와 출력 코드를 만들어 줘요."}
 ]

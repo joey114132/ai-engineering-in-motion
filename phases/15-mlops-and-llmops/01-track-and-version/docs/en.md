@@ -96,6 +96,6 @@ Sources: [MLflow tracking](https://mlflow.org/docs/latest/ml/tracking/), [DVC ge
 
 ## Exercises
 
-1. Call `train(**params)` with a logged run's params and check that it gives the logged loss.
+1. Call `train(**params)[-1]` with a logged run's params and check that it gives the logged loss.
 2. Change one number in `make_data` and confirm the data hash in the log changes.
 3. Add `best_run(path, metric)` support for a metric where higher is better.

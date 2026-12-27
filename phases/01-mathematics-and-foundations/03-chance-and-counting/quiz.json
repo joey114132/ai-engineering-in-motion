@@ -13,7 +13,7 @@
   "explanation": "198 out of 198 + 490 = 688 flagged emails, which is 0.2878, so about 29%."},
  {"id": 5, "stage": "post", "question": "The filter now flags only 0.5% of good mail and everything else stays the same. What happens to the spam share of the flagged pile?",
   "options": ["It rises to about 0.80", "It stays at 0.29", "It drops below 0.29"], "answer": 0,
-  "explanation": "Far fewer good emails are flagged, so spam is most of the pile. The formula gives 0.8016."},
+  "explanation": "Only 49 good emails are flagged, so the share is 198 / 247, about 0.80."},
  {"id": 6, "stage": "post", "question": "You simulate more and more random emails and track the spam share among flagged mail. What does the estimate do?",
   "options": ["It stays at the first value", "It moves away from the exact answer", "It wobbles at first and settles near the exact answer"], "answer": 2,
   "explanation": "Few flagged emails give a noisy share. As more arrive, the share settles near 0.288."}

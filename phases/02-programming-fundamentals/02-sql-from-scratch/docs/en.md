@@ -28,7 +28,31 @@ Your training data lives in two tables: reviews with a length, and the names of 
 
 ## The Concept
 
-Most AI data lives in tables. Filter, join, group and count answer most questions.
+Most AI data lives in tables, like these.
+
+```text
+samples
+sid  words  label_id
+ 1   12     1
+ 2   31     2
+ 3    8     1
+ 4   25     3
+ 5   40     2
+ 6   15     1
+ 7   22     3
+ 8   35     2
+ 9    9     1
+10   18     3
+11   28     2
+12   NULL   1
+13   14     9
+
+labels
+label_id  name
+1         positive
+2         negative
+3         neutral
+```
 
 [![Reviews flying to their label piles while counts grow](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -48,23 +72,11 @@ Most AI data lives in tables. Filter, join, group and count answer most question
 
 <details><summary>The math (optional)</summary>
 
-There are 13 reviews and 12 of them match a label, because the last one points at label 9. Positive has 5 rows but one missing length, so `COUNT(*)` is 5 and `COUNT(words)` is 4. Its average is (12 + 8 + 15 + 9) / 4 = 11.0.
-
 Negative averages (31 + 40 + 35 + 28) / 4 = 33.5 and neutral (25 + 22 + 18) / 3 = 21.7. Checking every pair of rows costs 13 × 3 = 39 comparisons, while one index and 13 lookups cost 3 + 13 = 16.
 
 </details>
 
 ## Build It
-
-```text
-samples (5 of 13 rows)          labels
-sid  words  label_id            label_id  name
-1    12     1                   1         positive
-2    31     2                   2         negative
-4    25     3                   3         neutral
-12   NULL   1
-13   14     9
-```
 
 ```sql
 SELECT l.name, COUNT(*), AVG(s.words) FROM samples s
@@ -79,8 +91,9 @@ neutral   3         21.666666666666668
 positive  5         11.0
 ```
 
-`COUNT(*)` counts every row, but `COUNT(words)` skips empty `words`: 5 and 4 for positive. Adding `WHERE s.words <= 20`
-before `GROUP BY` leaves neutral 1 (18.0) and positive 4 (11.0). Comparing with NULL is never true, so the row with no words is skipped.
+`s` and `l` are short table names. Check positive by hand. `COUNT(*)` counts its rows: 5. `COUNT(words)` skips NULL: 4. `AVG` skips it too: (12 + 8 + 15 + 9) / 4 = 11.0.
+
+`WHERE` filters rows first. Comparing with NULL is never true, so a `WHERE` on `words` drops row 12.
 
 Row 13 points at label 9, which does not exist. `JOIN` (an inner join) drops it; `LEFT JOIN` keeps it with an empty name.
 
@@ -126,12 +139,27 @@ Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 
 ## Exercises
 
-1. Predict how many reviews have 20 words or fewer, then run the first line below.
-2. Run the second line and say which row has an empty name.
-3. Write SQL that lists labels with no reviews (none here), using a LEFT JOIN from `labels`.
+1. How many reviews have 20 words or fewer? Count, then check with the first line below.
+2. By hand, add `WHERE s.words <= 20` to the query. What changes?
+3. Write SQL listing labels with no reviews, using `FROM labels l LEFT JOIN`. Put it in the second line.
 
 ```python
 # add at the end of code/main.py
 print(len(where(SAMPLES, lambda r: r["words"] is not None and r["words"] <= 20)))  # exercise 1
-print(join(SAMPLES, LABELS, "label_id", keep_left=True))  # exercise 2
+print(con.execute("""YOUR SQL""").fetchall())  # exercise 3
 ```
+
+<details><summary>Answers</summary>
+
+1. Six: rows 1, 3, 6, 9, 10 and 13.
+2. Negative disappears. Neutral has 1 (18.0) and positive 4 (11.0).
+3. It prints `[]`, because every label has reviews:
+
+```sql
+SELECT l.name FROM labels l LEFT JOIN samples s
+ON l.label_id = s.label_id WHERE s.sid IS NULL;
+```
+
+Site mission: neutral has 4, averaging (25 + 22 + 18 + 14) / 4 = 19.75. The others stay.
+
+</details>

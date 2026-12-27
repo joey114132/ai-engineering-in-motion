@@ -34,7 +34,17 @@ X = np.array([[120, 1], [125, 9], [190, 1], [300, 4], [360, 6], [450, 7]], dtype
 
 ## 개념
 
-모델 입력은 대부분 배열입니다. shape만 맞으면 느린 반복문 대신 몇 줄로 끝낼 수 있습니다.
+비슷하다는 것은 거리가 가깝다는 뜻입니다. 거리는 차이를 각각 제곱해 더한 다음 제곱근을 구합니다.
+
+```text
+퍼짐: 길이 122.7, 링크 2.98
+이메일 0과 1: 길이 차이 5, 링크 차이 8
+  원래 거리    sqrt(25 + 64)  = 9.4    가장 가까움
+  표준화 거리  5/122.7 = 0.04, 8/2.98 = 2.68  -> 2.68
+이메일 0과 2: 길이 차이 70, 링크 차이 0
+  원래 거리    sqrt(4900 + 0) = 70
+  표준화 거리  70/122.7 = 0.57, 0/2.98 = 0    -> 0.57  가장 가까움
+```
 
 [![원래 단위에서 표준화한 단위로 옮겨 가는 점 여섯 개](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -62,13 +72,14 @@ X = np.array([[120, 1], [125, 9], [190, 1], [300, 4], [360, 6], [450, 7]], dtype
 
 ## 만들기
 
-`broadcast_shape`는 shape를 마지막 숫자부터 거꾸로 비교합니다. 크기 쌍은 서로 같거나 한쪽이 1이어야 합니다.
+`broadcast_shape`는 shape를 마지막 숫자부터 거꾸로 비교합니다. 크기 쌍은 서로 같거나 한쪽이 1이어야 합니다. 왼쪽에 없는 크기는 1로 칩니다.
 그래서 `(6, 2)`는 숫자 2개짜리 한 행인 `(2,)`와는 맞지만 `(6,)`과는 맞지 않습니다.
 
 `np`는 NumPy이고 `pip install numpy`로 설치합니다. `axis=0`은 열마다 평균을 하나씩 냅니다.
 
 ```python
 def standardize(X):
+    # axis=0 goes down the rows: one mean and one spread (std) per column
     return (X - X.mean(axis=0)) / X.std(axis=0)
 ```
 
@@ -82,7 +93,7 @@ python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py
 
 ## 실제 도구로 보기
 
-NumPy는 `np.broadcast_shapes`로 shape를 확인합니다. `(6, 2) - (6,)` 오류는 `axis=1`로 평균을 냈을 때 납니다.
+NumPy는 `np.broadcast_shapes`로 shape를 확인합니다. `axis=1`로 평균을 내면 shape가 (6,)이 되어 (6, 2)와 맞지 않습니다.
 열 평균이 필요하면 `axis=0`을 쓰세요. 행 평균이 필요하면 `keepdims=True`를 더해 shape를 (6, 1)로 남기세요.
 
 Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html),
@@ -95,5 +106,5 @@ Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcast
 ## 연습 문제
 
 1. `np.ones((5, 1, 3)) + np.ones((4, 1))`의 shape를 예측하고 확인하세요.
-2. 일부러 `axis=1, keepdims=True`로 표준화해 보고 결과가 왜 틀리는지 설명하세요.
+2. `standardize`의 `axis=0` 두 곳을 `axis=1, keepdims=True`로 바꾸고 `code/main.py` 끝에 `print(standardize(X))`를 더해 실행하세요. 무엇이 잘못되었나요?
 3. `X`에 세 번째 열을 더해서 이메일 0의 가장 가까운 이웃이 바뀌는지 보세요.

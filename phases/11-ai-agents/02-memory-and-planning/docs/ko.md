@@ -98,6 +98,6 @@ Sources: [LangGraph documentation](https://langchain-ai.github.io/langgraph/),
 
 ## 연습 문제
 
-1. `half_life`를 키우고 꺼낸 사실의 순서가 어떻게 바뀌는지 말하세요.
+1. 예시 질문의 `scores`를 `half_life` 4와 40으로 출력하세요. 어느 두 점수가 가까워지고 왜 그런가요?
 2. `report`가 필요한 단계 `deploy`를 더하고 `train`이 계속 실패할 때의 기록을 예측하세요.
 3. 예산 2로 `window`를 부르고 결과를 설명하세요.

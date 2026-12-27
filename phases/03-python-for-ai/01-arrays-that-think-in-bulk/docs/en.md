@@ -34,7 +34,17 @@ X = np.array([[120, 1], [125, 9], [190, 1], [300, 4], [360, 6], [450, 7]], dtype
 
 ## The Concept
 
-Model inputs are arrays. With the right shapes, a few lines replace a slow loop.
+Similar means a small distance: square each gap, add, take the square root.
+
+```text
+spread: 122.7 words, 2.98 links
+email 0 to email 1: 5 words and 8 links apart
+  raw           sqrt(25 + 64)  = 9.4    nearest
+  standardized  5/122.7 = 0.04, 8/2.98 = 2.68  -> 2.68
+email 0 to email 2: 70 words and 0 links apart
+  raw           sqrt(4900 + 0) = 70
+  standardized  70/122.7 = 0.57, 0/2.98 = 0    -> 0.57  nearest
+```
 
 [![Six points moving from raw units to standardized units](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -62,16 +72,17 @@ Raw, email 0 to email 1 is √(5² + 8²) = 9.43 and to email 2 is 70, so length
 
 ## Build It
 
-`broadcast_shape` compares shapes from the last number backwards. Each pair must be equal, or one must be 1. So `(6, 2)` fits `(2,)`, one row of two numbers, but not `(6,)`.
+`broadcast_shape` compares shapes from the last number backwards. Each pair must be equal, or one must be 1. A size missing on the left counts as 1. So `(6, 2)` fits `(2,)`, one row of two numbers, but not `(6,)`.
 
 `np` means NumPy (`pip install numpy`), and `axis=0` gives one mean per column.
 
 ```python
 def standardize(X):
+    # axis=0 goes down the rows: one mean and one spread (std) per column
     return (X - X.mean(axis=0)) / X.std(axis=0)
 ```
 
-`standardize_loop` does the same with slow Python loops. `pairwise` stretches `X` against itself to get all 6 × 6 distances at once.
+`pairwise` finds all 6 × 6 distances at once.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -81,7 +92,7 @@ python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py
 
 ## Use It
 
-NumPy checks shapes with `np.broadcast_shapes`. A `(6, 2) - (6,)` error comes from averaging along `axis=1`. For column means, use `axis=0`. For row means, add `keepdims=True` to keep shape (6, 1).
+NumPy checks shapes with `np.broadcast_shapes`. Averaging along `axis=1` gives shape (6,), which does not fit (6, 2). For column means, use `axis=0`. For row means, add `keepdims=True` to keep shape (6, 1).
 
 Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html),
 [numpy.broadcast_shapes](https://numpy.org/doc/stable/reference/generated/numpy.broadcast_shapes.html).
@@ -93,5 +104,5 @@ Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcast
 ## Exercises
 
 1. Predict the shape of `np.ones((5, 1, 3)) + np.ones((4, 1))`, then check it.
-2. Standardize with `axis=1, keepdims=True` on purpose and describe what is wrong with the result.
+2. In `standardize`, change both `axis=0` to `axis=1, keepdims=True`, add `print(standardize(X))` at the end of `code/main.py`, and run it. What is wrong?
 3. Add a third column to `X` and see whether email 0's nearest neighbour changes.

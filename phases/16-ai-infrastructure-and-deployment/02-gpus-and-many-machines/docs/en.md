@@ -43,7 +43,7 @@ Data parallelism changes nothing about what is learned, only how fast.
 
 ![Time per step split into compute and communication, and speedup against GPU count](../assets/fig-speedup.gif)
 
-*Past 8 GPUs, communication is most of the step.*
+*From 8 GPUs on, communication is most of the step.*
 
 <details><summary>The math (optional)</summary>
 

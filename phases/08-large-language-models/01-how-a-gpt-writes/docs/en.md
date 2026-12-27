@@ -49,7 +49,7 @@ Every GPT answer is one loop, so the loop explains repetition, rambling and size
 
 Softmax with temperature `T` turns scores `z` into `p_i = exp(z_i / T) / sum_j exp(z_j / T)`. After "the", cat and dog follow twice and mat and log once, so the scores are ln 2 and 0. At `T = 1` that gives 1/3, 1/3, 1/6, 1/6. At `T = 0.5` the weights are 4, 4, 1, 1, so 0.4, 0.4, 0.1, 0.1.
 
-GPT-2 small has 12 blocks of width 768 and a 50,257-word vocabulary. The token table is 50,257 × 768 = 38,597,376. Each block holds 2,362,368 in attention and 4,722,432 in its MLP. The total is 124,439,808.
+GPT-2 small has 12 blocks of width 768 and a vocabulary of 50,257 tokens, which are word pieces. The token table is 50,257 × 768 = 38,597,376. Each block holds 2,362,368 in attention and 4,722,432 in its MLP. The total is 124,439,808.
 
 </details>
 
@@ -92,6 +92,6 @@ Sources: [GPT-2 in Transformers](https://huggingface.co/docs/transformers/model_
 
 ## Exercises
 
-1. Call `generate` at temperature 0.1 and 3 and compare the repeats.
+1. Write 60 words with `generate` at temperature 0.1 and 3 and compare which words appear.
 2. Add a new sentence to `TEXT` and see which probabilities change.
 3. Double `d` in `gpt_parts` and predict the new total before running.

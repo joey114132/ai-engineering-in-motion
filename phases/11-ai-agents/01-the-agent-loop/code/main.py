@@ -38,10 +38,15 @@ def call(name: str, args: dict) -> str:
         if n not in args:
             return f"error: missing argument {n}"
     for n, v in args.items():
+        if n not in s["properties"]:
+            return f"error: unknown argument {n}"
         want = {"string": str, "integer": int, "number": float, "boolean": bool}[s["properties"][n]["type"]]
         if type(v) is not want:
             return f"error: {n} must be {s['properties'][n]['type']}"
-    return str(TOOLS[name](**args))
+    try:
+        return str(TOOLS[name](**args))
+    except Exception as e:  # the tool itself failed, for example on a city that is not in its table
+        return f"error: {name} failed with {type(e).__name__}: {e}"
 
 
 def scripted_model(messages: list[dict]) -> dict:

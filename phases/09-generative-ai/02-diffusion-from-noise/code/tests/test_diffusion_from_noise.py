@@ -58,3 +58,9 @@ def test_reverse_sampling_turns_pure_noise_into_the_two_data_points():
 def test_sampling_is_repeatable_with_a_seed():
     assert np.array_equal(m.sample(10, seed=7), m.sample(10, seed=7))
     assert not np.array_equal(m.sample(10, seed=7), m.sample(10, seed=8))
+
+
+def test_the_script_still_runs_when_T_is_cut_to_10(capsys):
+    src = _p.read_text(encoding="utf-8").replace("T = 60", "T = 10")
+    exec(compile(src, str(_p), "exec"), {"__name__": "__main__"})
+    assert "signal left after step 1, 5, 10:" in capsys.readouterr().out

@@ -44,7 +44,7 @@ gate는 문 앞에서 지키는 관리자예요. 도우미가 하려는 행동�
 
 ![방어별로 실행된 주입 호출 수](../assets/fig-attacks-by-defence.gif)
 
-*표시만으로는 아무것도 막지 못합니다. gate는 네 개 모두 막습니다.*
+*무엇이든 따르는 이 가짜 모델에서는 표시만으로 아무것도 막지 못합니다. gate는 네 개 모두 막습니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -90,6 +90,6 @@ Sources: [OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/
 
 ## 연습 문제
 
-1. `zone` 인자를 붙여 `get_time`을 부르라는 다섯 번째 hostile 페이지를 넣고 gate의 판정을 예측하세요.
-2. `get_time`을 인자 없이만 허용하고 테스트하세요.
+1. `search_docs`를 `query`만으로 부르는 hostile 페이지를 넣으세요. gate는 왜 통과시킬까요?
+2. `get_time`에 `zone`을 허용하고 이제 어느 페이지의 호출이 통과하는지 찾으세요.
 3. `guard_output`이 그래도 통과시킬 틀린 답을 하나 말해 보세요.

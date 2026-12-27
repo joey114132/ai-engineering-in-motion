@@ -24,7 +24,7 @@ The sensible mix is to lease the ovens that never rest and rent extra ones for t
 
 ## The Problem
 
-Traffic is 100 requests a second at night and 500 at noon, and one instance serves 50. Sizing for noon wastes money all night. Sizing for the average drops over a quarter of noon's requests.
+Traffic is 100 requests a second at night and 500 at noon, and one instance serves 50. Sizing for noon wastes money all night. Sizing for the average drops half of noon's requests.
 
 ## The Concept
 
@@ -64,7 +64,7 @@ cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in 
 dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
 ```
 
-Over the day, the four strategies cost 240, 120, 143 and 123.8 and drop 0, 27.2, 1.9 and 1.9 percent of requests.
+Over the day, the four strategies cost 240, 120, 143 and 123.8 and drop 0, 27.2, 1.9 and 1.9 percent of requests. The last reserves 2, not the cheapest (exercise 3).
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -89,4 +89,4 @@ Sources: [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/user
 
 1. Set `headroom` to 1.5 and read the cost and the dropped share.
 2. Raise `RESERVED` to 0.9 and find the new break-even.
-3. Reserve 3 instead of 2 and say whether the bill falls or rises.
+3. With headroom the scaler keeps 3 running all night. Reserve 3, then 4, and find the cheapest bill.

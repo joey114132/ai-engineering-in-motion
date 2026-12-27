@@ -100,6 +100,6 @@ Sources: [MCP tools specification](https://modelcontextprotocol.io/specification
 
 ## 연습 문제
 
-1. `critic`에 쉼표 금지 같은 세 번째 규칙을 더하고 라운드가 어떻게 바뀌는지 보세요.
+1. `critic`에 아포스트로피 금지 같은 세 번째 규칙을 더하고 라운드가 어떻게 바뀌는지 보세요.
 2. 인자 없이 `count_words`로 `tools/call`을 부르고 어떤 종류의 응답이 오는지 말하세요.
 3. scripted writer에 `max_rounds`를 1로 주고 기록에 무엇이 보이는지 말하세요.

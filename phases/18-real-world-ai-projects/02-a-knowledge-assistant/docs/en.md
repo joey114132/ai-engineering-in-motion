@@ -93,4 +93,4 @@ Sources: [RAG paper](https://arxiv.org/abs/2005.11401),
 
 1. Add a document and a question about it, then run `recall_at`.
 2. Try 500 characters and compare the length of the answers.
-3. Raise `min_score` to 0.3 and find which real question turns into "not found".
+3. Raise `min_score` to 0.3 and find which three real questions turn into "not found".

@@ -10,7 +10,7 @@
 
 ## In Plain Words
 
-A coding assistant is a helper you lock in a small room with one broken program. It may change the program, and the only thing it may do is press a test button. If the lights go green it stops. If not, it tries again, up to three times. It cannot open the door to the rest of the house, and it cannot choose a different button.
+A coding assistant is a helper you lock in a small room with one broken program. It may do two things: change the program and press a test button. If the lights go green it stops. If not, it tries again, up to three times. It cannot open the door to the rest of the house, and it cannot choose a different button.
 
 ## Key Terms
 
@@ -92,5 +92,5 @@ Sources: [Claude tool use](https://docs.claude.com/en/docs/agents-and-tools/tool
 ## Exercises
 
 1. Add a seventh bug with its test and a patch that fixes it on the second try.
-2. Make the model try to write `../evil.txt` and check that the loop survives.
-3. Lower the timeout to 1 second and add a patch that hangs.
+2. Put `("../evil.txt", "x")` first in the patches of `add` and check that the loop survives.
+3. Lower the timeout to 5 seconds and add a patch that hangs with `while True: pass`.

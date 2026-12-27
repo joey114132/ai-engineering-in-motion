@@ -50,6 +50,7 @@ def sample(n: int, seed: int = 0) -> np.ndarray:
 
 
 if __name__ == "__main__":
-    print("signal left after step 1, 30, 60:", [round(float(np.sqrt(ALPHA_BARS[t])), 3) for t in (0, 29, 59)])
+    marks = (1, T // 2, T)
+    print("signal left after step %d, %d, %d:" % marks, [round(float(np.sqrt(ALPHA_BARS[t - 1])), 3) for t in marks])
     end = sample(2000)[-1]
     print("samples: mean |x| =", round(float(np.abs(end).mean()), 3), " share above zero =", round(float((end > 0).mean()), 3))

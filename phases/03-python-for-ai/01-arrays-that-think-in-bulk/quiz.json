@@ -16,5 +16,5 @@
   "explanation": "The 8-link gap is now 2.7 spreads, so email 1 is 2.68 away and email 2 only 0.57."},
  {"id": 6, "stage": "post", "question": "You compute X - X.mean(axis=1) on a (6, 2) array and get an error. What fixes it?",
   "options": ["Use keepdims=True so the mean has shape (6, 1)", "Use a for loop", "Transpose X twice"], "answer": 0,
-  "explanation": "The row means have shape (6,), which does not line up with (6, 2). Keeping the dimension makes it (6, 1), which stretches across the columns."}
+  "explanation": "The row means have shape (6,), which does not fit (6, 2). keepdims=True keeps the shape as (6, 1), which stretches across the columns."}
 ]

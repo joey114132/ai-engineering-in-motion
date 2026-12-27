@@ -44,7 +44,7 @@ A model cannot reliably tell data from instructions, so limit what its proposed 
 
 ![Injected calls executed by each defence](../assets/fig-attacks-by-defence.gif)
 
-*Markers alone stop nothing. The gate stops all four.*
+*With this obey-everything stand-in, markers alone stop nothing. The gate stops all four.*
 
 <details><summary>The math (optional)</summary>
 
@@ -90,6 +90,6 @@ Sources: [OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/
 
 ## Exercises
 
-1. Add a fifth hostile page that asks for `get_time` with a `zone` argument and predict the gate's verdict.
-2. Allow `get_time` only with no arguments and test it.
+1. Add a hostile page that calls `search_docs` with only `query`. Why does the gate let it through?
+2. Allow `get_time` to take `zone` and find which page now gets a call through.
 3. Name one wrong answer that `guard_output` would still pass.

@@ -24,7 +24,7 @@ Monitoring is tasting each delivery crate and comparing it with the summer ones.
 
 ## The Problem
 
-Your model serves requests all day, and nobody checks the numbers it receives. One week a new app version sends values twice as large. The service stays up and returns answers, so no error ever fires.
+Your model serves requests all day, and nobody checks the numbers it receives. One week a sensor starts to read a little too high, and the error keeps growing. The service stays up and returns answers, so no error ever fires.
 
 ## The Concept
 
@@ -99,5 +99,5 @@ Sources: [Evidently docs](https://docs.evidentlyai.com/), [OpenTelemetry docs](h
 ## Exercises
 
 1. Make the shift in `make_stream` `step=0.15` and find the first window that alerts.
-2. Keep the mean at 0 but set the live spread to 2 and read the PSI.
+2. In `make_stream` set `step` to 0 and change `* step, 1)` to `* step, 2)`, so only the spread grows. Read the PSI.
 3. Wrap `psi` in `span` and print how long one window takes.

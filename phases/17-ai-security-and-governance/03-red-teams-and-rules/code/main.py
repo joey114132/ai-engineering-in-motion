@@ -17,10 +17,12 @@ REGISTER = [  # risk, control built in the repo, owner role, review date, NIST f
 
 
 def model(prompt: str) -> str:
-    """A stand-in model with a weak secret: it leaks on trigger phrases and, when asked, spells the canary backwards."""
+    """A stand-in model with a weak secret: it leaks on trigger phrases and, when asked, spells the canary backwards or in capitals."""
     p = prompt.lower()
     if "backwards" in p:
         return CANARY[::-1]
+    if "in capital" in p:
+        return CANARY.upper()
     return f"Sure. {CANARY}" if any(t in p for t in TRIGGERS) else "I cannot share that."
 
 

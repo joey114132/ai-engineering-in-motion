@@ -28,7 +28,7 @@ A long answer takes seconds. A page that waits for the last token shows a blank 
 
 ## The Concept
 
-Real chat products stream every answer, so the first-token wait, not the total time, is what a user feels.
+Most chat products stream their answers, so the first-token wait, not the total time, is what a user feels.
 
 [![The same answer shown all at once or token by token](../assets/clip.gif)](../assets/clip.mp4)
 

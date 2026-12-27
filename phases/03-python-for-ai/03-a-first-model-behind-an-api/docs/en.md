@@ -29,19 +29,30 @@ You trained a spam model. A mail app sends it each email's link and exclamation 
 
 ## The Concept
 
-Strangers will send real models bad input.
-
-The model multiplies each count by a **weight**, adds a third number, and squeezes the total to between 0 and 1. Training finds those three numbers from eight practice emails. From all zeros, every email gets 0.5 and the loss (how wrong the guesses are) is 0.693.
+The model multiplies each count by a **weight**, adds a third number, and squeezes the total to between 0 and 1: the spam probability. From 0.5 up, the label is spam. Training finds those three numbers from eight practice emails. From all zeros, every email gets 0.5 and the loss (how wrong the guesses are) is 0.693.
 
 ```text
 links 5, exclaims 1
 total    = 1.84*5 + 1.18*1 - 6.11 = 4.27
 squeezed = 0.986  ->  spam
+
+links 0, exclaims 0
+total    = 0 + 0 - 6.11 = -6.11
+squeezed = 0.002  ->  ok
 ```
 
 [![Three requests passing the checks, two replied to and one stopped](../assets/clip.gif)](../assets/clip.mp4)
 
 *Request 3 lacks a field: 422.*
+
+Sample replies:
+
+```text
+links 5, exclaims 1  -> 200, 0.9863, spam
+links 5              -> 422, missing field: exclaims
+links "five"         -> 422, links must be a number
+links true           -> 422, links must be a number
+```
 
 ![One request from start to finish](../assets/diagram-request-path.gif)
 
@@ -82,7 +93,7 @@ def train(X, Y, lr: float = 0.5, steps: int = 500) -> dict:
 def save(model): return json.dumps(model)
 def load(text): return json.loads(text)
 
-def predict(model, x):
+def predict(model, x):  # np.dot: multiply matching numbers, then add
     return float(sigmoid(np.dot(model["w"], x) + model["b"]))
 
 # the checks inside parse(body)
@@ -115,7 +126,7 @@ python3 phases/03-python-for-ai/03-a-first-model-behind-an-api/code/main.py
 
 ## Use It
 
-FastAPI puts your function on the web. No install is needed here. `@app.post("/predict")` runs `route` for requests to `/predict`.
+FastAPI puts your function on the web. Skip installing it. `@app.post("/predict")` runs `route` for requests to `/predict`.
 
 ```python
 @app.post("/predict")

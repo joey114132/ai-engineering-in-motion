@@ -39,7 +39,7 @@ def steps():
     d.arrow(a, b)
     d.arrow(b, c)
     d.arrow(c, e)
-    d.note("To count all outcomes, list them or use choose(n, k).", near=e, side="b")
+    d.note("To count all outcomes, list them or use comb(n, k).", near=e, side="b")
     d.save(OUT / "diagram-two-counts.excalidraw")
 
 

@@ -28,7 +28,7 @@ reinforcement learning도 같아요. 에이전트가 행동하면 세상이 새 
 
 ## 개념
 
-Q-learning은 Q-value 표를 가지고 있습니다. 한 번 움직일 때마다 방금 본 보상에 다음 칸의 최고 값을 더한 쪽으로 항목 하나를 조금 옮깁니다.
+Q-learning은 Q-value 표를 가지고 있습니다. 한 번 움직일 때마다 표의 값 하나를 조금 고칩니다. 방금 본 보상에 다음 칸의 최고 값의 gamma배를 더하고, 그 합 쪽으로 옮깁니다.
 
 [![에피소드가 최단 걸음으로 줄고 Q 값이 목표에서부터 번지는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -44,7 +44,7 @@ Q-learning은 Q-value 표를 가지고 있습니다. 한 번 움직일 때마다
 
 ![에피소드별 걸음 수와 학습된 값](../assets/fig-steps-and-values.gif)
 
-*무작위 걷기는 평균 26걸음이 듭니다. 학습된 값은 gamma의 남은 걸음 수 제곱과 맞아떨어집니다.*
+*무작위 걷기는 평균 26걸음이 듭니다. 학습된 값은 목표 바로 옆 칸이 1이고 한 칸 멀어질 때마다 gamma배로 줄어듭니다.*
 
 <details><summary>The math (optional)</summary>
 

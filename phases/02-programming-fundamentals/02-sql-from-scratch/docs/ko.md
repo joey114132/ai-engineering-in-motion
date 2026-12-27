@@ -28,7 +28,31 @@ SQL 질의는 행으로 이루어진 표에 질문을 하는 것이에요. join�
 
 ## 개념
 
-AI 데이터는 대부분 표에 있고 거르기, 잇기, 묶기, 세기 네 가지로 대부분의 질문에 답할 수 있습니다.
+AI 데이터는 대부분 이런 표에 들어 있습니다. samples는 리뷰 표이고 labels는 레이블 이름 표입니다. words는 리뷰의 낱말 수입니다.
+
+```text
+samples
+sid  words  label_id
+ 1   12     1
+ 2   31     2
+ 3    8     1
+ 4   25     3
+ 5   40     2
+ 6   15     1
+ 7   22     3
+ 8   35     2
+ 9    9     1
+10   18     3
+11   28     2
+12   NULL   1
+13   14     9
+
+labels
+label_id  name
+1         positive
+2         negative
+3         neutral
+```
 
 [![리뷰가 레이블 더미로 날아가며 개수가 늘어나는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -48,25 +72,11 @@ AI 데이터는 대부분 표에 있고 거르기, 잇기, 묶기, 세기 네 �
 
 <details><summary>The math (optional)</summary>
 
-리뷰는 13개이고 그중 12개가 레이블과 짝이 맞습니다. 마지막 리뷰가 없는 레이블 9를 가리키기 때문입니다. 긍정은 행이 5개이지만 길이 하나가 비어 있어서 `COUNT(*)`는 5이고 `COUNT(words)`는 4입니다. 평균은 (12 + 8 + 15 + 9) / 4 = 11.0입니다.
-
 부정의 평균은 (31 + 40 + 35 + 28) / 4 = 33.5이고 중립은 (25 + 22 + 18) / 3 = 21.7입니다. 모든 행 쌍을 확인하면 13 × 3 = 39번 비교하지만 index 하나를 만들고 13번 찾으면 3 + 13 = 16번입니다.
 
 </details>
 
 ## 만들기
-
-실제 표 두 개와 질의 하나입니다.
-
-```text
-samples (5 of 13 rows)          labels
-sid  words  label_id            label_id  name
-1    12     1                   1         positive
-2    31     2                   2         negative
-4    25     3                   3         neutral
-12   NULL   1
-13   14     9
-```
 
 ```sql
 SELECT l.name, COUNT(*), AVG(s.words) FROM samples s
@@ -81,13 +91,13 @@ neutral   3         21.666666666666668
 positive  5         11.0
 ```
 
-`COUNT(*)`는 모든 행을 세고 `COUNT(words)`는 `words`가 빈 행을 빼고 셉니다. 긍정은 5와 4입니다.
-`GROUP BY` 앞에 `WHERE s.words <= 20`을 넣으면 중립 1개(18.0)와 긍정 4개(11.0)만 남습니다.
-NULL과의 비교는 참이 되지 않아서 빈 행은 빠집니다.
+`s`와 `l`은 두 표의 짧은 이름입니다. 긍정을 손으로 확인해 봅니다. `COUNT(*)`는 행을 세어 5입니다. `COUNT(words)`는 NULL을 빼고 4입니다. `AVG`도 NULL을 빼므로 (12 + 8 + 15 + 9) / 4 = 11.0입니다.
+
+`WHERE`는 묶기 전에 행을 거릅니다. NULL과의 비교는 참이 되지 않아서 `words`에 `WHERE`를 걸면 12번 행이 빠집니다.
 
 13번 행은 없는 레이블 9를 가리킵니다. `JOIN`(inner join)은 이 행을 버리고 `LEFT JOIN`은 이름을 비운 채 남깁니다.
 
-`join`은 같은 일을 Python으로 합니다.
+`join`은 같은 일을 Python으로 합니다. 행은 dict입니다.
 
 ```python
 def where(rows, keep):  # WHERE: keep the rows for which keep(row) is true
@@ -129,12 +139,27 @@ Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 
 ## 연습 문제
 
-1. 20낱말 이하인 리뷰 수를 예측한 다음 아래 첫 줄을 실행하세요.
-2. 둘째 줄을 실행하고 어느 행의 이름이 비는지 말하세요.
-3. `labels`에서 시작하는 LEFT JOIN으로 리뷰가 없는 레이블을 찾는 SQL을 쓰세요. 이 표에는 그런 레이블이 없어서 빈 결과가 나옵니다.
+1. 20낱말 이하인 리뷰는 몇 개일까요? 세어 본 다음 아래 첫 줄로 확인하세요.
+2. 위 질의에 `WHERE s.words <= 20`을 더하면 결과가 어떻게 바뀔까요? 손으로 구해 보세요.
+3. 리뷰가 없는 레이블을 찾는 SQL을 `FROM labels l LEFT JOIN`으로 써서 둘째 줄에 넣으세요.
 
 ```python
 # add at the end of code/main.py
 print(len(where(SAMPLES, lambda r: r["words"] is not None and r["words"] <= 20)))  # exercise 1
-print(join(SAMPLES, LABELS, "label_id", keep_left=True))  # exercise 2
+print(con.execute("""YOUR SQL""").fetchall())  # exercise 3
 ```
+
+<details><summary>정답</summary>
+
+1. 1, 3, 6, 9, 10, 13번 행의 6개입니다.
+2. 부정이 사라집니다. 중립은 1개(18.0), 긍정은 4개(11.0)입니다.
+3. 모든 레이블에 리뷰가 있어서 `[]`가 출력됩니다.
+
+```sql
+SELECT l.name FROM labels l LEFT JOIN samples s
+ON l.label_id = s.label_id WHERE s.sid IS NULL;
+```
+
+사이트 미션: 중립은 4개이고 평균은 (25 + 22 + 18 + 14) / 4 = 19.75입니다. 나머지는 그대로입니다.
+
+</details>

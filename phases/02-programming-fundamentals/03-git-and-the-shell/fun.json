@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Git stamps every commit with a fingerprint that includes the commit before it, so rewriting the past cannot go unnoticed.",
-    "mission": "Run `python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py` and note the three ids before `->`. In `code/main.py`, change only the last commit message, `\"tune\"`, to `\"tune2\"`. Predict how many of those ids differ, then run it again and count.",
+    "mission": "Run `python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py` and note the three ids before `->`. Open `phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py` in a text editor, change only the last commit message, `\"tune\"`, to `\"tune2\"`, and save. Predict how many of those ids differ, then run it again and count.",
     "clip": "Four commits appear one after another, each box showing the start of its id and pointing back at its parent. Then the first commit's message is edited, and the ids change one by one down the chain, all four of them. The ids are computed by `main.py`."
   },
   "ko": {
     "hook": "git은 모든 commit에 앞 commit까지 품은 지문을 찍어서 과거를 고쳐 써도 들키지 않을 수가 없어요.",
-    "mission": "`python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py`를 실행해 `->` 앞의 id 세 개를 적어 두세요. `code/main.py`에서 마지막 commit 메시지 `\"tune\"`만 `\"tune2\"`로 바꾸세요. id가 몇 개 달라질지 예측한 다음 다시 실행해 세어 보세요.",
+    "mission": "`python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py`를 실행해 `->` 앞의 id 세 개를 적어 두세요. `phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py`를 편집기로 열고 마지막 commit 메시지 `\"tune\"`만 `\"tune2\"`로 바꿔 저장하세요. id가 몇 개 달라질지 예측한 다음 다시 실행해 세어 보세요.",
     "clip": "commit 네 개가 차례로 나타나고 각 상자에는 id의 앞부분이 보이며 부모를 가리킵니다. 그다음 첫 commit의 메시지를 고치면 id가 사슬을 따라 하나씩 바뀌어서 네 개 모두 달라집니다. id는 `main.py`가 계산한 값입니다."
   }
 }

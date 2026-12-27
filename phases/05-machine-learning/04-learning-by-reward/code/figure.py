@@ -31,7 +31,7 @@ def main():
     a1.legend(loc="center right", fontsize=12)
     cells = np.arange(m.GOAL)
     a2.bar(cells, Q[: m.GOAL, 1], color=BLUE, width=0.55, label="learned Q of moving right")
-    a2.plot(cells, 0.9 ** (m.GOAL - 1 - cells), color=ORANGE, marker="D", ms=11, ls="", label="0.9 to the power of steps left")
+    a2.plot(cells, 0.9 ** (m.GOAL - 1 - cells), color=ORANGE, marker="D", ms=11, ls="", label="0.9 to the power of (steps left - 1)")
     a2.set_xlabel("cell (the goal is cell 5)")
     a2.set_ylabel("value")
     a2.set_ylim(0, 1.25)

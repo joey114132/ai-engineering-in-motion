@@ -24,7 +24,7 @@
 
 ## 문제
 
-누가 무엇을 좋아했는지 담은 행렬이 있어요. 어느 방법을 내보내야 하고 가장 인기 있는 항목을 보여 주는 것보다 낫다는 것을 어떻게 알 수 있을까요?
+누가 무엇을 좋아했는지 담은 행렬이 있어요. 어느 방법을 실제로 써야 하고 가장 인기 있는 항목을 보여 주는 것보다 낫다는 것을 어떻게 알 수 있을까요?
 
 ## 개념
 
@@ -69,6 +69,8 @@ def item_item(train):
 
 def top_k(scores, train, k=10):
     s = scores.copy()
+    cold = np.abs(s).sum(axis=1) == 0  # users with no likes
+    s[cold] = popularity(train)[cold]
     s[train > 0] = -np.inf
     return np.argsort(-s, axis=1)[:, :k]
 ```
@@ -95,6 +97,6 @@ Sources: [GroupLens MovieLens datasets](https://grouplens.org/datasets/movielens
 
 ## 연습 문제
 
-1. SVD rank를 4에서 2와 8로 바꾸고 상위 10개에서 인기 순위를 넘는 rank를 적어 보세요.
+1. SVD rank를 4에서 2와 8로 바꾸고 상위 10개에서 인기 순위를 넘는 rank가 있는지 확인하세요.
 2. 좋아요가 없는 사용자를 추가하고 무엇을 받는지 확인하세요.
 3. 시드 다섯 개로 `compare`를 돌리고 차이의 범위를 보고하세요.

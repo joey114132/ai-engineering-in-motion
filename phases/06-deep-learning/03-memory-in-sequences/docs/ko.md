@@ -68,6 +68,15 @@ def rnn_run(xs, w=0.5, u=1.0):
         out.append(h)
     return out
 
+def lstm_run(xs, bf=logit(0.95)):
+    c, out = 0.0, []
+    for x in xs:
+        f = sigmoid(bf)               # forget gate: the share of old memory that is kept
+        i = sigmoid(8 * x - 4)        # input gate: opens for a real signal, nearly shut for silence
+        c = f * c + i * np.tanh(5 * x)  # cell memory: kept part plus the new write
+        out.append(float(sigmoid(3.0) * np.tanh(c)))  # output gate shows most of the memory
+    return out
+
 def remembered(run, t, **kw):
     pulse, silent = run([1.0] + [0.0] * (t - 1), **kw), run([0.0] * t, **kw)
     return float(abs(pulse[-1] - silent[-1]))

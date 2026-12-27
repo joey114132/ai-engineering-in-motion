@@ -15,7 +15,7 @@ m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
 FPS, HOLD, N = 12, 8, 30
-RUNS = [(0.02, "#555555"), (0.1, "#009E73"), (0.3, "#D55E00")]
+RUNS = [(0.01, "#555555"), (0.1, "#009E73"), (0.3, "#D55E00")]
 PATHS = [m.descend([-2.0, 1.5], lr, N) for lr, _ in RUNS]
 
 fig, ax = plt.subplots(figsize=(4.8, 4.8), dpi=100)

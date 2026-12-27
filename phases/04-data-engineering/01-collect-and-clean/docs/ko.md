@@ -45,6 +45,8 @@
 
 *문제가 글자 뒤에 숨어 있다가 드러나서 결측 나이가 0에서 3으로 늘어납니다.*
 
+빈 나이를 0으로 적으면 왜 안 될까요? 나이 34와 29의 평균은 31.5입니다. 0이 세 개 끼면 12.6으로 떨어집니다.
+
 <details><summary>The math (optional)</summary>
 
 원래 표는 6행입니다. 반복된 행을 지우면 5행이 남습니다. 나이 `"n/a"`와 `"410"`과 `"-1"`은 모두 결측이 되어서 결측 나이가 0에서 3으로 늘어납니다. 네 가지로 적힌 도시 이름(`" Seoul"`, `"busan"`, `"SEOUL "`, `"Busan"`)은 Seoul과 Busan 두 이름으로 모입니다.
@@ -83,7 +85,7 @@ RAW = [
     {"id": 5, "age": "-1", "city": "Busan"},
 ]
 
-def drop_duplicates(rows):
+def drop_duplicates(rows):  # keep a row only if no earlier row is the same
     return [r for i, r in enumerate(rows) if r not in rows[:i]]
 
 def to_number(text):
@@ -95,7 +97,7 @@ def to_number(text):
 def valid_age(x):
     return x if x is not None and 0 <= x <= 120 else None
 
-def tidy_city(c):
+def tidy_city(c):  # strip: cut outer spaces; title: capital first letter
     return None if c is None else c.strip().title()
 ```
 
@@ -131,3 +133,9 @@ Sources: [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rf
 1. 나이가 `"120"`인 행을 더하고 `valid_age`가 남길지 예측하세요.
 2. `valid_age`가 잘못된 나이를 0으로 바꾸게 고치고 평균이 어떻게 되는지 보세요.
 3. `/blog/`를 막는 `robots.txt`를 쓰고 블로그 URL 하나로 `can_fetch`를 시험하세요.
+
+```python
+# exercise 2: add at the end of code/main.py to see the average
+a = [r["age"] for r in clean(RAW) if r["age"] is not None]
+print(sum(a) / len(a))
+```

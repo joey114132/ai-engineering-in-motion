@@ -31,18 +31,31 @@
 
 실제 모델에는 모르는 사람이 잘못된 입력을 보냅니다.
 
-모델은 링크 수와 느낌표 수에 각각 가중치(weights)를 곱하고 세 번째 숫자를 더한 다음 0과 1 사이 값으로 바꿉니다. 그 값이 스팸 확률입니다. 학습은 연습용 메일 8개를 보고 이 세 숫자를 찾는 일입니다.
+모델은 링크 수와 느낌표 수에 각각 가중치(weights)를 곱하고 세 번째 숫자를 더한 다음 0과 1 사이 값으로 바꿉니다. 그 값이 스팸 확률입니다. 0.5 이상이면 스팸으로 판정합니다. 학습은 연습용 메일 8개를 보고 이 세 숫자를 찾는 일입니다.
 셋 다 0에서 시작하면 모든 메일이 0.5입니다. 이때 손실(loss), 즉 추측이 틀린 정도는 0.693입니다.
 
 ```text
 links 5, exclaims 1
 total    = 1.84*5 + 1.18*1 - 6.11 = 4.27
 squeezed = 0.986  ->  spam
+
+links 0, exclaims 0
+total    = 0 + 0 - 6.11 = -6.11
+squeezed = 0.002  ->  ok
 ```
 
 [![검사를 지나는 요청 셋 중 둘은 답을 받고 하나는 막히는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
 *요청 1과 2는 모델에 닿아 200을 받고 요청 3은 필드가 빠져 422를 받습니다.*
+
+응답 예시입니다.
+
+```text
+links 5, exclaims 1  -> 200, 0.9863, spam
+links 5              -> 422, missing field: exclaims
+links "five"         -> 422, links must be a number
+links true           -> 422, links must be a number
+```
 
 ![요청 하나가 거치는 길](../assets/diagram-request-path.gif)
 
@@ -83,7 +96,7 @@ def train(X, Y, lr: float = 0.5, steps: int = 500) -> dict:
 def save(model): return json.dumps(model)
 def load(text): return json.loads(text)
 
-def predict(model, x):
+def predict(model, x):  # np.dot: multiply matching numbers, then add
     return float(sigmoid(np.dot(model["w"], x) + model["b"]))
 
 # the checks inside parse(body)

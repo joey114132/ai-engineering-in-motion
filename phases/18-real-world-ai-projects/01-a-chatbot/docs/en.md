@@ -22,7 +22,7 @@ A chatbot has no memory. Each time, your app hands the model a stack of the conv
 
 ## The Problem
 
-A user says their name in the first message. Six turns later they ask what it is. Your history limit has dropped that message. What does the bot answer, and how do you fix it?
+A user says their name in the first message. In the sixth turn they ask what it is. Your history limit has dropped that message. What does the bot answer, and how do you fix it?
 
 ## The Concept
 
@@ -54,7 +54,7 @@ With the name pinned in the system prompt, turn 6 answers "Your name is Mina."
 
 ## Build It
 
-Trim from the newest message backwards, then stream the reply a word at a time.
+Keep messages from the newest backwards and stop at the limit. Then stream the reply a word at a time.
 
 ```python
 def trim_history(messages, max_chars):
@@ -93,6 +93,6 @@ Sources: [Claude streaming](https://docs.claude.com/en/docs/build-with-claude/st
 
 ## Exercises
 
-1. Raise `MAX_CHARS` to 200 and find the turn where the name stops being kept.
+1. Find the smallest `MAX_CHARS` that keeps the name through all six turns.
 2. Pin a second fact, such as a favourite drink, and test it.
 3. Add a rule test that a reply stays under 100 words.

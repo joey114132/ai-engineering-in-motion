@@ -40,7 +40,12 @@ run,model,acc
 
 ## 개념
 
-데이터는 대부분 표로 옵니다.
+데이터는 대부분 표로 옵니다. 점수를 작은 것부터 늘어놓으면 이렇습니다.
+
+```text
+A: 0.77 0.79 0.79 0.80 0.80 0.81 0.82 0.82   합 6.40, 평균 0.80
+B: 0.60 0.61 0.62 0.63 0.97 0.98 0.99 1.00   합 6.40, 평균 0.80
+```
 
 [![같은 평균 막대 두 개에 실행이 점으로 떨어지는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -57,6 +62,13 @@ run,model,acc
 ![평균 막대와 모든 실행의 비교](../assets/fig-mean-vs-runs.gif)
 
 *왼쪽은 같은 평균이고 오른쪽은 모든 실행이며 B가 두 무리로 갈립니다. 세로축은 0.5부터입니다.*
+
+히스토그램은 0.60부터 1.00까지를 0.05씩 나눈 구간마다 점수를 센 것입니다.
+
+```text
+A: 0 0 0 3 5 0 0 0
+B: 4 0 0 0 0 0 0 4
+```
 
 B의 점수를 작은 것부터 늘어놓으면 0.63에서 0.97로 건너뜁니다. 이 가장 큰 차이가 0.34이고 A는 0.02입니다.
 퍼짐은 A가 0.016이고 B가 0.185입니다.
@@ -77,6 +89,7 @@ B의 점수를 작은 것부터 늘어놓으면 0.63에서 0.97로 건너뜁니�
 ```python
 def group(t: dict[str, np.ndarray], by: str, col: str) -> dict[str, np.ndarray]:
     vals = t[col]
+    # for each model name: its rows, and (&) not (~) blank
     return {str(k): vals[(t[by] == k) & ~np.isnan(vals)] for k in sorted(set(t[by]))}
 
 def counts(v: np.ndarray, lo: float = 0.6, hi: float = 1.0, bins: int = 8) -> np.ndarray:
@@ -118,4 +131,11 @@ Sources: [pandas groupby](https://pandas.pydata.org/docs/user_guide/groupby.html
 
 1. `code/main.py`에서 `17,B,"""` 줄을 `17,B,0.50"""`으로 바꾸세요. B의 새 평균을 예측한 다음 실행해 보세요.
 2. `where`로 0.9를 넘는 실행만 남기고 모델마다 몇 개인지 세어 보세요.
-3. `code/main.py` 마지막 줄의 `counts(v)`를 `counts(v, bins=4)`로 바꾸세요. 무엇이 아직 보이나요?
+3. `code/main.py`의 `counts(v)`를 `counts(v, bins=4)`로 바꾸세요. 무엇이 아직 보이나요?
+
+연습 2에서는 `code/main.py` 끝에 다음 두 줄을 더합니다.
+
+```python
+t = read_table(CSV)
+print(group(where(t, t["acc"] > 0.9), "model", "acc"))
+```

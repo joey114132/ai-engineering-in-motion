@@ -28,57 +28,82 @@ A model's training text has millions of words, and you want the most common few.
 
 ## The Concept
 
-AI data jobs count, rank and look things up. The right structure keeps them fast.
+Our short text:
+
+```text
+the model reads the text and
+the model writes the text then
+the user reads the answer and
+the model learns from the text
+```
 
 [![Word bars growing and trading places as words arrive](../assets/clip.gif)](../assets/clip.mp4)
 
 *A word that overtakes another takes its row.*
 
-![Words flow through a dict and a heap to the top 3](../assets/diagram-words-to-top-k.gif)
-
-*A dict counts, then a heap of size 3 keeps the winners.*
+A dict works out a key's slot from the key itself, so it goes straight there.
 
 ![A list scan against a dict lookup](../assets/diagram-list-vs-dict.gif)
 
-*A list may check every item. A dict jumps to the slot.*
+*Among 1,000 words, a list may need 1,000 checks. A dict needs about 1.*
 
 ![Steps to find one item as data grows](../assets/fig-list-vs-dict.gif)
 
 *Only the list search grows with the data.*
 
+Next, keep only the best 3. The weakest sits on top of the heap and leaves when a fourth arrives.
+
+```text
+heap: the 8, model 3, reads 2
+text 3 comes in -> reads 2 leaves
+and 2 comes in  -> and 2 leaves
+the rest have 1 and leave too
+
+top 3: the 8, model 3, text 3
+```
+
+Ties go to the earlier word in the alphabet, so model beats text.
+
+![Words flow through a dict and a heap to the top 3](../assets/diagram-words-to-top-k.gif)
+
+*A dict counts, then a heap of size 3 keeps the winners.*
+
+A heap's one rule: no item is smaller than its parent. Slots count from 0. Slot `i` has children `2i+1` and `2i+2`.
+
+```text
+slot:  0  1  2  3  4
+item:  1  3  2  7  5
+slot 0 has children 1 and 2
+slot 1 has children 3 and 4
+```
+
 <details><summary>The math (optional)</summary>
 
-The text has 24 words and 11 different ones. The top 3 are the 8, model 3 and text 3. Model comes before text because ties go to the earlier word in the alphabet.
-
-A list holding 1000 items needs up to 1000 comparisons, and a dict needs 1 lookup on average. In a heap stored in a list, the parent of slot `i` is slot `(i - 1) // 2`, and an item moves up or down at most the height of the tree. Keeping only k entries costs about `n log k` for n distinct words.
+An item moves up or down at most the height of the tree, about `log n` steps for n items. Keeping k of n different words costs about `n log k`, against `n log n` for sorting them all.
 
 </details>
 
 ## Build It
 
-`Entry` is a frozen dataclass: a word and its count.
-The smaller count is weaker. On ties, the alphabetically earlier word wins.
-
 ```python
-TEXT = ("the model reads the text and the model writes the text then the user reads "
-        "the answer and the model learns from the text")
-print("top 3:", top_k(TEXT.split(), 3))  # the mission changes this 3
-# top 3: [('the', 8), ('model', 3), ('text', 3)]
-```
+def count_words(words):
+    counts = {}  # an empty dict
+    for w in words:
+        counts[w.lower()] = counts.get(w.lower(), 0) + 1  # 0 if the word is new
+    return counts
 
-The heap swaps an added item up while it is smaller than its parent. The children of slot `i` are slots `2i+1` and `2i+2`, so slot 1 has children 3 and 4.
-
-```python
-def push(self, x):
+def push(self, x):  # inside class Heap; self.a is the list
     a = self.a
     a.append(x)
     i = len(a) - 1
-    while i and a[i] < a[(i - 1) // 2]:
+    while i and a[i] < a[(i - 1) // 2]:  # swap up while smaller than the parent
         a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]
         i = (i - 1) // 2
+
+print("top 3:", top_k(TEXT.split(), 3))
 ```
 
-`top_k` pops the weakest whenever the heap exceeds k.
+`Entry` is a frozen dataclass holding a word and its count. `top_k` pushes entries and pops the weakest.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -99,6 +124,24 @@ Sources: [The Python Tutorial](https://docs.python.org/3/tutorial/),
 
 ## Exercises
 
-1. Add a second `top_k` call with k equal to 1 and say which word it returns.
-2. Make `Entry` rank ties by the later alphabet word instead, and see which of model and text wins.
-3. In `code/main.py`, build `counts = count_words([f"w{i}" for i in range(100_000)])`. Then use `timeit` to compare `scan_steps(list(counts.items()), "w99999")`, which checks a list pair by pair, with `"w99999" in counts`.
+1. By hand, find the top 2 of `b a c a b a d c`.
+2. By hand, add 0 to the five-item heap above. Where does it end up?
+3. Add this at the end of `code/main.py` and run it. How do the times compare?
+
+```python
+import timeit
+counts = count_words([f"w{i}" for i in range(100_000)])  # w0, w1, ... w99999
+pairs = list(counts.items())
+print("list", timeit.timeit(lambda: scan_steps(pairs, "w99999"), number=100))
+print("dict", timeit.timeit(lambda: "w99999" in counts, number=100))
+```
+
+<details><summary>Answers</summary>
+
+1. a (3 times), then b. b and c tie at 2, and b comes first.
+2. On top. It starts in slot 5, then swaps with 2 and with 1, giving 0 3 1 7 5 2.
+3. The dict is many thousands of times faster. Exact times depend on your computer.
+
+Site mission: "and" and "reads" join, with 2 each.
+
+</details>

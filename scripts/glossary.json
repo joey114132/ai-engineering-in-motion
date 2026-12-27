@@ -7,7 +7,7 @@
    "Activations"
   ],
   "en": "A bend, such as tanh, applied to each unit so stacked layers can learn curves.",
-  "ko": "각 unit에 거는 휘어짐입니다(예: tanh). 층을 쌓아도 곡선을 배울 수 있게 합니다."
+  "ko": "각 unit에 거는 휘어짐입니다(예: tanh). 이것이 있어야 층을 쌓았을 때 곡선도 배웁니다."
  },
  {
   "id": "backpropagation",
@@ -48,8 +48,8 @@
    "Learning rate",
    "학습률"
   ],
-  "en": "How far to step per unit of slope. Often written lr.",
-  "ko": "학습률입니다. 기울기 한 단위당 얼마나 걸을지이며 흔히 lr로 씁니다."
+  "en": "The number you multiply the slope by to get the step. Often written lr.",
+  "ko": "학습률입니다. 걸음을 구할 때 기울기에 곱하는 수이며 흔히 lr로 씁니다."
  },
  {
   "id": "loss",
@@ -115,8 +115,8 @@
    "Eigenvector",
    "Eigenvectors"
   ],
-  "en": "A direction the matrix only stretches. The arrow comes out on the same line, never turned.",
-  "ko": "고유벡터입니다. 행렬이 늘리기만 하는 방향이라서 화살표가 돌아가지 않고 같은 직선 위에 나옵니다."
+  "en": "An arrow the matrix does not tilt. Its length may change, but it stays on the same line.",
+  "ko": "고유벡터입니다. 행렬을 거쳐도 기울지 않는 화살표입니다. 길이는 바뀔 수 있지만 원래 직선 위에 남습니다."
  },
  {
   "id": "eigenvalue",
@@ -125,8 +125,8 @@
    "Eigenvalue",
    "Eigenvalues"
   ],
-  "en": "How many times longer its eigenvector comes out. A negative one also flips it.",
-  "ko": "고유값입니다. 고유벡터가 몇 배로 길어져 나오는지입니다. 음수이면 방향도 뒤집힙니다."
+  "en": "How many times longer an eigenvector becomes. Two means double, one means no change, and a negative number flips it.",
+  "ko": "고유값입니다. 고유벡터가 몇 배로 길어지는지입니다. 2이면 두 배, 1이면 그대로이고 음수이면 반대쪽으로 뒤집힙니다."
  },
  {
   "id": "cosine-similarity",
@@ -355,7 +355,7 @@
    "Top-p"
   ],
   "en": "Keep the fewest likeliest tokens whose probabilities add up to p, then draw among them.",
-  "ko": "확률의 합이 p가 될 때까지 가장 그럴듯한 token을 가장 적게 남기고 그 안에서 뽑습니다."
+  "ko": "가장 그럴듯한 token부터 차례로 담다가 확률의 합이 p에 닿으면 멈추고 담은 것 안에서 뽑습니다."
  },
  {
   "id": "greedy-decoding",

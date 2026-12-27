@@ -27,23 +27,25 @@ A model learns whatever the table says, mistakes included. Your table has a repe
 
 ## The Concept
 
-Collection decides what data exists, and cleaning decides whether it can be trusted.
+Collection decides what data exists; cleaning decides whether to trust it.
 
 [![A messy table fixed one step at a time](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each step changes the table, and the counts below it follow.*
+*The counts follow each step.*
 
 ![Ask robots.txt before fetching a page](../assets/diagram-polite-fetch.gif)
 
-*Check the rules first, then fetch.*
+*Check the rules first.*
 
 ![Four cleaning steps in order](../assets/diagram-cleaning-steps.gif)
 
-*Each step is a small rule applied to every row.*
+*Each step applies one rule to every row.*
 
 ![Counts of rows, missing ages and city spellings after each step](../assets/fig-counts-by-step.gif)
 
 *Missing ages rise from 0 to 3 because the problems stop hiding as text.*
+
+Why not 0? Ages 34 and 29 average 31.5. Add three zeros: 12.6.
 
 <details><summary>The math (optional)</summary>
 
@@ -82,7 +84,7 @@ RAW = [
     {"id": 5, "age": "-1", "city": "Busan"},
 ]
 
-def drop_duplicates(rows):
+def drop_duplicates(rows):  # keep a row only if no earlier row is the same
     return [r for i, r in enumerate(rows) if r not in rows[:i]]
 
 def to_number(text):
@@ -94,7 +96,7 @@ def to_number(text):
 def valid_age(x):
     return x if x is not None and 0 <= x <= 120 else None
 
-def tidy_city(c):
+def tidy_city(c):  # strip: cut outer spaces; title: capital first letter
     return None if c is None else c.strip().title()
 ```
 
@@ -130,3 +132,9 @@ Sources: [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rf
 1. Add a row with age `"120"` and predict whether `valid_age` keeps it.
 2. Change `valid_age` to turn bad ages into 0 and see what happens to an average.
 3. Write a `robots.txt` that blocks `/blog/` and test `can_fetch` on one blog URL.
+
+```python
+# exercise 2: add at the end of code/main.py to see the average
+a = [r["age"] for r in clean(RAW) if r["age"] is not None]
+print(sum(a) / len(a))
+```

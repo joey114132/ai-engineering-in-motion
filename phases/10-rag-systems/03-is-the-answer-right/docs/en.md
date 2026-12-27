@@ -23,7 +23,7 @@ One total grade cannot say which happened, so each step gets its own score.
 
 ## The Problem
 
-A help bot answers from nine short policy passages. Asked five test questions, it answers most well, but one answer is useless. Was the right passage never found, or found and ignored?
+A help bot answers from nine short policy passages. Asked five test questions, it gets three right and two wrong. Was the right passage never found, or found and ignored?
 
 ## The Concept
 

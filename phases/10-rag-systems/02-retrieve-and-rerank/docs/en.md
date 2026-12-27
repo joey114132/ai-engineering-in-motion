@@ -92,6 +92,6 @@ Sources: [cross-encoders](https://www.sbert.net/examples/applications/cross-enco
 
 ## Exercises
 
-1. Change `QUERY` to "pump pressure" and see which list changes most.
+1. Change `QUERY` to "pump pressure" and explain why all four lists now agree.
 2. Add a third ranking, shortest passage first, and watch the fused order.
 3. Say why `coverage` cannot replace a real reranker on long passages.

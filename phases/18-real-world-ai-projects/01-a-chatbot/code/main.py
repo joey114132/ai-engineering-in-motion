@@ -55,4 +55,5 @@ def run_demo(pin: bool) -> list[dict]:
 
 if __name__ == "__main__":
     for pin in (False, True):
-        print("pinned" if pin else "plain ", [(r["kept"], r["reply"]) for r in run_demo(pin)][-1])
+        rows = run_demo(pin)
+        print("pinned" if pin else "plain ", "messages kept per turn", [r["kept"] for r in rows], "last reply:", rows[-1]["reply"])

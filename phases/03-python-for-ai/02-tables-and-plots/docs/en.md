@@ -39,11 +39,16 @@ run,model,acc
 
 ## The Concept
 
-Most data arrives as tables.
+Most data arrives as tables. The scores, sorted:
+
+```text
+A: 0.77 0.79 0.79 0.80 0.80 0.81 0.82 0.82   sum 6.40, mean 0.80
+B: 0.60 0.61 0.62 0.63 0.97 0.98 0.99 1.00   sum 6.40, mean 0.80
+```
 
 [![Two equal mean bars, then each run dropping in as a dot](../assets/clip.gif)](../assets/clip.mp4)
 
-*The bars are equal. Some of model B's runs are low and others high. The axis starts at 0.5.*
+*Equal bars, but B's runs are low or high. Axis starts at 0.5.*
 
 ![From a table to a picture](../assets/diagram-table-to-picture.gif)
 
@@ -56,6 +61,13 @@ Most data arrives as tables.
 ![Mean bars against every run](../assets/fig-mean-vs-runs.gif)
 
 *Left: identical means. Right: every run, with B in two clusters. Axes start at 0.5.*
+
+Histogram counts per 0.05 range, 0.60 to 1.00:
+
+```text
+A: 0 0 0 3 5 0 0 0
+B: 4 0 0 0 0 0 0 4
+```
 
 Sorted, B's scores jump from 0.63 to 0.97. That widest gap is 0.34, against 0.02 for A. Spread is 0.016 for A and 0.185 for B.
 
@@ -74,6 +86,7 @@ The widest gap between neighbouring sorted scores is 0.02 for A and 0.34 for B. 
 ```python
 def group(t: dict[str, np.ndarray], by: str, col: str) -> dict[str, np.ndarray]:
     vals = t[col]
+    # for each model name: its rows, and (&) not (~) blank
     return {str(k): vals[(t[by] == k) & ~np.isnan(vals)] for k in sorted(set(t[by]))}
 
 def counts(v: np.ndarray, lo: float = 0.6, hi: float = 1.0, bins: int = 8) -> np.ndarray:
@@ -115,4 +128,11 @@ Sources: [pandas groupby](https://pandas.pydata.org/docs/user_guide/groupby.html
 
 1. In `code/main.py`, change the line `17,B,"""` to `17,B,0.50"""`. Predict B's new mean, then run it.
 2. Use `where` to keep only runs above 0.9 and count them per model.
-3. In the last line of `code/main.py`, change `counts(v)` to `counts(v, bins=4)`. What is still visible?
+3. In `code/main.py`, change `counts(v)` to `counts(v, bins=4)`. What is still visible?
+
+For exercise 2, add this at the end of `code/main.py`:
+
+```python
+t = read_table(CSV)
+print(group(where(t, t["acc"] > 0.9), "model", "acc"))
+```

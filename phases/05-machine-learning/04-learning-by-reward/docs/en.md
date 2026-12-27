@@ -28,7 +28,7 @@ A corridor has six cells in a row. The agent starts at the left end and a reward
 
 ## The Concept
 
-Q-learning keeps a table of Q-values. After each move it nudges one entry toward the reward it just saw plus the best value of the next cell.
+Q-learning keeps a table of Q-values. After each move it nudges one entry toward the reward it just saw plus gamma times the best value of the next cell.
 
 [![Episodes shrink to the shortest walk while Q-values spread from the goal](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -44,7 +44,7 @@ Q-learning keeps a table of Q-values. After each move it nudges one entry toward
 
 ![Steps per episode and learned values](../assets/fig-steps-and-values.gif)
 
-*A random walk needs 26 steps on average. The learned values match gamma to the power of the steps left.*
+*A random walk needs 26 steps on average. The learned value is 1 beside the goal and shrinks by gamma with each cell back.*
 
 <details><summary>The math (optional)</summary>
 

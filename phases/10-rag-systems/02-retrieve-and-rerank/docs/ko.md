@@ -96,6 +96,6 @@ Sources: [cross-encoders](https://www.sbert.net/examples/applications/cross-enco
 
 ## 연습 문제
 
-1. `QUERY`를 "pump pressure"로 바꾸고 어느 목록이 가장 크게 달라지는지 보세요.
+1. `QUERY`를 "pump pressure"로 바꾸고 이번에는 왜 네 목록이 모두 같은지 설명하세요.
 2. 가장 짧은 글을 먼저 놓는 세 번째 순위를 더하고 합친 순서를 지켜보세요.
 3. 긴 글에서는 `coverage`가 실제 reranker를 대신할 수 없는 이유를 말하세요.

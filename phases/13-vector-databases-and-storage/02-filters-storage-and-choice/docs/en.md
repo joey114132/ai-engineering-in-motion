@@ -12,7 +12,7 @@
 
 You ask a shop assistant for the five shirts nearest your taste, but only in one size. If the assistant grabs the five nearest shirts first and then removes the wrong sizes, you may hold one shirt or none.
 
-If the assistant sets aside the right size first and then picks the five nearest, you always hold five. Order decides whether the results run out.
+If the assistant sets aside the right size first and then picks the five nearest, you hold five whenever five exist. Order decides whether the results run out.
 
 ## Key Terms
 
@@ -50,7 +50,7 @@ Real AI products almost always search with a filter such as customer, date or la
 
 If a filter keeps a share s of points at random, each of the five nearest passes with probability s. Post-filtering returns about 5s results: 5 × 0.25 = 1.25, and the measured mean is 1.32 over 60 queries. Pre-filtering returns 5 whenever at least 5 points pass.
 
-Memory is n × dim × bytes per number: 1,000,000 × 768 × 4 = 3,072,000,000 bytes as float32 and 768,000,000 as int8. int8 maps the largest number to 127, so rounding is at most half a step. Recall stays 0.975 on the lesson's 16-number vectors.
+Memory is n × dim × bytes per number: 1,000,000 × 768 × 4 = 3,072,000,000 bytes as float32 and 768,000,000 as int8. int8 maps the largest number to 127, so rounding is at most half a step. Recall slips from 1.00 to 0.975 on the lesson's 16-number vectors.
 
 </details>
 

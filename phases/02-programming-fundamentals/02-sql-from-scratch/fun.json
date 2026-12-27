@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Two tables that each hold half the answer can be joined by a shared id. Then one GROUP BY says which kind of review runs longer.",
-    "mission": "In `code/main.py` change the last entry of `LABEL_OF` from 9 to 3. Predict the new counts per label, then run `python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py` and compare `sql` with `mine`.",
+    "mission": "Give row 13 a real label: 3, neutral. By hand, what are neutral's new count and average? Then open `phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py` in a text editor. In the line that starts with `LABEL_OF =`, change the last number in the brackets from `9` to `3`, save, and run `python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py`. Look for `neutral`: the `sql :` and `mine:` lines should show the same numbers.",
     "clip": "Thirteen reviews fly one by one to the pile of their label. The text under each pile shows the count and the average length so far, computed by `main.py`. The last review points at a label that does not exist, so the join leaves it out."
   },
   "ko": {
     "hook": "답의 절반씩을 가진 두 표는 같은 id로 이어 붙일 수 있어요. 그다음 GROUP BY 하나로 어떤 종류의 리뷰가 더 긴지 알 수 있어요.",
-    "mission": "`code/main.py`에서 `LABEL_OF`의 마지막 값을 9에서 3으로 바꾸세요. 레이블별 개수가 어떻게 바뀔지 예측한 다음 `python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py`를 실행해 `sql`과 `mine`을 비교하세요.",
+    "mission": "13번 행에 진짜 레이블 3(중립)을 주면 중립의 개수와 평균은 어떻게 될까요? 먼저 손으로 구해 보세요. 그다음 `phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py`를 텍스트 편집기로 열고 `LABEL_OF =`로 시작하는 줄에서 대괄호 안 마지막 숫자 `9`를 `3`으로 바꿔 저장하세요. `python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py`를 실행해 `neutral`을 확인하세요. `sql :`과 `mine:` 줄의 숫자가 같아야 합니다.",
     "clip": "리뷰 열세 개가 하나씩 자기 레이블의 더미로 날아갑니다. 더미 아래 글자는 지금까지의 개수와 평균 길이이고 `main.py`가 계산한 값입니다. 마지막 리뷰는 없는 레이블을 가리켜서 join이 빼 버립니다."
   }
 }

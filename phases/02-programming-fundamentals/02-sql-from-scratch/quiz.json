@@ -4,17 +4,17 @@
   "explanation": "A join connects rows whose key column, here the student number, matches."},
  {"id": 2, "stage": "check", "question": "13 reviews are joined to labels, and one review points at label 9, which does not exist. How many rows does an inner join return?",
   "options": ["13", "12", "3"], "answer": 1,
-  "explanation": "An inner join keeps only rows with a match, so the orphan review is dropped and 12 remain."},
+  "explanation": "An inner join keeps only rows with a match, so the review without a label is dropped and 12 remain."},
  {"id": 3, "stage": "check", "question": "Positive reviews have lengths 12, 8, 15, 9 and one missing. What does AVG give?",
   "options": ["11.0", "8.8", "0"], "answer": 0,
   "explanation": "AVG skips the missing value: (12 + 8 + 15 + 9) / 4 = 11.0, not a sum divided by 5."},
  {"id": 4, "stage": "check", "question": "For the 5 positive reviews with one missing length, what do COUNT(*) and COUNT(words) return?",
   "options": ["5 and 5", "5 and 4", "4 and 4"], "answer": 1,
   "explanation": "COUNT(*) counts rows, which is 5. COUNT(words) counts only non-missing values, which is 4."},
- {"id": 5, "stage": "post", "question": "You change the join to a LEFT JOIN from samples. How many rows come back, and what is the orphan's label name?",
-  "options": ["13 rows, and its name is empty (NULL)", "12 rows, and the orphan is gone", "13 rows, and its name is 'neutral'"], "answer": 0,
-  "explanation": "A LEFT JOIN keeps every sample row. The orphan has no match, so the right-hand columns are NULL."},
+ {"id": 5, "stage": "post", "question": "You change the join to a LEFT JOIN from samples. How many rows come back, and what name does the review with label 9 get?",
+  "options": ["13 rows, and its name is empty (NULL)", "12 rows, and that review is gone", "13 rows, and its name is 'neutral'"], "answer": 0,
+  "explanation": "A LEFT JOIN keeps every sample row. This review has no match, so its name is NULL."},
  {"id": 6, "stage": "post", "question": "Why does join build an index of the right table before looking rows up?",
   "options": ["To sort the output", "To remove missing values", "To find each match with one lookup instead of comparing every pair"], "answer": 2,
-  "explanation": "With 13 rows and 3 labels, one index costs 3 + 13 = 16 steps, against 39 for checking every pair."}
+  "explanation": "Building the index takes 3 steps and looking up takes 13, so 16 in all, against 13 x 3 = 39 for every pair."}
 ]

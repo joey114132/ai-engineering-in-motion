@@ -2,7 +2,7 @@
 
 > Supervised learning in two flavors: predict a number with a line, or pick a category with a boundary.
 
-**Type:** Build   **Prerequisites:** Vectors and Matrices, Derivatives and Gradients   **Time:** ~20 minutes
+**Type:** Build   **Prerequisites:** Vectors and Matrices, Gradients and Descent   **Time:** ~20 minutes
 
 ![Cover illustration for Fit a Line, Draw a Boundary](../assets/cover.jpg)
 

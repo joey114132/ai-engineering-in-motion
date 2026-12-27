@@ -4,7 +4,7 @@
 
 | Term | Meaning | Lesson |
 |---|---|---|
-| **Activation** | 각 unit에 거는 휘어짐입니다(예: tanh). 층을 쌓아도 곡선을 배울 수 있게 합니다. | [06-01](phases/06-deep-learning/01-a-neural-network-from-scratch/docs/ko.md) |
+| **Activation** | 각 unit에 거는 휘어짐입니다(예: tanh). 이것이 있어야 층을 쌓았을 때 곡선도 배웁니다. | [06-01](phases/06-deep-learning/01-a-neural-network-from-scratch/docs/ko.md) |
 | **Agent** | 행동을 고르는 학습자입니다. | [05-04](phases/05-machine-learning/04-learning-by-reward/docs/ko.md) |
 | **Agent loop** | 모델이 도구를 고르고 결과를 보고 끝날 때까지 되풀이하는 순환입니다. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/ko.md) |
 | **AI governance** | 조직이 AI 시스템을 승인하고 감시하고 고칠 때 쓰는 규칙과 역할과 기록입니다. | [17-03](phases/17-ai-security-and-governance/03-red-teams-and-rules/docs/ko.md) |
@@ -50,12 +50,12 @@
 | **Critic** | 초안을 적어 둔 규칙과 대조해서 어긴 규칙을 모두 나열하는 agent입니다. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/ko.md) |
 | **Cross-validation** | 떼어 놓는 조각을 돌려 가며 점수를 평균냅니다. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/ko.md) |
 | **CSV** | 한 줄에 한 행씩 쓰고 칸을 쉼표로 나눈 글 파일입니다. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/ko.md) |
-| **Curvature** | 곡률입니다. 손실이 얼마나 급하게 휘는지입니다. 가장 큰 곡률이 안전한 학습률의 상한을 정합니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
+| **Curvature** | 곡률입니다. 손실이 얼마나 급하게 휘는지입니다. 많이 휠수록 안전한 학습률은 작아집니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
 | **Data leakage** | 시험 행의 정보가 학습에 새어 들어가서 점수가 실제보다 좋아 보이는 일입니다. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/ko.md) |
 | **Data parallelism** | 모든 GPU가 모델 전체를 갖고 각자의 shard로 학습하는 방식입니다. | [16-02](phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/docs/ko.md) |
 | **Dataclass** | 이름 붙은 필드 묶음을 위한 Python class로 반복되는 코드를 대신 써 줍니다. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/ko.md) |
 | **Denoiser** | 노이즈가 섞인 입력에서 어느 부분이 노이즈인지 짐작하는 모델입니다. | [09-02](phases/09-generative-ai/02-diffusion-from-noise/docs/ko.md) |
-| **Determinant** | 행렬식입니다. 행렬이 넓이를 몇 배로 바꾸는지입니다. 0이면 판이 납작하게 눌린 것입니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
+| **Determinant** | 행렬식입니다. 넓이가 몇 배가 되는지입니다. 2이면 두 배이고 0이면 판이 납작하게 눌린 것입니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
 | **Dict** | key에서 value로 가는 표입니다. 아무리 커져도 key 하나를 찾는 데 한 걸음쯤 걸립니다. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/ko.md) |
 | **Dimension table** | 사용자처럼 fact가 가리키는 이름을 담은 작은 표입니다. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/ko.md) |
 | **Discount (gamma)** | 한 걸음 뒤의 보상이 지금 얼마의 값인지 정합니다. | [05-04](phases/05-machine-learning/04-learning-by-reward/docs/ko.md) |
@@ -63,8 +63,8 @@
 | **Drift** | 모델이 받는 입력이 학습할 때 본 입력과 달라지는 변화입니다. | [15-02](phases/15-mlops-and-llmops/02-watch-for-drift/docs/ko.md) |
 | **Duplicate** | 똑같이 반복된 행입니다. 사본을 모두 두면 사실 하나가 두 번 세어집니다. | [04-01](phases/04-data-engineering/01-collect-and-clean/docs/ko.md) |
 | **Edge** | 다음에 어느 node가 실행될지 알려 주는 연결입니다. 고정할 수도 있고 state를 보고 고를 수도 있습니다. | [12-01](phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/docs/ko.md) |
-| **Eigenvalue** | 고유값입니다. 고유벡터가 몇 배로 길어져 나오는지입니다. 음수이면 방향도 뒤집힙니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
-| **Eigenvector** | 고유벡터입니다. 행렬이 늘리기만 하는 방향이라서 화살표가 돌아가지 않고 같은 직선 위에 나옵니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
+| **Eigenvalue** | 고유값입니다. 고유벡터가 몇 배로 길어지는지입니다. 2이면 두 배, 1이면 그대로이고 음수이면 반대쪽으로 뒤집힙니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
+| **Eigenvector** | 고유벡터입니다. 행렬을 거쳐도 기울지 않는 화살표입니다. 길이는 바뀔 수 있지만 원래 직선 위에 남습니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
 | **ELT** | extract, load, transform입니다. 원본을 먼저 저장하고 데이터베이스 안에서 SQL로 모양을 바꿉니다. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/ko.md) |
 | **Embedding** | token을 나타내는 짧은 숫자 목록으로 비슷한 token이 가까이 놓이게 배치합니다. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/ko.md) |
 | **Endpoint** | 주소와 method를 합친 것으로 핸들러 하나가 답하며 예를 들면 예측 만들기입니다. | [14-01](phases/14-ai-backend-and-api-development/01-a-model-behind-rest/docs/ko.md) |
@@ -118,7 +118,7 @@
 | **Key** | token이 무엇을 내놓는지 나타내며 query와 맞춰 보는 vector입니다. | [07-02](phases/07-natural-language-processing/02-attention/docs/ko.md) |
 | **KV cache** | 모델이 이미 읽은 내용을 담아 두는 메모리라서 새 token마다 다시 읽지 않아도 됩니다. | [12-02](phases/12-ai-frameworks-and-libraries/02-model-hubs-and-servers/docs/ko.md) |
 | **Latency** | 요청을 보내고 답을 받을 때까지 걸리는 시간입니다. | [16-01](phases/16-ai-infrastructure-and-deployment/01-containers-and-serving/docs/ko.md) |
-| **Learning rate** | 학습률입니다. 기울기 한 단위당 얼마나 걸을지이며 흔히 lr로 씁니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
+| **Learning rate** | 학습률입니다. 걸음을 구할 때 기울기에 곱하는 수이며 흔히 lr로 씁니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
 | **Lease** | 한 작업자가 작업을 소유하는 시간 제한입니다. 시간이 지나면 작업은 다시 풀립니다. | [14-03](phases/14-ai-backend-and-api-development/03-keys-and-queues/docs/ko.md) |
 | **List** | 항목을 순서대로 담은 것입니다. 하나를 찾으려면 하나씩 확인해야 합니다. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/ko.md) |
 | **Logit** | 모델이 다음에 올 수 있는 token마다 매기는 원점수입니다. 높을수록 더 그럴듯합니다. | [08-01](phases/08-large-language-models/01-how-a-gpt-writes/docs/ko.md) |
@@ -126,7 +126,7 @@
 | **LoRA** | 모델을 얼려 두고 작은 행렬 두 개를 훈련해서 그 곱을 큰 행렬에 더하는 fine-tuning입니다. | [08-03](phases/08-large-language-models/03-fine-tune-and-shrink/docs/ko.md) |
 | **Loss** | 손실입니다. 모델이 얼마나 틀렸는지를 나타내는 숫자 하나입니다. 학습은 이 값을 작게 만들려고 합니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
 | **LSTM** | 기억 칸 둘레에 forget gate, input gate, output gate를 둔 순환 셀입니다. | [06-03](phases/06-deep-learning/03-memory-in-sequences/docs/ko.md) |
-| **Matrix** | 행렬입니다. 숫자를 가로세로로 늘어놓은 표입니다. 벡터를 넣으면 늘 같은 규칙으로 다른 벡터를 내놓습니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
+| **Matrix** | 행렬입니다. 숫자를 가로세로로 늘어놓은 표입니다. 벡터를 넣으면 늘 같은 규칙으로 다른 벡터를 내놓습니다. 가로줄은 행, 세로줄은 열이라고 합니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
 | **Matrix factorization** | 좋아요 행렬을 사용자와 항목의 작은 숨은 요인으로 쪼갠 뒤 그 요인으로 점수를 다시 만드는 방법입니다. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/ko.md) |
 | **MCP** | Model Context Protocol입니다. agent가 서버의 tool 목록을 보고 부르는 표준 방식입니다. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/ko.md) |
 | **Message history** | 앱이 새 질문마다 모델에게 보내는 이전 메시지 목록입니다. | [18-01](phases/18-real-world-ai-projects/01-a-chatbot/docs/ko.md) |
@@ -149,7 +149,7 @@
 | **Outcome** | 결과입니다. 한 번 해 봤을 때 나올 수 있는 결과 하나이며 주사위 두 개를 한 번 굴린 것이 예입니다. | [01-03](phases/01-mathematics-and-foundations/03-chance-and-counting/docs/ko.md) |
 | **Overfitting** | 훈련 행에 너무 꼭 맞춰서 새 행에서는 더 못하는 것입니다. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/ko.md) |
 | **Overlap** | 이웃한 고정 길이 chunk가 함께 가지는 글입니다. 자르는 자리 근처의 문장이 한쪽에는 온전히 남을 수 있습니다. | [10-01](phases/10-rag-systems/01-chunk-and-embed/docs/ko.md) |
-| **Padding** | 창이 가장자리에도 중심을 둘 수 있게 덧붙이는 테두리 픽셀입니다. | [06-02](phases/06-deep-learning/02-convolutions/docs/ko.md) |
+| **Padding** | 창의 한가운데를 그림의 맨 끝줄에도 놓을 수 있게 그림 바깥에 덧붙이는 픽셀입니다. | [06-02](phases/06-deep-learning/02-convolutions/docs/ko.md) |
 | **Parameter** | 모델 안에 학습으로 얻은 숫자 하나입니다. 개수를 세면 모델이 차지하는 메모리를 알 수 있습니다. | [08-01](phases/08-large-language-models/01-how-a-gpt-writes/docs/ko.md) |
 | **pass@k** | k번 안에 해결한 과제의 비율입니다. | [18-03](phases/18-real-world-ai-projects/03-a-coding-assistant/docs/ko.md) |
 | **Patch** | 이미지에서 잘라 낸 작은 네모 타일을 숫자 한 줄로 펼친 것입니다. | [09-03](phases/09-generative-ai/03-sound-video-and-mixed-inputs/docs/ko.md) |
@@ -231,14 +231,14 @@
 | **Token** | 모델이 보는 글의 한 조각으로 낱말이나 낱말 일부나 글자 하나입니다. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/ko.md) |
 | **Tool** | agent가 부를 수 있는 함수입니다. 날씨 조회가 한 예이고 모델은 이름과 인자로 요청합니다. | [11-01](phases/11-ai-agents/01-the-agent-loop/docs/ko.md) |
 | **Top-k** | 가장 그럴듯한 token k개만 남기고 그 안에서 뽑습니다. | [09-01](phases/09-generative-ai/01-sampling-the-next-word/docs/ko.md) |
-| **Top-p** | 확률의 합이 p가 될 때까지 가장 그럴듯한 token을 가장 적게 남기고 그 안에서 뽑습니다. | [09-01](phases/09-generative-ai/01-sampling-the-next-word/docs/ko.md) |
+| **Top-p** | 가장 그럴듯한 token부터 차례로 담다가 확률의 합이 p에 닿으면 멈추고 담은 것 안에서 뽑습니다. | [09-01](phases/09-generative-ai/01-sampling-the-next-word/docs/ko.md) |
 | **Trace** | 에이전트가 거친 모든 단계와 돌아온 결과를 남긴 기록입니다. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/ko.md) |
 | **Transformer** | attention과 작은 feed-forward 층을 가진 블록을 쌓은 구조입니다. | [07-02](phases/07-natural-language-processing/02-attention/docs/ko.md) |
 | **Trimming** | system message는 남기고 가장 오래된 메시지부터 버려서 대화를 창에 맞추는 일입니다. | [08-02](phases/08-large-language-models/02-prompts-and-context-windows/docs/ko.md) |
 | **Validation** | 받은 요청을 처리하기 전에 빠진 필드가 없고 형식과 범위가 맞는지 확인하는 일입니다. | [03-03](phases/03-python-for-ai/03-a-first-model-behind-an-api/docs/ko.md) |
 | **Validation set** | 설정을 비교하는 데 쓰고 모델을 맞추는 데는 쓰지 않는 행입니다. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/ko.md) |
 | **Value** | token이 골라졌을 때 넘겨주는 내용입니다. | [07-02](phases/07-natural-language-processing/02-attention/docs/ko.md) |
-| **Vector** | 벡터입니다. 점의 위치나 AI 모델이 낱말 하나에 쓰는 숫자처럼 숫자를 한 줄로 늘어놓은 것입니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
+| **Vector** | 벡터입니다. 점의 위치나 AI 모델이 낱말 하나에 쓰는 숫자처럼 숫자를 한 줄로 늘어놓은 것입니다. 숫자가 2개이면 (0, 0)에서 그 점까지 가는 화살표로 그릴 수 있습니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
 | **Vector search** | 질문 vector와 가장 가까운 저장된 vector를 찾는 일입니다. 정확 검색은 전부 점수를 매기고 근사 index는 대부분을 건너뜁니다. | [10-02](phases/10-rag-systems/02-retrieve-and-rerank/docs/ko.md) |
 | **Vocabulary** | 모델이 아는 모든 token의 목록으로 token마다 번호가 있습니다. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/ko.md) |
 | **WebSocket** | 연결을 계속 열어 두어 양쪽이 아무 때나 메시지를 보낼 수 있게 하는 방식입니다. | [14-02](phases/14-ai-backend-and-api-development/02-streaming-tokens/docs/ko.md) |

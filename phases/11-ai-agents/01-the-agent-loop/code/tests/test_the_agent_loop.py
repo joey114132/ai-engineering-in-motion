@@ -28,6 +28,14 @@ def test_bad_calls_come_back_as_error_text_instead_of_raising():
     assert m.call("teleport", {}).startswith("error")
 
 
+def test_a_tool_that_fails_inside_comes_back_as_error_text():
+    assert m.call("weather", {"city": "Seoul"}).startswith("error")
+
+
+def test_an_argument_the_tool_does_not_have_comes_back_as_error_text():
+    assert m.call("weather", {"city": "Oslo", "day": "today"}).startswith("error")
+
+
 def test_the_loop_reads_each_result_and_finishes_in_three_model_turns():
     r = m.run(m.TASK, m.scripted_model)
     assert r["steps"] == 3 and not r["stopped"] and "Rome" in r["answer"]

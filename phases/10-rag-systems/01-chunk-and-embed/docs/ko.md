@@ -103,6 +103,6 @@ Sources: [pypdf](https://pypdf.readthedocs.io/en/stable/), [Sentence Transformer
 
 ## 연습 문제
 
-1. `OVERLAP`을 30으로 바꾸고 갈라지는 문장을 다시 세어 보세요.
-2. 연체료를 묻는 질문을 하나 더 만들고 가장 높은 chunk를 찾으세요.
-3. `embed`가 낱말 순서를 무시하게 두고 "dog bites man"과 "man bites dog"가 왜 똑같이 맞는지 설명하세요.
+1. `OVERLAP`을 60으로 바꾸고 갈라진 문장과 chunk 수를 세어 보세요. 그 대신 무엇이 늘었나요?
+2. 연체료를 묻는 "what do late books cost"로 질문을 바꾸고 가장 높은 chunk를 찾으세요.
+3. `embed`는 이미 낱말 순서를 무시합니다. "dog bites man"과 "man bites dog"가 왜 같은 vector를 받는지 설명하세요.

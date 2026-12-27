@@ -30,7 +30,7 @@ def q_update():
     d.title("One Q-learning update")
     a = d.box("Look up Q for\nthis cell", 0, 0, "blue", step=1)
     b = d.box("Move, see the\nreward", 1, 0, "yellow", step=2)
-    c = d.box("Compare with reward\nplus best next Q", 2, 0, "purple", step=3)
+    c = d.box("Compare with reward +\ngamma x best next Q", 2, 0, "purple", step=3)
     e = d.box("Nudge Q toward\nthat target", 1, 1, "green", step=4)
     d.arrow(a, b)
     d.arrow(b, c)

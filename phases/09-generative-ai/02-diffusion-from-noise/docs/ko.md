@@ -55,6 +55,8 @@
 
 여기서는 데이터가 두 점뿐이라 짐작이 정확합니다. 실제 모델은 신경망으로 짐작을 배웁니다.
 
+점이 두 개라서 장난감은 그 둘로만 돌아갑니다. 많은 그림으로 배운 모델은 새로운 자리에 내려앉을 수 있습니다.
+
 </details>
 
 ## 만들기
@@ -68,9 +70,11 @@ def q_sample(x0, t, eps):
 def sample(n, seed=0):
     rng = np.random.default_rng(seed)
     x = rng.normal(size=n)
+    path = [x]
     for t in range(T - 1, -1, -1):
         x = reverse_step(x, t, rng)
-    return x
+        path.append(x)
+    return np.array(path)  # row 0 is the noise, the last row the finished samples
 ```
 
 `reverse_step`은 노이즈 짐작으로 한 단계만큼 지운 다음 새 무작위를 조금 더합니다.
@@ -101,4 +105,4 @@ Sources: [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.1
 
 1. `BETAS`가 0.3에서 끝나도록 바꾸고 신호 가중치가 0.5 아래로 떨어지는 단계를 찾으세요.
 2. `T`를 10단계로 줄여 `sample`을 돌리고 sample을 설명하세요.
-3. 0에 세 번째 데이터 점을 더하고 sample이 어디에 모이는지 확인하세요.
+3. `MODE`를 3으로 바꾸고 sample이 어디에 모이는지 확인하세요.

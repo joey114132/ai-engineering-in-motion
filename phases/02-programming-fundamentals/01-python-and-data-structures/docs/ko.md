@@ -28,58 +28,82 @@ dict는 표를 주면 코트를 내주는 보관소 창구처럼 key로 항목�
 
 ## 개념
 
-AI 자료 작업은 세거나 순위를 매기거나 찾는 일입니다. 알맞은 구조를 쓰면 자료가 늘어도 느려지지 않습니다.
+우리가 쓸 짧은 글입니다.
+
+```text
+the model reads the text and
+the model writes the text then
+the user reads the answer and
+the model learns from the text
+```
 
 [![낱말이 도착할 때마다 막대가 자라고 순위가 바뀌는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
 *다른 낱말을 앞지른 낱말은 그 자리를 차지합니다.*
 
-![낱말이 dict와 heap을 거쳐 상위 3개가 되는 흐름](../assets/diagram-words-to-top-k.gif)
-
-*dict로 횟수를 세고 크기 3의 heap에 이긴 낱말만 남깁니다.*
+dict는 key 자체에서 저장할 칸을 계산하기 때문에 그 칸으로 곧장 갑니다.
 
 ![list 탐색과 dict 조회 비교](../assets/diagram-list-vs-dict.gif)
 
-*list는 모든 항목을 확인할 수 있고 dict는 자기 칸으로 바로 갑니다.*
+*낱말 1,000개가 있으면 list는 1,000번 확인할 수도 있고 dict는 1번쯤이면 됩니다.*
 
 ![자료가 늘 때 하나를 찾는 걸음 수](../assets/fig-list-vs-dict.gif)
 
 *list 탐색만 자료가 늘수록 걸음이 늘어납니다.*
 
+이제 가장 많이 나온 3개만 남깁니다. 가장 약한 것이 heap 맨 위에 있다가 네 번째가 들어오면 빠집니다.
+
+```text
+heap: the 8, model 3, reads 2
+text 3이 들어옴 -> reads 2가 빠짐
+and 2가 들어옴  -> and 2가 빠짐
+나머지는 1이라 들어왔다 바로 빠짐
+
+top 3: the 8, model 3, text 3
+```
+
+횟수가 같으면 알파벳이 앞선 낱말이 이깁니다. 그래서 model이 text를 앞섭니다.
+
+![낱말이 dict와 heap을 거쳐 상위 3개가 되는 흐름](../assets/diagram-words-to-top-k.gif)
+
+*dict로 횟수를 세고 크기 3의 heap에 이긴 낱말만 남깁니다.*
+
+heap의 규칙은 하나입니다. 어떤 항목도 자기 부모보다 작지 않습니다. 칸 번호는 0부터 세고 `i`번 칸의 자식은 `2i+1`번과 `2i+2`번입니다.
+
+```text
+slot:  0  1  2  3  4
+item:  1  3  2  7  5
+0번 칸의 자식은 1번과 2번
+1번 칸의 자식은 3번과 4번
+```
+
 <details><summary>The math (optional)</summary>
 
-글에는 낱말이 24개 있고 서로 다른 낱말은 11개입니다. 상위 3개는 the 8, model 3, text 3입니다. 동점이면 알파벳에서 앞선 낱말이 먼저라서 model이 text보다 앞에 옵니다.
-
-항목이 1000개인 list는 비교가 최대 1000번 필요하고 dict는 평균 1번의 조회면 됩니다.
-list에 담은 heap에서 `i`번 칸의 부모는 `(i - 1) // 2`번 칸이고 항목은 heap의 층 수만큼만 위아래로 움직입니다. k개만 남기면 서로 다른 낱말 n개에 대해 비용은 대략 `n log k`입니다.
+항목은 heap의 높이만큼만 위아래로 움직입니다. 항목이 n개면 약 `log n`번입니다. 서로 다른 낱말 n개 중 k개만 남기면 비용은 약 `n log k`이고 모두 정렬하면 `n log n`입니다.
 
 </details>
 
 ## 만들기
 
-`Entry`는 낱말과 횟수를 묶은 frozen dataclass로, 만든 뒤에는 값을 바꿀 수 없습니다.
-횟수가 적은 쪽이 더 약합니다. 횟수가 같으면 알파벳이 앞선 낱말이 이깁니다.
-
 ```python
-TEXT = ("the model reads the text and the model writes the text then the user reads "
-        "the answer and the model learns from the text")
-print("top 3:", top_k(TEXT.split(), 3))  # the mission changes this 3
-# top 3: [('the', 8), ('model', 3), ('text', 3)]
-```
+def count_words(words):
+    counts = {}  # an empty dict
+    for w in words:
+        counts[w.lower()] = counts.get(w.lower(), 0) + 1  # 0 if the word is new
+    return counts
 
-heap은 새로 넣은 항목이 부모보다 작으면 위로 올립니다. `i`번 칸의 자식은 `2i+1`번과 `2i+2`번이라서 1번 칸의 자식은 3번과 4번입니다.
-
-```python
-def push(self, x):
+def push(self, x):  # inside class Heap; self.a is the list
     a = self.a
     a.append(x)
     i = len(a) - 1
-    while i and a[i] < a[(i - 1) // 2]:
+    while i and a[i] < a[(i - 1) // 2]:  # swap up while smaller than the parent
         a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]
         i = (i - 1) // 2
+
+print("top 3:", top_k(TEXT.split(), 3))
 ```
 
-`top_k`는 heap에 k개보다 많아지면 가장 약한 것을 꺼냅니다.
+`Entry`는 낱말과 횟수를 묶은 frozen dataclass입니다. `top_k`는 항목을 넣고 가장 약한 것을 꺼냅니다.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -100,6 +124,24 @@ Sources: [The Python Tutorial](https://docs.python.org/3/tutorial/),
 
 ## 연습 문제
 
-1. k를 1로 하여 `top_k`를 한 번 더 호출하고 어느 낱말이 나오는지 말하세요.
-2. `Entry`가 동점일 때 알파벳이 뒤인 낱말을 앞세우도록 바꾸고 model과 text 중 무엇이 이기는지 보세요.
-3. `code/main.py`에서 `counts = count_words([f"w{i}" for i in range(100_000)])`를 만드세요. 그런 다음 `timeit`으로 list를 한 쌍씩 확인하는 `scan_steps(list(counts.items()), "w99999")`와 `"w99999" in counts`의 시간을 비교하세요.
+1. `b a c a b a d c`의 상위 2개를 손으로 찾아보세요.
+2. 위의 항목 5개짜리 heap에 0을 손으로 넣어 보세요. 0은 어디에 도착하나요?
+3. `code/main.py` 맨 끝에 아래를 더하고 실행하세요. 두 시간을 비교해 보세요.
+
+```python
+import timeit
+counts = count_words([f"w{i}" for i in range(100_000)])  # w0, w1, ... w99999
+pairs = list(counts.items())
+print("list", timeit.timeit(lambda: scan_steps(pairs, "w99999"), number=100))
+print("dict", timeit.timeit(lambda: "w99999" in counts, number=100))
+```
+
+<details><summary>정답</summary>
+
+1. a(3번), 그다음 b입니다. b와 c는 2번으로 같고 b가 알파벳에서 앞섭니다.
+2. 맨 위입니다. 5번 칸에서 시작해 2, 1과 차례로 자리를 바꿔 0 3 1 7 5 2가 됩니다.
+3. dict가 수천 배 넘게 빠릅니다. 정확한 시간은 컴퓨터마다 다릅니다.
+
+사이트 미션: 2번씩 나온 "and"와 "reads"가 들어옵니다.
+
+</details>

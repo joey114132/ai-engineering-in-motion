@@ -55,7 +55,7 @@ At a budget of 40 the window keeps the system message (3), four fillers (28) and
 
 ## Build It
 
-`score` runs every case. `fit` keeps the system message, then walks back from the newest message while the budget allows.
+`call_model` is a stand-in with fixed rules, not a real AI. `score` runs every case. `fit` keeps the system message, then walks back from the newest message while the budget allows.
 
 ```python
 def score(template):

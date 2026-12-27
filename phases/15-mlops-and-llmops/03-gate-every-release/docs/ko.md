@@ -17,7 +17,7 @@ release gate는 그 맛 시험을 배포 전에 컴퓨터가 치르는 거예요
 ## 핵심 용어
 
 - **Golden set**: 모든 모델을 같은 방식으로 채점하려고 고정해 둔 라벨 붙은 예시 모음입니다.
-- **Baseline**: 지금 운영 중인 모델로 모든 후보가 같거나 더 좋아야 하는 기준입니다.
+- **Baseline**: 지금 운영 중인 모델입니다. 후보의 점수가 이보다 눈에 띄게 나쁘면 막힙니다.
 - **Slice**: 드문 입력처럼 공통된 성질을 가진 예시 묶음으로 따로 채점합니다.
 - **Release gate**: 후보가 baseline보다 점수가 나쁘면 릴리스를 막는 검사입니다.
 - **CI**: 코드나 모델이 바뀔 때마다 검사를 자동으로 돌리는 서버입니다.
@@ -64,7 +64,7 @@ def gate(base, cand, rows, tol=0.01, slice_tol=0.03):
     fails = []
     if c["overall"] < b["overall"] - tol:
         fails.append(f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}")
-    return fails + [f"{s} is below baseline" for s in SLICES if c[s] < b[s] - slice_tol]
+    return fails + [f"{s} {c[s]:.3f} is below baseline {b[s]:.3f}" for s in SLICES if c[s] < b[s] - slice_tol]
 ```
 
 CI에는 종료 코드만 있으면 됩니다. 0이면 pipeline이 계속 갑니다.
@@ -95,6 +95,6 @@ Sources: [GitHub Actions docs](https://docs.github.com/en/actions),
 
 ## 연습 문제
 
-1. 기준선 0.4와 1.0을 쓰는 네 번째 후보를 더하고 실행 전에 판정을 예측하세요.
+1. 자르는 값 0.4와 1.0을 쓰는 네 번째 후보를 더하고 실행 전에 판정을 예측하세요.
 2. `slice_tol`을 `0.15`로 바꾸고 이제 어느 후보가 통과하는지 말하세요.
-3. 다수에 맞춘 후보에서 `flips`가 망가졌다고 표시하는 행을 출력하세요.
+3. `flips`는 개수만 셉니다. baseline은 맞히고 다수에 맞춘 후보는 틀리는 행을 출력하는 반복문을 쓰세요. 37개가 나옵니다.

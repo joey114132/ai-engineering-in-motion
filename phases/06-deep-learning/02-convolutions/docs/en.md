@@ -24,7 +24,7 @@ The same stencil is used everywhere, so a pattern is found wherever it sits. A l
 
 ## The Problem
 
-An 8 by 8 image run through a plain layer to a same-sized map needs 2304 weights. An object moved one pixel looks like new input. How can a model learn an edge once and find it anywhere?
+Turning an 8 by 8 image into a 6 by 6 map with a plain layer needs 2304 weights. An object moved one pixel looks like new input. How can a model learn an edge once and find it anywhere?
 
 ## The Concept
 

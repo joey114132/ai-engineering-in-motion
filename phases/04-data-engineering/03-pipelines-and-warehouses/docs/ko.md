@@ -36,7 +36,7 @@ pipeline은 extract와 load와 transform을 다시 돌려도 해가 없게 쓴 �
 
 ![ETL은 적재 전에 ELT는 적재 후에 모양을 바꾼다](../assets/diagram-etl-vs-elt.gif)
 
-*ELT는 원본 사본을 남기므로 고친 규칙을 다시 돌릴 수 있습니다.*
+*ELT는 원본을 남겨 둡니다. 그래서 규칙만 고쳐서 원본부터 다시 돌릴 수 있습니다.*
 
 ![원본 표에서 fact 표로 가고 사용자 dimension과 만나는 흐름](../assets/diagram-warehouse-star.gif)
 
@@ -59,14 +59,19 @@ pipeline은 extract와 load와 transform을 다시 돌려도 해가 없게 쓴 �
 파일을 batch 이름표와 함께 손대지 않고 적재합니다. batch를 다시 적재하면 교체되므로 다시 돌려도 행이 중복되지 않습니다.
 
 ```python
+import csv, io
+
 def load_raw(con, text, batch):
+    con.execute("CREATE TABLE IF NOT EXISTS raw_events(batch TEXT, user TEXT, amount TEXT, ts TEXT)")
     con.execute("DELETE FROM raw_events WHERE batch = ?", (batch,))
-    con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", rows)
+    rows = list(csv.reader(io.StringIO(text)))[1:]
+    con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", [(batch, *r) for r in rows])
 ```
 
 변환은 원본에서 합계를 다시 만드는 SQL 문 하나라서 언제든 다시 돌릴 수 있습니다.
 
 ```python
+con.execute("CREATE TABLE IF NOT EXISTS daily_spend(user TEXT, day TEXT, total REAL, PRIMARY KEY (user, day))")
 con.execute("DELETE FROM daily_spend")
 con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) "
             "FROM raw_events WHERE CAST(amount AS REAL) > 0 GROUP BY user, ts")

@@ -10,7 +10,7 @@
 
 ## In Plain Words
 
-A model reads numbers, not letters. A tokenizer cuts text into pieces, the way you split a long word into syllables you already know, and gives each piece a number.
+A model reads numbers, not letters. A tokenizer cuts text into pieces, the way you spot familiar chunks inside a long word, and gives each piece a number.
 
 Each piece then gets a short list of numbers. Words used in similar sentences get similar lists, because the lists are built from which words appear near each other.
 

@@ -98,6 +98,6 @@ Sources: [MCP tools specification](https://modelcontextprotocol.io/specification
 
 ## Exercises
 
-1. Add a third rule to `critic`, such as no commas, and watch the rounds change.
+1. Add a third rule to `critic`, such as no apostrophes, and watch the rounds change.
 2. Call `tools/call` with `count_words` and no arguments and say which kind of reply you get.
 3. Set `max_rounds` to 1 for the scripted writer and say what the history shows.

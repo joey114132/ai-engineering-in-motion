@@ -97,6 +97,6 @@ Sources: [LangGraph documentation](https://langchain-ai.github.io/langgraph/), [
 
 ## Exercises
 
-1. Raise `half_life` and say how the order of recalled facts changes.
+1. Print `scores` at `half_life` 4 and 40. Which two scores move closer, and why?
 2. Add a step `deploy` that needs `report` and predict its trace when `train` keeps failing.
 3. Call `window` with a budget of 2 and explain the result.

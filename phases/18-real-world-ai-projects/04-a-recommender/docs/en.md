@@ -67,6 +67,8 @@ def item_item(train):
 
 def top_k(scores, train, k=10):
     s = scores.copy()
+    cold = np.abs(s).sum(axis=1) == 0  # users with no likes
+    s[cold] = popularity(train)[cold]
     s[train > 0] = -np.inf
     return np.argsort(-s, axis=1)[:, :k]
 ```
@@ -93,6 +95,6 @@ Sources: [GroupLens MovieLens datasets](https://grouplens.org/datasets/movielens
 
 ## Exercises
 
-1. Change the SVD rank from 4 to 2 and 8, and write down which ranks beat popularity at top 10.
+1. Change the SVD rank from 4 to 2 and 8, and check whether any rank beats popularity at top 10.
 2. Add a user with no likes and check what they get.
 3. Run `compare` on five seeds and report the range of the gap.

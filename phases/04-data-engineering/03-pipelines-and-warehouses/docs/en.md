@@ -59,14 +59,19 @@ Summing per user gives ana 19.5, bo 3 and cy 7. Both the SQL job and the Python 
 Load the file untouched, tagged with a batch. Reloading a batch replaces it, so a rerun never duplicates rows.
 
 ```python
+import csv, io
+
 def load_raw(con, text, batch):
+    con.execute("CREATE TABLE IF NOT EXISTS raw_events(batch TEXT, user TEXT, amount TEXT, ts TEXT)")
     con.execute("DELETE FROM raw_events WHERE batch = ?", (batch,))
-    con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", rows)
+    rows = list(csv.reader(io.StringIO(text)))[1:]
+    con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", [(batch, *r) for r in rows])
 ```
 
 The transform is one SQL statement that rebuilds the totals from raw, so it can be rerun at any time.
 
 ```python
+con.execute("CREATE TABLE IF NOT EXISTS daily_spend(user TEXT, day TEXT, total REAL, PRIMARY KEY (user, day))")
 con.execute("DELETE FROM daily_spend")
 con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) "
             "FROM raw_events WHERE CAST(amount AS REAL) > 0 GROUP BY user, ts")

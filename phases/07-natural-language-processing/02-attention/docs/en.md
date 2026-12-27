@@ -94,4 +94,4 @@ Sources: [Attention Is All You Need](https://arxiv.org/abs/1706.03762),
 
 1. Run `attention` with `scale=0` and say what the weights become.
 2. Remove `causal_mask` in `block` and explain which rule you broke.
-3. Shuffle the rows of `x` without position codes and say what changes in the output.
+3. Make `x = np.random.rand(4, 8)` and `P = init_block(8)`. Shuffle the rows of `x`, then run `attention(x, x, x)` and `block(x, P)`. Why do the `attention` rows only change places, while `block` gives new numbers?

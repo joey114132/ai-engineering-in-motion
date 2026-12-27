@@ -21,7 +21,7 @@
    "It cannot be reserved"
   ],
   "answer": 0,
-  "explanation": "At noon the load is far above the average capacity, so over a quarter of requests find no instance."
+  "explanation": "At noon the load is far above the average capacity, so half of the noon requests find no instance. Over the whole day that is 27.2 percent."
  },
  {
   "id": 3,

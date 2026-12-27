@@ -18,9 +18,9 @@ A stride that is too long jumps over the valley floor and lands higher on the fa
 
 - **Loss**: one number that says how wrong a model is. Training tries to make it small.
 - **Gradient**: the slope of the loss along each setting. It points uphill, so we step the other way.
-- **Learning rate**: how far to step per unit of slope. Often written lr.
+- **Learning rate**: the number you multiply the slope by to get the step. Often written lr.
 - **Gradient descent**: repeat "measure the slope, step against it" until the loss stops falling.
-- **Curvature**: how sharply the loss bends. The steepest bend caps the safe learning rate.
+- **Curvature**: how sharply the loss bends. The sharper the bend, the smaller the safe learning rate.
 
 ## The Problem
 
@@ -28,7 +28,7 @@ A model has thousands of settings, and nobody sees the whole loss surface. You o
 
 ## The Concept
 
-Training is descent on a loss, so the learning rate decides whether a model learns, crawls or blows up.
+The learning rate decides whether a model learns, crawls or blows up.
 
 [![Three paths down one valley at three step sizes](../assets/clip.gif)](../assets/clip.mp4)
 
@@ -38,9 +38,35 @@ Training is descent on a loss, so the learning rate decides whether a model lear
 
 *The loop needs only the slope at the current spot.*
 
+One step by hand, from (-2, 1.5) toward the floor at (1, -0.5):
+
+```text
+slope = curvature x (spot - floor)
+x: 2 x (-2 - 1)    = -6
+y: 8 x (1.5 + 0.5) = 16
+
+step with learning rate 0.1
+x: -2 - 0.1 x (-6) = -1.4
+y: 1.5 - 0.1 x 16  = -0.1
+
+loss: 25 -> 6.4
+```
+
+Along y, with curvature 8, each step multiplies the distance from the floor by one number:
+
+```text
+lr 0.1: 1 - 0.1 x 8 = 0.2
+  2 -> 0.4 -> 0.08    arrives
+
+lr 0.3: 1 - 0.3 x 8 = -1.4
+  2 -> -2.8 -> 3.92   flies off
+```
+
+Minus means you crossed over. The distance shrinks only while that number is between -1 and 1, so lr must stay below 2 / 8 = 0.25.
+
 ![Three step sizes on one valley](../assets/diagram-step-sizes.gif)
 
-*Too small takes 226 steps, 0.1 takes 21, and 0.3 never arrives.*
+*0.01 takes 226 steps, 0.1 takes 21, 0.3 never arrives.*
 
 ![Loss against step for four learning rates](../assets/fig-loss-by-rate.gif)
 
@@ -48,9 +74,9 @@ Training is descent on a loss, so the learning rate decides whether a model lear
 
 <details><summary>The math (optional)</summary>
 
-The loss is `f(x, y) = (x - 1)² + 4(y + 0.5)²`, with its floor at (1, -0.5) and a start loss of 25 at (-2, 1.5). The slope is `(2(x - 1), 8(y + 0.5))`, and a step is `p - lr * slope`.
+The loss is `f(x, y) = (x - 1)² + 4(y + 0.5)²`, and its slope is `(2(x - 1), 8(y + 0.5))`.
 
-Each step multiplies the distance from the floor by `1 - lr * c`, where c is the curvature: 2 along x and 8 along y. This shrinks only if `|1 - lr * c| < 1`, so `lr < 2 / 8 = 0.25`. At lr 0.1 the factors are 0.8 and 0.2. At lr 0.3 the y factor is -1.4, so each jump overshoots and grows.
+The distance shrinks when `|1 - lr * c| < 1` for each curvature c, which gives `lr < 2 / c`. The largest c decides.
 
 </details>
 
@@ -59,37 +85,22 @@ Each step multiplies the distance from the floor by `1 - lr * c`, where c is the
 ```python
 CURVE = [2.0, 8.0]  # how sharply the loss bends along x and y
 
-def f(p):  # the loss, floor at (1, -0.5)
-    return CURVE[0] / 2 * (p[0] - 1) ** 2 + CURVE[1] / 2 * (p[1] + 0.5) ** 2
+def grad(p):  # the slope at spot p = [x, y], as worked out above
+    return [CURVE[0] * (p[0] - 1), CURVE[1] * (p[1] + 0.5)]
 
-# at (-2, 1.5) the loss is 25 and the slope is [2 * (-2 - 1), 8 * (1.5 + 0.5)] = [-6, 16]
-# one step at lr 0.1: [-2 - 0.1 * -6, 1.5 - 0.1 * 16] = [-1.4, -0.1], loss 6.4
+def step(p, g, lr):  # new spot = old spot - lr x slope
+    return [c - lr * gc for c, gc in zip(p, g)]
+
+def lr_limit():
+    return 2 / max(CURVE)
 ```
 
-Each step multiplies the y distance from the floor by `1 - lr * 8`:
+`descend` repeats `step`. Without a formula, `num_grad` nudges a number both ways:
 
-```python
-1 - 0.1 * 8  #  0.2: a fifth is left
-1 - 0.3 * 8  # -1.4: lands on the other side, farther away
+```text
+slope of x squared at 3
+(3.01 x 3.01 - 2.99 x 2.99) / 0.02 = 6
 ```
-
-A factor between -1 and 1 shrinks it, so lr must stay below 2 divided by the steepest curvature: 2 / 8 = 0.25.
-
-Nudging finds any loss's slope:
-
-```python
-# x squared at 3: (3.01**2 - 2.99**2) / 0.02 = 6, the slope
-def num_grad(fn, p, h=1e-5):
-    out = []
-    for i in range(len(p)):
-        up, down = list(p), list(p)
-        up[i] += h
-        down[i] -= h
-        out.append((fn(up) - fn(down)) / (2 * h))
-    return out
-```
-
-`descend` repeats `step` downhill. `lr_limit()` computes that limit.
 
 ```bash
 cd ai-engineering-roadmap-guide
@@ -99,7 +110,7 @@ python3 phases/01-mathematics-and-foundations/02-gradients-and-descent/code/main
 
 ## Use It
 
-Libraries find the slope for you and offer step rules called optimizers, such as SGD and Adam. Compare `num_grad` with the hand-worked `grad` in `code/main.py`.
+Libraries find the slope for you and offer step rules called optimizers, such as SGD and Adam.
 
 Sources: [Dive into Deep Learning, calculus](https://d2l.ai/chapter_preliminaries/calculus.html),
 [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980).
@@ -110,6 +121,19 @@ Sources: [Dive into Deep Learning, calculus](https://d2l.ai/chapter_preliminarie
 
 ## Exercises
 
-1. Change `CURVE` to `[2.0, 20.0]` and predict the new `lr_limit()`.
-2. Put `CURVE` back to `[2.0, 8.0]`, run `descend` from `[3.0, 3.0]` at lr 0.1 and find the first step with loss below 0.001.
+1. By hand, take the second step from (-1.4, -0.1) at learning rate 0.1.
+2. Add `print([f(p) < 0.001 for p in descend([3.0, 3.0], 0.1, 30)].index(True))` at the bottom of `code/main.py`. Which step is it?
 3. Write `def g(p): return abs(p[0])`, run `num_grad(g, [0.0])` and explain why no true slope exists there.
+
+```python
+# exercise 3: add at the end of code/main.py
+print(num_grad(lambda p: abs(p[0]), [0.0]))
+```
+
+<details><summary>Answers</summary>
+
+1. The slopes are 2 x (-2.4) = -4.8 and 8 x 0.4 = 3.2, so you land on (-0.92, -0.42).
+2. Step 19, counting the start as step 0.
+3. It prints 0, but the slope is -1 left of 0 and +1 right of it. No single slope exists there.
+
+</details>

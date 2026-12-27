@@ -63,7 +63,13 @@ def solve(name: str, max_attempts: int = 3) -> list[bool]:
         box.write_file("solution.py", buggy)
         box.write_file("test_solution.py", IMPORT + test)
         for attempt in range(max_attempts):
-            box.write_file("solution.py", patches[min(attempt, len(patches) - 1)])
+            patch = patches[min(attempt, len(patches) - 1)]
+            rel, text = patch if isinstance(patch, tuple) else ("solution.py", patch)  # a patch may name its file: (path, text)
+            try:
+                box.write_file(rel, text)
+            except PermissionError:  # a refused write costs one attempt, and the loop goes on
+                results.append(False)
+                continue
             ok, _ = run_tests(box.root)
             results.append(ok)
             if ok:

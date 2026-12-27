@@ -50,12 +50,12 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Critic** | an agent that checks a draft against written rules and lists every broken rule. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/en.md) |
 | **Cross-validation** | rotating which slice is held out, then averaging the scores. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/en.md) |
 | **CSV** | a table saved as plain text, one row per line, with commas between cells. | [03-02](phases/03-python-for-ai/02-tables-and-plots/docs/en.md) |
-| **Curvature** | how sharply the loss bends. The steepest bend caps the safe learning rate. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
+| **Curvature** | how sharply the loss bends. The sharper the bend, the smaller the safe learning rate. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
 | **Data leakage** | test-row information sneaking into training, which makes scores look better than they are. | [04-02](phases/04-data-engineering/02-preprocessing-and-features/docs/en.md) |
 | **Data parallelism** | every GPU holds the full model and trains on its own shard. | [16-02](phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/docs/en.md) |
 | **Dataclass** | a Python class for a bundle of named fields, with the setup code written for you. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
 | **Denoiser** | a model that guesses which part of a noisy input is noise. | [09-02](phases/09-generative-ai/02-diffusion-from-noise/docs/en.md) |
-| **Determinant** | the factor by which a matrix scales areas. Zero means the sheet is flattened. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
+| **Determinant** | how many times larger areas become. Two means doubled, and zero means the sheet is squashed flat. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
 | **Dict** | a table from keys to values. Finding a key takes about one step, however big it gets. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
 | **Dimension table** | a small table of names that facts point to, such as users. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/en.md) |
 | **Discount (gamma)** | how much a reward one step later is worth today. | [05-04](phases/05-machine-learning/04-learning-by-reward/docs/en.md) |
@@ -63,8 +63,8 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Drift** | a change in what the model receives compared with what it was trained on. | [15-02](phases/15-mlops-and-llmops/02-watch-for-drift/docs/en.md) |
 | **Duplicate** | a row repeated exactly. Keeping every copy makes one fact count twice. | [04-01](phases/04-data-engineering/01-collect-and-clean/docs/en.md) |
 | **Edge** | the link that says which node runs next. It can be fixed or chosen from the state. | [12-01](phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/docs/en.md) |
-| **Eigenvalue** | how many times longer its eigenvector comes out. A negative one also flips it. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
-| **Eigenvector** | a direction the matrix only stretches. The arrow comes out on the same line, never turned. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
+| **Eigenvalue** | how many times longer an eigenvector becomes. Two means double, one means no change, and a negative number flips it. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
+| **Eigenvector** | an arrow the matrix does not tilt. Its length may change, but it stays on the same line. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
 | **ELT** | extract, load, transform. Store the raw data first, then reshape it inside the database with SQL. | [04-03](phases/04-data-engineering/03-pipelines-and-warehouses/docs/en.md) |
 | **Embedding** | a short list of numbers standing for a token, placed so similar tokens sit near each other. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/en.md) |
 | **Endpoint** | one address plus a method that a single handler answers, such as creating a prediction. | [14-01](phases/14-ai-backend-and-api-development/01-a-model-behind-rest/docs/en.md) |
@@ -118,7 +118,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Key** | a vector describing what a token offers, matched against queries. | [07-02](phases/07-natural-language-processing/02-attention/docs/en.md) |
 | **KV cache** | memory holding what the model already read, so it need not read it again for each new token. | [12-02](phases/12-ai-frameworks-and-libraries/02-model-hubs-and-servers/docs/en.md) |
 | **Latency** | the time from sending a request to getting its answer. | [16-01](phases/16-ai-infrastructure-and-deployment/01-containers-and-serving/docs/en.md) |
-| **Learning rate** | how far to step per unit of slope. Often written lr. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
+| **Learning rate** | the number you multiply the slope by to get the step. Often written lr. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
 | **Lease** | a time limit during which one worker owns a job. If the limit passes, the job is free again. | [14-03](phases/14-ai-backend-and-api-development/03-keys-and-queues/docs/en.md) |
 | **List** | items stored in order. Finding one means checking them one by one. | [02-01](phases/02-programming-fundamentals/01-python-and-data-structures/docs/en.md) |
 | **Logit** | the raw score a model gives each possible next token. Higher means likelier. | [08-01](phases/08-large-language-models/01-how-a-gpt-writes/docs/en.md) |
@@ -126,7 +126,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **LoRA** | fine-tuning that freezes the model and trains two small matrices whose product is added to a big one. | [08-03](phases/08-large-language-models/03-fine-tune-and-shrink/docs/en.md) |
 | **Loss** | one number that says how wrong a model is. Training tries to make it small. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
 | **LSTM** | a recurrent cell with forget, input and output gates around a memory cell. | [06-03](phases/06-deep-learning/03-memory-in-sequences/docs/en.md) |
-| **Matrix** | a grid of numbers that turns every input vector into an output vector by one fixed rule. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
+| **Matrix** | a grid of numbers that turns one vector into another. Its lines across are rows and its lines down are columns. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
 | **Matrix factorization** | splitting the likes matrix into small hidden factors for users and items, then rebuilding scores from them. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/en.md) |
 | **MCP** | Model Context Protocol, a standard way for an agent to list and call tools on a server. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/en.md) |
 | **Message history** | the list of earlier messages your app sends to the model with each new question. | [18-01](phases/18-real-world-ai-projects/01-a-chatbot/docs/en.md) |
@@ -238,7 +238,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Validation** | checking that a request has every field, of the right type and range, before using it. | [03-03](phases/03-python-for-ai/03-a-first-model-behind-an-api/docs/en.md) |
 | **Validation set** | rows used to compare settings, never to fit. | [05-03](phases/05-machine-learning/03-honest-scores-and-tuning/docs/en.md) |
 | **Value** | the content a token hands over when it is chosen. | [07-02](phases/07-natural-language-processing/02-attention/docs/en.md) |
-| **Vector** | a list of numbers, such as a point's position or the numbers an AI model uses for a word. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
+| **Vector** | a list of numbers, such as (1, 0), which can be drawn as an arrow from (0, 0). AI models use long ones. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
 | **Vector search** | finding the stored vectors closest to a query vector. Exact search scores every one; approximate indexes skip most of them. | [10-02](phases/10-rag-systems/02-retrieve-and-rerank/docs/en.md) |
 | **Vocabulary** | the full list of tokens a model knows, each with its own number. | [07-01](phases/07-natural-language-processing/01-tokens-and-embeddings/docs/en.md) |
 | **WebSocket** | a connection that stays open so both sides can send messages at any moment. | [14-02](phases/14-ai-backend-and-api-development/02-streaming-tokens/docs/en.md) |

@@ -42,7 +42,7 @@
 
 ![chunk 크기 둘의 recall](../assets/fig-recall-by-chunk-size.gif)
 
-*80자로 자르면 첫 번째 자리에서 답의 절반을 잃습니다.*
+*80자로 자르고 1등 chunk만 보면 질문 여섯 개 중 세 개의 답을 놓칩니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -93,4 +93,4 @@ Sources: [RAG paper](https://arxiv.org/abs/2005.11401),
 
 1. 문서 하나와 그에 대한 질문을 추가하고 `recall_at`을 돌려 보세요.
 2. 500자로 잘라 보고 답의 길이를 비교하세요.
-3. `min_score`를 0.3으로 올리고 어느 실제 질문이 "not found"가 되는지 찾으세요.
+3. `min_score`를 0.3으로 올리고 어느 실제 질문 세 개가 "not found"가 되는지 찾으세요.

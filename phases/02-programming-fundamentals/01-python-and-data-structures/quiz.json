@@ -14,7 +14,7 @@
  {"id": 5, "stage": "post", "question": "top_k keeps a heap of only k entries. What does the item on top of that heap represent?",
   "options": ["The best word so far", "The most recent word", "The weakest of the current best k, next to be pushed out"], "answer": 2,
   "explanation": "The smallest entry is on top, and it is the one removed when a stronger word arrives and the heap exceeds k."},
- {"id": 6, "stage": "post", "question": "Why use a dataclass for Entry?",
+ {"id": 6, "stage": "post", "question": "Why use a dataclass for a word and its count?",
   "options": ["It bundles named fields and writes the repeated code for you", "It makes lookups faster", "It sorts the heap"], "answer": 0,
   "explanation": "A dataclass declares the fields once and generates the setup, comparison and display code."}
 ]
