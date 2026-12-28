@@ -32,19 +32,36 @@ AI 작업은 코드와 데이터와 설정이 계속 바뀌므로 몰래 고쳐 
 
 [![첫 commit을 고치자 모든 commit id가 바뀌는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*commit 네 개는 각자 부모의 id를 품고 있습니다. 첫 메시지를 고치면 id 네 개가 모두 바뀝니다.*
+*파란 상자는 그대로인 commit이고 주황 상자는 id가 바뀐 commit입니다. 첫 메시지를 고치면 네 개가 모두 주황으로 바뀝니다. HEAD는 지금 보고 있는 commit입니다.*
+
+id는 파일과 메시지와 부모의 id로 만듭니다. 그래서 하나를 고치면 뒤의 id가 차례로 모두 바뀝니다.
+
+```text
+commit 3개 중 1번의 파일을 고침
+            전          후
+1 init      f2246f5  -> 81be683
+2 add data  3b4830b  -> 13102b1
+3 tune      143a16c  -> a388f52
+```
 
 ![git에서 변경이 지나가는 자리](../assets/diagram-git-places.gif)
 
-*고치고 add로 올려 두고 commit으로 봉합니다.*
+*작업 폴더(Working folder, 노랑)에서 고치고 git add로 올려 두고(Staging, 보라) git commit으로 저장소에 봉합니다(Repository, 초록).*
 
 ![pipe로 이은 셸 도구 세 개](../assets/diagram-shell-pipe.gif)
 
-*`uniq`는 붙어 있는 같은 줄만 합치므로 `sort`를 먼저 합니다.*
+*`grep`(파랑)이 맞는 줄만 남깁니다. `uniq`(초록)는 붙어 있는 같은 줄만 합치므로 `sort`(보라)를 먼저 합니다.*
+
+```text
+grep ERROR   sort         uniq -c
+ERROR a      ERROR a      2 ERROR a
+ERROR b      ERROR a      1 ERROR b
+ERROR a      ERROR b
+```
 
 ![글자 하나를 고칠 때 바뀌는 해시 비트](../assets/fig-hash-bits.gif)
 
-*글자 하나를 고치면 0 또는 1인 칸 160개(160비트) 중 절반쯤이 뒤집힙니다.*
+*막대 하나가 글자 하나를 고친 결과이고 점선은 절반인 80(half of 160 bits)입니다. 0 또는 1인 칸 160개(160비트) 중 절반쯤이 뒤집힙니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -58,12 +75,12 @@ commit의 id에는 파일들과 부모의 id가 들어갑니다. 그래서 네 �
 
 명령은 [git](https://git-scm.com/downloads)을 설치한 뒤 Terminal(macOS, Linux)이나 Git Bash(Windows)에 입력합니다.
 
-commit의 id는 파일 id, 부모 id, 메시지를 합쳐 만든 지문입니다. 같은 파일이 두 commit에 있어도 id가 같으므로 한 번만 저장됩니다.
+같은 파일이 두 commit에 있어도 id가 같으므로 한 번만 저장됩니다.
 
 ```python
-def blob_id(data: bytes) -> str:  # bytes is raw file content, written like b"hello"
+def blob_id(data: bytes) -> str:  # b"hello\n" (raw file content) -> "ce013625...", 40 letters and digits
     # header "blob <length>" + a zero byte (\0) + the content; %d becomes the length
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # the fingerprint as 40 letters and digits
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # the fingerprint
 ```
 
 `Repo.commit`, `log`, `checkout`, `diff`는 이 함수를 바탕으로 만들고 `uniq_count`는 `sort | uniq -c`가 하는 일을 합니다. 여기의 commit 글은 단순화한 것이라 파일 id만 git과 같습니다.
@@ -103,7 +120,7 @@ grep ERROR run.log | sort | uniq -c                    # 2 ERROR a, 1 ERROR b
 
 ## 실제 도구로 보기
 
-진짜 git은 `git log`와 `git diff`와 `git checkout`으로 같은 일을 합니다.
+진짜 git에는 `git log`와 `git diff`와 `git checkout`이 있습니다.
 
 Sources: [Pro Git](https://git-scm.com/book/en/v2),
 [The Linux Command Line](https://linuxcommand.org/tlcl.php).
@@ -114,11 +131,16 @@ Sources: [Pro Git](https://git-scm.com/book/en/v2),
 
 ## 연습 문제
 
-1. `blob_id(b"hello")`를 돌려 `printf hello | git hash-object --stdin`과 비교하세요.
-2. `replay`에서 마지막 commit 메시지만 바꾸고 id가 몇 개 바뀌는지 세어 보세요.
-3. 로그에서 가장 흔한 줄 세 개를 보여 주는 pipeline을 쓰세요. `sort -rn`은 큰 개수부터 놓고 `head -3`은 앞의 세 줄만 남깁니다.
+1. commit이 5개인 프로젝트에서 세 번째 commit의 메시지를 고쳤습니다. id는 몇 개 바뀔까요?
+2. 줄 `b a b a a`를 `uniq -c`에 그대로 넣을 때와 `sort`를 거쳐 넣을 때 각각 무엇이 나올까요?
+3. `~/demo`에서 `sort run.log`, `uniq -c`, `sort -rn`(큰 개수부터), `head -1`(한 줄만)을 차례로 이어 보세요. 무엇이 출력되나요?
 
-```python
-# exercise 1: add at the end of code/main.py, then run it
-print(blob_id(b"hello"))
-```
+<details><summary>정답</summary>
+
+1. 3개입니다. 세 번째, 네 번째, 다섯 번째 id가 바뀝니다.
+2. 그대로 넣으면 1 b, 1 a, 1 b, 2 a이고 `sort` 뒤에 넣으면 3 a, 2 b입니다.
+3. `sort run.log | uniq -c | sort -rn | head -1`이 `2 ERROR a`를 출력합니다.
+
+사이트 미션: 1개입니다. `143a16c`가 `5c10a11`로 바뀝니다. 이 commit 위에 만든 commit이 없어서 나머지는 그대로입니다.
+
+</details>

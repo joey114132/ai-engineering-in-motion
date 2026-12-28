@@ -32,7 +32,7 @@
 
 [![행렬이 격자를 한 대각선 방향으로 잡아당기는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*핀으로 고정한 격자를 한 대각선 방향으로 잡아당깁니다. 초록은 길어지기만 하고 파랑은 기웁니다.*
+*핀으로 고정한 격자를 한 대각선 방향으로 잡아당깁니다. 당기는 방향에 놓인 초록 화살표는 길어지기만 하고 파란 화살표는 기웁니다.*
 
 행렬에 벡터를 곱할 때는 한 행을 골라 벡터와 같은 자리 숫자끼리 곱한 다음 더합니다. 행 하나에서 숫자 하나가 나옵니다.
 
@@ -48,7 +48,7 @@
 
 ![층이 입력 벡터에 행렬 하나를 적용하는 흐름](../assets/diagram-layer-flow.gif)
 
-*방금 한 계산입니다. 입력 벡터(Input vector)가 행렬 A(Matrix A)를 지나 출력 벡터(Output vector)가 됩니다.*
+*방금 한 계산입니다. Input vector(입력 벡터, 파랑)가 Matrix A(행렬 A, 보라)를 지나 Output vector(출력 벡터, 초록)가 됩니다.*
 
 이번에는 대각선 화살표 두 개를 넣어 보고 (1, 0)에는 `A`를 여러 번 곱해 봅니다.
 
@@ -64,11 +64,11 @@
 
 ![두 방향의 화살표는 기울지 않는다](../assets/diagram-eigen-cases.gif)
 
-*두 방향의 화살표만 기울지 않습니다.*
+*Along the pull(당기는 방향, 초록)과 Other diagonal(다른 대각선, 노랑)은 기울지 않습니다. Any other arrow(그 밖의 화살표, 빨강)는 기웁니다.*
 
 ![입력 방향에 따른 회전과 늘어남](../assets/fig-turn-and-stretch.gif)
 
-*가로축은 화살표의 방향입니다. 45도와 135도에서는 돌아간 각도(왼쪽)가 0이고 늘어난 배수(오른쪽)는 각각 가장 크고 가장 작습니다.*
+*가로축은 화살표의 방향(input arrow direction)입니다. 45도와 135도에서는 돌아간 각도(왼쪽, 파랑)가 0이고 늘어난 배수(오른쪽, 주황)는 각각 가장 크고 가장 작습니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -87,19 +87,22 @@
 `B`를 먼저 하고 `A`를 나중에 하는 것은 `matmul(A, B)`입니다. `A(Bx)`처럼 벡터 바로 옆의 행렬이 먼저 작용하기 때문입니다.
 
 ```python
-def matvec(A, x):
+def matvec(A, x):  # A, [1, 0] -> [1.5, 0.5]
+    if any(len(row) != len(x) for row in A):  # the sizes must fit
+        raise ValueError(f"shape mismatch: a matrix with {len(A[0])} columns cannot act on a vector of length {len(x)}")
     return [dot(row, x) for row in A]  # dot: multiply matching numbers, then add
 
-def matmul(A, B):
+def matmul(A, B):  # A, [[2, 0], [0, 1]] -> [[3, 0.5], [1, 1.5]]
     cols = [matvec(A, [row[j] for row in B]) for j in range(len(B[0]))]
     return [[col[i] for col in cols] for i in range(len(A))]
 ```
 
-3행 2열 행렬에는 숫자가 2개인 벡터를 넣습니다. 열마다 숫자가 하나씩 필요합니다. 결과는 행마다 하나씩 모두 3개입니다. 크기가 안 맞으면 shape 오류를 냅니다.
+3행 2열 행렬에는 숫자가 2개인 벡터를 넣습니다. 열마다 숫자가 하나씩 필요합니다. 결과는 행마다 하나씩 모두 3개입니다.
 
 `eig2()`는 고유값마다 길이 1인 고유벡터를 찾습니다. 90도 돌리기만 하는 행렬에는 기울지 않는 방향이 하나도 없어서 오류를 냅니다.
 
 ```python
+# eig2(A) -> 2 with [0.707, 0.707], and 1 with [0.707, -0.707]
 (a, b), (c, d) = A  # the two rows of A
 lam = (a + d) / 2 + s * math.sqrt((a + d) ** 2 / 4 - (a * d - b * c))  # s is +1 or -1
 v = [b, lam - a]  # solves (A - lam I) v = 0 when b is not zero
@@ -125,13 +128,15 @@ Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/num
 ## 연습 문제
 
 1. (1, 0), (0, 1), (1, 1)에 `[[2, 0], [0, 1]]`을 손으로 곱해 보세요. 기우는 화살표는 어느 것인가요?
-2. `B = [[0, -1], [1, 0]]`입니다. (1, 0)에 `B`를 먼저 곱하고 `A`를 곱해 보세요. 순서를 바꿔도 같은 곳에 도착하나요?
-3. (1, 0)과 (1, 1)에 `B`를 곱해 보세요. `B`에는 왜 고유벡터가 없을까요?
+2. `B = [[0, -1], [1, 0]]`입니다. (1, 0)에 `B`를 먼저 곱하고 이 레슨의 `A`를 곱해 보세요. 순서를 바꿔도 같은 곳에 도착하나요?
+3. (1, 1)에 `B`를 곱해 보세요. `B`에는 왜 고유벡터가 없을까요?
 
 <details><summary>정답</summary>
 
 1. 차례로 (2, 0), (0, 1), (2, 1)이 됩니다. (1, 1)만 기울고 나머지 둘은 고유벡터입니다.
 2. 다른 곳에 도착합니다. `B` 다음에 `A`를 곱하면 (0.5, 1.5)이고 `A` 다음에 `B`를 곱하면 (-0.5, 1.5)입니다. 곱하는 순서가 중요합니다.
-3. (0, 1)과 (-1, 1)이 됩니다. `B`는 모든 화살표를 90도씩 돌리기 때문에 원래 직선에 남는 화살표가 없습니다.
+3. (-1, 1)이 됩니다. `B`는 모든 화살표를 90도씩 돌리기 때문에 원래 직선에 남는 화살표가 없습니다.
+
+사이트 미션: (1, 0)과 (0, 1)이고 고유값은 각각 1과 2입니다. (1, 1)은 (1, 2)가 되어 기웁니다.
 
 </details>

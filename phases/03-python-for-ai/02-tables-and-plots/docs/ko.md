@@ -43,25 +43,28 @@ run,model,acc
 데이터는 대부분 표로 옵니다. 점수를 작은 것부터 늘어놓으면 이렇습니다.
 
 ```text
-A: 0.77 0.79 0.79 0.80 0.80 0.81 0.82 0.82   합 6.40, 평균 0.80
-B: 0.60 0.61 0.62 0.63 0.97 0.98 0.99 1.00   합 6.40, 평균 0.80
+A: 0.77 0.79 0.79 0.80 0.80 0.81 0.82 0.82
+B: 0.60 0.61 0.62 0.63 0.97 0.98 0.99 1.00
+
+A: 합 6.40, 6.40 / 8 = 0.80
+B: 합 6.40, 6.40 / 8 = 0.80
 ```
 
 [![같은 평균 막대 두 개에 실행이 점으로 떨어지는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*막대는 같습니다. 점을 찍으면 모델 B가 낮은 실행과 높은 실행으로 갈립니다. 세로축은 0.5부터입니다.*
+*막대 두 개는 높이가 같습니다. 점을 찍으면 모델 A(파랑)는 모여 있고 모델 B(주황)는 낮은 실행과 높은 실행으로 갈립니다. 세로축은 정확도(accuracy)이고 0.5부터입니다.*
 
 ![표에서 그림까지의 흐름](../assets/diagram-table-to-picture.gif)
 
-*숫자 하나가 필요하면 요약하고 값을 보려면 그림을 그립니다.*
+*숫자 하나가 필요하면 요약하고(Summary, 노랑) 값을 보려면 그림을 그립니다(Plot every run, 초록).*
 
 ![질문에 맞는 그림 고르기](../assets/diagram-pick-a-plot.gif)
 
-*습관이 아니라 질문으로 그림을 고릅니다.*
+*질문으로 그림을 고릅니다. 퍼진 모양은 히스토그램(How values spread, 파랑), 그룹 비교는 점을 찍은 막대(Compare groups, 초록), 시간에 따른 변화는 선(Change over time, 보라)입니다.*
 
 ![평균 막대와 모든 실행의 비교](../assets/fig-mean-vs-runs.gif)
 
-*왼쪽은 같은 평균이고 오른쪽은 모든 실행이며 B가 두 무리로 갈립니다. 세로축은 0.5부터입니다.*
+*왼쪽은 같은 평균(mean)이고 오른쪽은 모든 실행(every run)이며 B(주황)가 두 무리로 갈립니다. 세로축은 0.5부터입니다.*
 
 히스토그램은 0.60부터 1.00까지를 0.05씩 나눈 구간마다 점수를 센 것입니다.
 
@@ -88,15 +91,17 @@ B의 점수를 작은 것부터 늘어놓으면 0.63에서 0.97로 건너뜁니�
 
 ```python
 def group(t: dict[str, np.ndarray], by: str, col: str) -> dict[str, np.ndarray]:
+    # by="model", col="acc" -> {"A": 8 scores, "B": 8 scores}
     vals = t[col]
     # for each model name: its rows, and (&) not (~) blank
     return {str(k): vals[(t[by] == k) & ~np.isnan(vals)] for k in sorted(set(t[by]))}
 
 def counts(v: np.ndarray, lo: float = 0.6, hi: float = 1.0, bins: int = 8) -> np.ndarray:
+    # [0.61, 0.62, 0.97] -> [2 0 0 0 0 0 0 1]
     return np.histogram(v, bins=bins, range=(lo, hi))[0]
 
 t = read_table(CSV)
-high = where(t, t["acc"] > 0.9)  # keep only the rows above 0.9
+high = where(t, t["acc"] > 0.9)  # keep only the rows above 0.9: runs 4, 8, 12, 16
 ```
 
 모델별로 나누려면 `group(t, "model", "acc")`를 부릅니다. `summary`는 평균과 퍼짐을 주고 `biggest_gap`은 가장 큰 차이를 찾습니다.
@@ -109,7 +114,7 @@ python3 phases/03-python-for-ai/02-tables-and-plots/code/main.py
 
 ## 실제 도구로 보기
 
-pandas로 같은 표를 묶고 matplotlib으로 그립니다. 둘 다 `pip install pandas matplotlib`로 설치합니다.
+pandas로 같은 표를 묶고 matplotlib으로 그립니다(`pip install pandas matplotlib`).
 
 ```python
 import matplotlib.pyplot as plt
@@ -129,13 +134,23 @@ Sources: [pandas groupby](https://pandas.pydata.org/docs/user_guide/groupby.html
 
 ## 연습 문제
 
-1. `code/main.py`에서 `17,B,"""` 줄을 `17,B,0.50"""`으로 바꾸세요. B의 새 평균을 예측한 다음 실행해 보세요.
-2. `where`로 0.9를 넘는 실행만 남기고 모델마다 몇 개인지 세어 보세요.
-3. `code/main.py`의 `counts(v)`를 `counts(v, bins=4)`로 바꾸세요. 무엇이 아직 보이나요?
+1. 0.7과 0.9와 빈 값의 평균을 손으로 구해 보세요. 한 번은 빈 값을 건너뛰고 한 번은 0으로 셉니다.
+2. 0.9를 넘는 실행은 모델마다 몇 개일까요? 세어 본 다음 아래 두 줄을 `code/main.py` 끝에 더해 확인하세요.
+3. `code/main.py`의 `counts(v)`를 `counts(v, bins=4)`로 바꾸면 구간 하나의 폭이 0.1이 됩니다. 무엇이 아직 보이나요?
 
-연습 2에서는 `code/main.py` 끝에 다음 두 줄을 더합니다.
+연습 2에 더할 두 줄입니다.
 
 ```python
 t = read_table(CSV)
 print(group(where(t, t["acc"] > 0.9), "model", "acc"))
 ```
+
+<details><summary>정답</summary>
+
+1. 건너뛰면 (0.7 + 0.9) / 2 = 0.80이고 0으로 세면 1.6 / 3 = 0.53입니다.
+2. A는 없고 B는 0.97, 0.98, 0.99, 1.00의 네 개입니다.
+3. A는 `[0 3 5 0]`, B는 `[4 0 0 4]`입니다. 가운데가 빈 B의 두 무리가 그대로 보입니다.
+
+사이트 미션: (6.40 + 0.50) / 9 = 0.77입니다.
+
+</details>

@@ -35,18 +35,22 @@
 셋 다 0에서 시작하면 모든 메일이 0.5입니다. 이때 손실(loss), 즉 추측이 틀린 정도는 0.693입니다.
 
 ```text
-links 5, exclaims 1
-total    = 1.84*5 + 1.18*1 - 6.11 = 4.27
-squeezed = 0.986  ->  spam
+링크 5개, 느낌표 1개
+1.84 x 5 = 9.20
+1.18 x 1 = 1.18
+합: 9.20 + 1.18 - 6.11 = 4.27
+0과 1 사이로: 0.986  -> spam
 
-links 0, exclaims 0
-total    = 0 + 0 - 6.11 = -6.11
-squeezed = 0.002  ->  ok
+링크 0개, 느낌표 0개
+합: 0 + 0 - 6.11 = -6.11
+0과 1 사이로: 0.002  -> ok
+
+합이 0이면 정확히 0.5가 됩니다
 ```
 
 [![검사를 지나는 요청 셋 중 둘은 답을 받고 하나는 막히는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*요청 1과 2는 모델에 닿아 200을 받고 요청 3은 필드가 빠져 422를 받습니다.*
+*초록은 200 응답입니다. 요청 1과 2는 입력 검사(check input)를 지나 모델에 닿습니다. 요청 3은 필드가 빠져서(missing field) 422를 받고 주황으로 바뀝니다.*
 
 응답 예시입니다.
 
@@ -59,15 +63,15 @@ links true           -> 422, links must be a number
 
 ![요청 하나가 거치는 길](../assets/diagram-request-path.gif)
 
-*잘못된 입력은 검사에서 바로 답하고 모델에는 닿지 않습니다.*
+*잘못된 입력(invalid)은 검사(Check the input fields, 보라)에서 바로 422로 답하고(빨강) 모델(노랑)에는 닿지 않습니다.*
 
 ![한 번 학습하고 여러 번 쓰는 흐름](../assets/diagram-train-once.gif)
 
-*학습이 끝나면 가중치를 저장하고 서버가 한 번 불러옵니다.*
+*학습이 끝나면(train, 보라) 가중치를 저장하고(save, 노랑) 서버가 시작할 때 한 번 불러옵니다(load, 초록).*
 
 ![학습 손실과 모델이 답하는 확률 곡선](../assets/fig-train-and-serve.gif)
 
-*학습으로 손실이 0.69에서 0.01로 내려갑니다. 링크가 많을수록 모델이 답하는 스팸 확률이 올라갑니다.*
+*왼쪽 파랑: 학습으로 손실(loss)이 0.69에서 0.01로 내려갑니다. 오른쪽 주황: 링크(links)가 많을수록 스팸 확률(spam probability)이 올라가고 점선 0.5부터 스팸입니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -77,7 +81,7 @@ links true           -> 422, links must be a number
 - σ: 값을 0과 1 사이로 바꾸는 함수. e: 약 2.718인 정해진 수.
 - y: 정답이며 스팸이면 1. ln: 자연로그.
 
-가중치가 0이면 모든 p가 0.5라서 처음 손실은 ln 2 = 0.693입니다. w에 대한 기울기는 (p − y)·x의 평균이고 테스트가 이를 수치로 잰 기울기와 비교합니다.
+가중치가 0이면 모든 p가 0.5라서 처음 손실은 ln 2 = 0.693입니다.
 
 </details>
 
@@ -87,6 +91,7 @@ links true           -> 422, links must be a number
 
 ```python
 def train(X, Y, lr: float = 0.5, steps: int = 500) -> dict:
+    # 8 practice emails -> {"w": [1.84, 1.18], "b": -6.11}
     w, b = np.zeros(X.shape[1]), 0.0
     for _ in range(steps):
         gw, gb = grad(w, b, X, Y)
@@ -96,10 +101,10 @@ def train(X, Y, lr: float = 0.5, steps: int = 500) -> dict:
 def save(model): return json.dumps(model)
 def load(text): return json.loads(text)
 
-def predict(model, x):  # np.dot: multiply matching numbers, then add
+def predict(model, x):  # [5, 1] -> 0.986; np.dot: multiply matching numbers, then add
     return float(sigmoid(np.dot(model["w"], x) + model["b"]))
 
-# the checks inside parse(body)
+# the checks inside parse(body): {"links": 5, "exclaims": 1} -> [5.0, 1.0]
 for f in FIELDS:
     v = body.get(f)
     if v is None:
@@ -110,7 +115,7 @@ for f in FIELDS:
         raise ValueError(f"{f} must be zero or more")
     out.append(float(v))
 
-def handle(model, body):
+def handle(model, body):  # {"links": 5} -> 422, {"error": "missing field: exclaims"}
     try:
         x = parse(body)
     except ValueError as e:
@@ -148,13 +153,16 @@ Sources: [FastAPI first steps](https://fastapi.tiangolo.com/tutorial/first-steps
 
 ## 연습 문제
 
-1. `code/main.py` 끝의 요청 목록에 `{"links": 2, "exclaims": 2}`를 더해 실행하세요. 0.5의 어느 쪽인가요?
-2. 필드마다 상한 100을 더하고 테스트를 먼저 쓰세요.
-3. `steps=50`으로 학습해서 링크 5개와 느낌표 1개의 응답을 전체 학습한 모델과 비교하세요.
+1. 링크 2개와 느낌표 2개의 합을 손으로 구해 보세요. spam일까요, ok일까요?
+2. `{"links": -1, "exclaims": 0}`으로 `parse`의 검사를 따라가 보세요. 무엇이 돌아올까요?
+3. `code/main.py`에서 `steps: int = 500`을 `steps: int = 50`으로 바꾸세요. 링크 5개와 느낌표 1개의 응답은 어떻게 달라지나요?
 
-2번의 첫 테스트는 `code/tests`에 이렇게 씁니다. `assert` 뒤가 거짓이면 실패합니다.
+<details><summary>정답</summary>
 
-```python
-def test_too_many_links():
-    assert m.handle(MODEL, {"links": 101, "exclaims": 0})[0] == 422
-```
+1. 3.68 + 2.36 - 6.11 = -0.07입니다. 0보다 조금 작아서 확률도 0.5보다 조금 작은 0.48이고 ok입니다.
+2. 422와 함께 links must be zero or more가 돌아옵니다.
+3. 0.9863에서 0.9423으로 내려갑니다. 여전히 spam이지만 덜 확신합니다.
+
+사이트 미션: `parse`의 `out.append(float(v))` 바로 앞에 `if v > 100: raise ValueError(f"{f} must be at most 100")`를 더합니다. 그러면 응답이 422가 됩니다.
+
+</details>

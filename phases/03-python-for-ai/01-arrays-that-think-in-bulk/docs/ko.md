@@ -34,33 +34,39 @@ X = np.array([[120, 1], [125, 9], [190, 1], [300, 4], [360, 6], [450, 7]], dtype
 
 ## 개념
 
-비슷하다는 것은 거리가 가깝다는 뜻입니다. 거리는 차이를 각각 제곱해 더한 다음 제곱근을 구합니다.
+비슷하다는 것은 거리가 가깝다는 뜻입니다. 거리는 차이를 각각 제곱해 더한 다음 제곱근을 구합니다. 표준화한 거리는 먼저 차이를 그 열의 퍼짐으로 나눕니다.
 
 ```text
 퍼짐: 길이 122.7, 링크 2.98
+
 이메일 0과 1: 길이 차이 5, 링크 차이 8
-  원래 거리    sqrt(25 + 64)  = 9.4    가장 가까움
-  표준화 거리  5/122.7 = 0.04, 8/2.98 = 2.68  -> 2.68
+  원래: sqrt(25 + 64) = 9.4  (가장 가까움)
+  표준화:
+    5 / 122.7 = 0.04, 8 / 2.98 = 2.68
+    sqrt(0.0016 + 7.18) = 2.68
+
 이메일 0과 2: 길이 차이 70, 링크 차이 0
-  원래 거리    sqrt(4900 + 0) = 70
-  표준화 거리  70/122.7 = 0.57, 0/2.98 = 0    -> 0.57  가장 가까움
+  원래: sqrt(4900 + 0) = 70
+  표준화:
+    70 / 122.7 = 0.57, 0 / 2.98 = 0
+    sqrt(0.32 + 0) = 0.57  (가장 가까움)
 ```
 
 [![원래 단위에서 표준화한 단위로 옮겨 가는 점 여섯 개](../assets/clip.gif)](../assets/clip.mp4)
 
-*열마다 크기를 맞추면 이메일 0과 가장 가까운 이웃이 이메일 1에서 이메일 2로 바뀝니다.*
+*주황 점이 이메일 0이고 초록 선이 가장 가까운 이웃(nearest)을 잇습니다. 열마다 크기를 맞추면 이웃이 이메일 1에서 이메일 2로 바뀝니다.*
 
 ![평균 행 하나를 모든 행에 쓰는 흐름](../assets/diagram-stretch-mean.gif)
 
-*평균 행 하나를 모든 행에 똑같이 씁니다. 실제로 복사하지는 않습니다.*
+*열 평균(Column means, 노랑) 한 행을 모든 행에 맞춰 늘려(Stretched down, 보라) 데이터(Data, 파랑)에서 뺍니다. 실제로 복사하지는 않습니다.*
 
 ![브로드캐스팅 규칙](../assets/diagram-broadcast-rule.gif)
 
-*크기는 같거나 1이어야 하며 오른쪽부터 확인합니다.*
+*크기는 오른쪽부터 확인합니다. 같거나 1이면(Yes, 초록) 늘려서 맞추고 아니면(No, 빨강) shape 오류입니다.*
 
 ![표준화 전후의 거리](../assets/fig-nearest-before-after.gif)
 
-*원래 거리는 길이를 따라가고 표준화한 거리는 두 열을 모두 반영합니다.*
+*주황 막대가 가장 가까운 이메일입니다. 원래 거리(Raw, 왼쪽)는 길이를 따라가고 표준화한 거리(Standardized, 오른쪽)는 두 열을 모두 반영합니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -78,7 +84,7 @@ X = np.array([[120, 1], [125, 9], [190, 1], [300, 4], [360, 6], [450, 7]], dtype
 `np`는 NumPy이고 `pip install numpy`로 설치합니다. `axis=0`은 열마다 평균을 하나씩 냅니다.
 
 ```python
-def standardize(X):
+def standardize(X):  # email 0, [120, 1] -> [-1.12, -1.23]
     # axis=0 goes down the rows: one mean and one spread (std) per column
     return (X - X.mean(axis=0)) / X.std(axis=0)
 ```
@@ -93,8 +99,7 @@ python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py
 
 ## 실제 도구로 보기
 
-NumPy는 `np.broadcast_shapes`로 shape를 확인합니다. `axis=1`로 평균을 내면 shape가 (6,)이 되어 (6, 2)와 맞지 않습니다.
-열 평균이 필요하면 `axis=0`을 쓰세요. 행 평균이 필요하면 `keepdims=True`를 더해 shape를 (6, 1)로 남기세요.
+`np.broadcast_shapes`로 shape를 확인합니다. `axis=1`로 평균을 내면 shape가 (6,)이 되어 (6, 2)와 맞지 않습니다. `keepdims=True`를 더해 (6, 1)로 남기세요.
 
 Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html),
 [numpy.broadcast_shapes](https://numpy.org/doc/stable/reference/generated/numpy.broadcast_shapes.html).
@@ -105,6 +110,16 @@ Sources: [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcast
 
 ## 연습 문제
 
-1. `np.ones((5, 1, 3)) + np.ones((4, 1))`의 shape를 예측하고 확인하세요.
-2. `standardize`의 `axis=0` 두 곳을 `axis=1, keepdims=True`로 바꾸고 `code/main.py` 끝에 `print(standardize(X))`를 더해 실행하세요. 무엇이 잘못되었나요?
-3. `X`에 세 번째 열을 더해서 이메일 0의 가장 가까운 이웃이 바뀌는지 보세요.
+1. shape (5, 1, 3)과 (4, 1)을 합치면 어떤 shape가 될까요? 손으로 구해 보세요.
+2. 이메일 3은 이메일 0과 길이가 180, 링크가 3만큼 다릅니다. 표준화한 거리는 얼마일까요? 손으로 구해 보세요.
+3. `code/main.py`의 `standardize`에서 `axis=0` 두 곳을 `axis=1, keepdims=True`로 바꾸고 맨 끝에 `print(standardize(X))`를 더해 실행하세요. 무엇이 잘못되었나요?
+
+<details><summary>정답</summary>
+
+1. (5, 4, 3)입니다. 오른쪽부터 3과 1은 3, 1과 4는 4, 5와 없는 크기는 5가 됩니다.
+2. 180 / 122.7 = 1.47이고 3 / 2.98 = 1.01입니다. sqrt(2.16 + 1.02) = 1.78입니다.
+3. 모든 행이 1과 -1로 나옵니다. 이메일마다 자기 안에서 크기를 맞춰서 이메일 사이의 차이가 사라졌습니다.
+
+사이트 미션: 이메일 3으로 바뀝니다. 거리가 1.81로 이메일 1의 2.68과 이메일 2의 2.93보다 가깝습니다.
+
+</details>

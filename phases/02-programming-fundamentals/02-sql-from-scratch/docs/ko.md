@@ -56,19 +56,19 @@ label_id  name
 
 [![리뷰가 레이블 더미로 날아가며 개수가 늘어나는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*리뷰마다 자기 레이블을 찾아 더미에 떨어집니다. 레이블이 없는 리뷰 하나는 빠집니다.*
+*초록은 긍정(positive), 주황은 부정(negative), 파랑은 중립(neutral)입니다. 회색 리뷰 하나는 맞는 레이블이 없어(no match) 빠집니다.*
 
 ![SELECT 하나의 네 단계](../assets/diagram-select-steps.gif)
 
-*FROM, JOIN, GROUP BY를 거쳐 COUNT와 AVG가 나옵니다.*
+*FROM으로 표를 읽고(파랑) JOIN으로 잇고 GROUP BY로 묶으면(보라) COUNT(개수)와 AVG(평균)가 나옵니다(초록).*
 
 ![join이 각 행을 index에서 찾는 방법](../assets/diagram-join-lookup.gif)
 
-*짝이 없는 행은 빼거나 빈 채로 남깁니다.*
+*짝을 찾은 행(Found, 초록)은 이어 붙이고 짝이 없는 행(Not found, 빨강)은 빼거나 빈 채로 남깁니다.*
 
 ![레이블마다 리뷰 수와 평균 낱말 수](../assets/fig-group-by-label.gif)
 
-*긍정 리뷰가 가장 많고 부정 리뷰가 가장 깁니다.*
+*왼쪽 파랑은 리뷰 수, 오른쪽 주황은 평균 낱말 수입니다. 긍정(positive) 리뷰가 가장 많고 부정(negative) 리뷰가 가장 깁니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -101,9 +101,10 @@ positive  5         11.0
 
 ```python
 def where(rows, keep):  # WHERE: keep the rows for which keep(row) is true
-    return [r for r in rows if keep(r)]
+    return [r for r in rows if keep(r)]  # with r["words"] <= 20: 12, 31, 8 words -> 12, 8
 
 def join(left, right, key, keep_left=False):  # left = samples, right = labels, key = "label_id"
+    # {"sid": 1, "label_id": 1} -> {"sid": 1, "label_id": 1, "name": "positive"}
     index = {}
     for r in right:  # look-up table: key value -> rows of the right table
         index.setdefault(r[key], []).append(r)  # setdefault starts an empty list for a new key
@@ -140,7 +141,7 @@ Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 ## 연습 문제
 
 1. 20낱말 이하인 리뷰는 몇 개일까요? 세어 본 다음 아래 첫 줄로 확인하세요.
-2. 위 질의에 `WHERE s.words <= 20`을 더하면 결과가 어떻게 바뀔까요? 손으로 구해 보세요.
+2. `GROUP BY` 앞에 `WHERE s.words <= 20`을 더하면 결과가 어떻게 바뀔까요? 손으로 구해 보세요.
 3. 리뷰가 없는 레이블을 찾는 SQL을 `FROM labels l LEFT JOIN`으로 써서 둘째 줄에 넣으세요.
 
 ```python
@@ -156,8 +157,10 @@ print(con.execute("""YOUR SQL""").fetchall())  # exercise 3
 3. 모든 레이블에 리뷰가 있어서 `[]`가 출력됩니다.
 
 ```sql
-SELECT l.name FROM labels l LEFT JOIN samples s
-ON l.label_id = s.label_id WHERE s.sid IS NULL;
+SELECT l.name FROM labels l
+LEFT JOIN samples s
+ON l.label_id = s.label_id
+WHERE s.sid IS NULL;
 ```
 
 사이트 미션: 중립은 4개이고 평균은 (25 + 22 + 18 + 14) / 4 = 19.75입니다. 나머지는 그대로입니다.

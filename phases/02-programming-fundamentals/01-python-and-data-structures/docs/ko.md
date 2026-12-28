@@ -39,17 +39,17 @@ the model learns from the text
 
 [![낱말이 도착할 때마다 막대가 자라고 순위가 바뀌는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*다른 낱말을 앞지른 낱말은 그 자리를 차지합니다.*
+*주황 막대가 방금 센 낱말입니다. 다른 낱말을 앞지르면 그 자리를 차지합니다.*
 
 dict는 key 자체에서 저장할 칸을 계산하기 때문에 그 칸으로 곧장 갑니다.
 
 ![list 탐색과 dict 조회 비교](../assets/diagram-list-vs-dict.gif)
 
-*낱말 1,000개가 있으면 list는 1,000번 확인할 수도 있고 dict는 1번쯤이면 됩니다.*
+*낱말 1,000개가 있으면 list(빨강, look at items: 하나씩 보기)는 1,000번 확인할 수도 있고 dict(초록, jump straight: 곧장 가기)는 1번쯤이면 됩니다.*
 
 ![자료가 늘 때 하나를 찾는 걸음 수](../assets/fig-list-vs-dict.gif)
 
-*list 탐색만 자료가 늘수록 걸음이 늘어납니다.*
+*가로축은 담은 항목 수, 세로축은 찾는 걸음 수입니다. list 탐색(list scan, 주황)만 자료가 늘수록 걸음이 늘어나고 dict 조회(dict lookup, 파랑)는 1걸음 그대로입니다.*
 
 이제 가장 많이 나온 3개만 남깁니다. 가장 약한 것이 heap 맨 위에 있다가 네 번째가 들어오면 빠집니다.
 
@@ -66,7 +66,7 @@ top 3: the 8, model 3, text 3
 
 ![낱말이 dict와 heap을 거쳐 상위 3개가 되는 흐름](../assets/diagram-words-to-top-k.gif)
 
-*dict로 횟수를 세고 크기 3의 heap에 이긴 낱말만 남깁니다.*
+*dict로 횟수를 세고(dict counts) 크기 3의 heap에 가장 많은 낱말만 남깁니다(heap keeps the best 3). 보라가 두 단계이고 초록이 결과 top 3입니다.*
 
 heap의 규칙은 하나입니다. 어떤 항목도 자기 부모보다 작지 않습니다. 칸 번호는 0부터 세고 `i`번 칸의 자식은 `2i+1`번과 `2i+2`번입니다.
 
@@ -86,13 +86,13 @@ item:  1  3  2  7  5
 ## 만들기
 
 ```python
-def count_words(words):
+def count_words(words):  # ["a", "b", "a"] -> {"a": 2, "b": 1}
     counts = {}  # an empty dict
     for w in words:
         counts[w.lower()] = counts.get(w.lower(), 0) + 1  # 0 if the word is new
     return counts
 
-def push(self, x):  # inside class Heap; self.a is the list
+def push(self, x):  # inside class Heap; self.a is the list: push 1 into [2, 3] -> [1, 3, 2]
     a = self.a
     a.append(x)
     i = len(a) - 1
@@ -100,7 +100,7 @@ def push(self, x):  # inside class Heap; self.a is the list
         a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]
         i = (i - 1) // 2
 
-print("top 3:", top_k(TEXT.split(), 3))
+print("top 3:", top_k(TEXT.split(), 3))  # top 3: [('the', 8), ('model', 3), ('text', 3)]
 ```
 
 `Entry`는 낱말과 횟수를 묶은 frozen dataclass입니다. `top_k`는 항목을 넣고 가장 약한 것을 꺼냅니다.
@@ -125,7 +125,7 @@ Sources: [The Python Tutorial](https://docs.python.org/3/tutorial/),
 ## 연습 문제
 
 1. `b a c a b a d c`의 상위 2개를 손으로 찾아보세요.
-2. 위의 항목 5개짜리 heap에 0을 손으로 넣어 보세요. 0은 어디에 도착하나요?
+2. heap `1 3 2 7 5`에 0을 손으로 넣어 보세요. 0은 어디에 도착하나요?
 3. `code/main.py` 맨 끝에 아래를 더하고 실행하세요. 두 시간을 비교해 보세요.
 
 ```python

@@ -32,11 +32,11 @@
 
 [![걸러진 메일 중 스팸 비율의 추정이 정확한 값에 가까워지는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*메일이 무작위라서 추정값은 처음에 흔들리다가 정확한 값에 점점 가까워집니다.*
+*메일이 무작위라서 추정값(파란 선)은 처음에 흔들리다가 정확한 값(exact, 점선)에 점점 가까워집니다.*
 
 ![주사위 두 개를 세어 6분의 1을 얻는 흐름](../assets/diagram-two-counts.gif)
 
-*원하는 경우를 세고 전체 경우를 센 다음 나눕니다.*
+*원하는 경우(Count the ways)와 전체 경우(Count all outcomes)를 센 다음(보라) 나눕니다(Divide, 초록).*
 
 ```text
 주사위 두 개: 6 x 6 = 36가지
@@ -57,13 +57,13 @@
 
 ![메일 만 통을 걸러진 더미로 나눈 모습](../assets/diagram-flagged-pile.gif)
 
-*정상 메일이 훨씬 흔해서 걸러진 메일 중 스팸은 약 29%뿐입니다.*
+*걸러진 정상 메일(Good but flagged, 빨강)이 걸러진 스팸(Spam flagged, 초록)보다 훨씬 많아서 더미 중 스팸은 약 29%뿐입니다.*
 
 더 까다로운 필터는 정상 메일의 0.5%인 49통만 잘못 거릅니다. 그러면 스팸 비율은 198 / 247, 약 0.80으로 올라갑니다.
 
 ![기본 비율에 따른 걸러진 스팸 비율](../assets/fig-flagged-share.gif)
 
-*스팸이 드물수록 걸러진 메일이 스팸일 가능성은 낮아지고 필터가 까다로울수록 높아집니다.*
+*가로축은 전체 메일 중 스팸의 비율, 세로축은 걸러진 메일 중 스팸의 비율입니다. 스팸이 드물수록 걸러진 메일이 스팸일 가능성은 낮아집니다. 까다로운 필터(파랑)가 처음 필터(주황)보다 높습니다.*
 
 조합의 수는 일일이 적지 않고 셀 수 있습니다. 친구 5명 중 2명을 고를 때 첫 번째는 5가지, 두 번째는 4가지입니다. 이렇게 세면 같은 짝을 AB와 BA로 두 번 세게 되므로 2로 나눕니다.
 
@@ -83,12 +83,13 @@ n개 중 k개를 고르는 방법은 `n! / (k! (n - k)!)`가지입니다. `5!`�
 
 ```python
 def bayes(prior, tpr, fpr):
+    check(prior, tpr, fpr)  # stops unless all three are between 0 and 1
     # prior: share of mail that is spam (the base rate)
     # tpr: share of spam that is flagged; fpr: share of good mail that is flagged
     return prior * tpr / (prior * tpr + (1 - prior) * fpr)
 
 bayes(0.02, 0.99, 0.05)  # 0.2878, the same as 198 / 688
-comb(5, 2)  # 10; the picture calls it choose
+comb(5, 2)  # 10; main.py prints it as choose
 count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): all rolls r, and those that sum to 7
 ```
 

@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "A test that catches 99% of the bad ones can still be wrong about most of the things it flags.",
-    "mission": "Suppose half of all mail is spam. Predict first: is a flagged email now more or less likely to be spam? Then open `phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py` in a text editor. In the line that prints `exact`, change `bayes(0.02, 0.99, 0.05)` to `bayes(0.5, 0.99, 0.05)`, save, and run `python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`. The number after `exact` is the answer.",
-    "clip": "Emails arrive one at a time and the line tracks the share of spam among the flagged ones. At first it jumps around, because only a few emails have been flagged. As more arrive it settles near the dashed line, the exact answer from `bayes`. Every number on screen comes from `main.py`."
+    "mission": "Suppose half of all mail is spam. Predict first: is a flagged email now more or less likely to be spam? Then open `phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py` in a text editor. In the line that prints `exact`, change `bayes(0.02, 0.99, 0.05)` to `bayes(0.5, 0.99, 0.05)`, save, and run `python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`. The number after `exact` is the answer. Undo the change afterwards.",
+    "clip": "Emails arrive one at a time and the blue line tracks the share of spam among the flagged ones. At first it jumps around, because only a few emails have been flagged. As more arrive it settles near the dashed line, the exact answer from `bayes`. Every number on screen comes from `main.py`."
   },
   "ko": {
     "hook": "불량의 99%를 잡아내는 검사라도 걸러 낸 것 대부분은 틀리게 짚은 것일 수 있어요.",
-    "mission": "전체 메일의 절반이 스팸이라면 걸러진 메일이 스팸일 가능성은 커질까요, 작아질까요? 먼저 예측하세요. 그다음 `phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`를 텍스트 편집기로 열고 `exact`를 출력하는 줄에서 `bayes(0.02, 0.99, 0.05)`를 `bayes(0.5, 0.99, 0.05)`로 바꿔 저장하세요. `python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`를 실행하면 `exact` 뒤의 숫자가 답입니다.",
-    "clip": "메일이 한 통씩 도착하고 선은 걸러진 메일 중 스팸의 비율을 따라갑니다. 처음에는 걸러진 메일이 몇 통뿐이라서 들쭉날쭉하게 튑니다. 메일이 늘면 점선에 점점 가까워지는데 그 점선이 `bayes`가 구한 정확한 값입니다. 화면의 모든 숫자는 `main.py`에서 나옵니다."
+    "mission": "전체 메일의 절반이 스팸이라면 걸러진 메일이 스팸일 가능성은 커질까요, 작아질까요? 먼저 예측하세요. 그다음 `phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`를 텍스트 편집기로 열고 `exact`를 출력하는 줄에서 `bayes(0.02, 0.99, 0.05)`를 `bayes(0.5, 0.99, 0.05)`로 바꿔 저장하세요. `python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py`를 실행하면 `exact` 뒤의 숫자가 답입니다. 나중에 원래대로 되돌리세요.",
+    "clip": "메일이 한 통씩 도착하고 파란 선은 걸러진 메일 중 스팸의 비율을 따라갑니다. 처음에는 걸러진 메일이 몇 통뿐이라서 들쭉날쭉하게 튑니다. 메일이 늘면 점선에 점점 가까워지는데 그 점선이 `bayes`가 구한 정확한 값입니다. 화면의 모든 숫자는 `main.py`에서 나옵니다."
   }
 }

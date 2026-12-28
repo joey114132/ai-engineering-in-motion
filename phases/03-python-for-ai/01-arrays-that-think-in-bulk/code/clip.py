@@ -41,7 +41,7 @@ def draw(frame):
     pts.set_offsets(P)
     for i, lab in enumerate(labels):
         lab.set_position(P[i] + (0, 0.16 * half if i == 1 else 0))
-        lab.set_color("black" if i == 1 and t < 0.3 else "white")
+        lab.set_color("black" if i == 1 else "white")
     j = m.nearest(P, 0)
     line.set_data([P[0, 0], P[j, 0]], [P[0, 1], P[j, 1]])
     txt.set_text(f"nearest to email 0: email {j}")

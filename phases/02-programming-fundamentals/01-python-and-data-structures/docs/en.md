@@ -28,7 +28,7 @@ A model's training text has millions of words, and you want the most common few.
 
 ## The Concept
 
-Our short text:
+Our text:
 
 ```text
 the model reads the text and
@@ -39,19 +39,19 @@ the model learns from the text
 
 [![Word bars growing and trading places as words arrive](../assets/clip.gif)](../assets/clip.mp4)
 
-*A word that overtakes another takes its row.*
+*Orange is newest. Overtaking another takes its row.*
 
 A dict works out a key's slot from the key itself, so it goes straight there.
 
 ![A list scan against a dict lookup](../assets/diagram-list-vs-dict.gif)
 
-*Among 1,000 words, a list may need 1,000 checks. A dict needs about 1.*
+*Among 1,000 words, a list (red) may need 1,000 checks, a dict (green) about 1.*
 
 ![Steps to find one item as data grows](../assets/fig-list-vs-dict.gif)
 
-*Only the list search grows with the data.*
+*Only the list search (orange) grows with the data.*
 
-Next, keep only the best 3. The weakest sits on top of the heap and leaves when a fourth arrives.
+Next, keep the best 3. The weakest sits on top and leaves when a fourth arrives.
 
 ```text
 heap: the 8, model 3, reads 2
@@ -66,7 +66,7 @@ Ties go to the earlier word in the alphabet, so model beats text.
 
 ![Words flow through a dict and a heap to the top 3](../assets/diagram-words-to-top-k.gif)
 
-*A dict counts, then a heap of size 3 keeps the winners.*
+*A dict counts, a heap of 3 keeps the best (purple): the top 3 (green).*
 
 A heap's one rule: no item is smaller than its parent. Slots count from 0. Slot `i` has children `2i+1` and `2i+2`.
 
@@ -86,13 +86,13 @@ An item moves up or down at most the height of the tree, about `log n` steps for
 ## Build It
 
 ```python
-def count_words(words):
+def count_words(words):  # ["a", "b", "a"] -> {"a": 2, "b": 1}
     counts = {}  # an empty dict
     for w in words:
         counts[w.lower()] = counts.get(w.lower(), 0) + 1  # 0 if the word is new
     return counts
 
-def push(self, x):  # inside class Heap; self.a is the list
+def push(self, x):  # inside class Heap; self.a is the list: push 1 into [2, 3] -> [1, 3, 2]
     a = self.a
     a.append(x)
     i = len(a) - 1
@@ -100,7 +100,7 @@ def push(self, x):  # inside class Heap; self.a is the list
         a[i], a[(i - 1) // 2] = a[(i - 1) // 2], a[i]
         i = (i - 1) // 2
 
-print("top 3:", top_k(TEXT.split(), 3))
+print("top 3:", top_k(TEXT.split(), 3))  # top 3: [('the', 8), ('model', 3), ('text', 3)]
 ```
 
 `Entry` is a frozen dataclass holding a word and its count. `top_k` pushes entries and pops the weakest.
@@ -125,7 +125,7 @@ Sources: [The Python Tutorial](https://docs.python.org/3/tutorial/),
 ## Exercises
 
 1. By hand, find the top 2 of `b a c a b a d c`.
-2. By hand, add 0 to the five-item heap above. Where does it end up?
+2. By hand, add 0 to the heap `1 3 2 7 5`. Where does it end up?
 3. Add this at the end of `code/main.py` and run it. How do the times compare?
 
 ```python

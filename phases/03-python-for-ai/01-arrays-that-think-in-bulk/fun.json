@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "One column is measured in hundreds and another in single digits, so without scaling, the big numbers decide the distance almost alone. Standardize first, and the nearest neighbour changes.",
-    "mission": "Add a third column to `X`, the number of exclamation marks. Open `phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py` in a text editor, replace the line that starts with `X =` with `X = np.array([[120, 1, 0], [125, 9, 0], [190, 1, 9], [300, 4, 1], [360, 6, 2], [450, 7, 1]], dtype=float)` and save. Email 2 now has 9 exclamation marks. Predict whether email 0's nearest neighbour changes, then run `python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`.",
-    "clip": "Six emails sit as points, with email 0 in orange and the line showing its nearest neighbour. At first the points are squashed along one axis and email 1 is nearest. Then each column is rescaled and the points spread out, and the line jumps to email 2. The picture is computed from `main.py`."
+    "mission": "Add a third column to `X`, the number of exclamation marks. Open `phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py` in a text editor, replace the line that starts with `X =` with `X = np.array([[120, 1, 0], [125, 9, 0], [190, 1, 9], [300, 4, 1], [360, 6, 2], [450, 7, 1]], dtype=float)` and save. Email 2 now has 9 exclamation marks. Predict whether email 0's nearest neighbour changes, then run `python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`. Undo the change afterwards.",
+    "clip": "Six emails sit as points, with email 0 in orange and the green line showing its nearest neighbour. At first the points are squashed along one axis and email 1 is nearest. Then each column is rescaled and the points spread out, and the line jumps to email 2. The picture is computed from `main.py`."
   },
   "ko": {
     "hook": "한 열은 수백 단위이고 다른 열은 한 자리 수라서 그대로 거리를 재면 숫자가 큰 열이 거의 혼자 결과를 정해요. 먼저 표준화하면 가장 가까운 이웃이 바뀌어요.",
-    "mission": "`X`에 세 번째 열인 느낌표 개수를 더해 보세요. `phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`를 편집기로 열고 `X =`로 시작하는 줄을 `X = np.array([[120, 1, 0], [125, 9, 0], [190, 1, 9], [300, 4, 1], [360, 6, 2], [450, 7, 1]], dtype=float)`로 바꿔 저장하세요. 이제 이메일 2에는 느낌표가 9개 있습니다. 이메일 0의 가장 가까운 이웃이 바뀔지 예측한 다음 `python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`를 실행하세요.",
-    "clip": "이메일 여섯 통이 점으로 놓여 있고 이메일 0은 주황이며 선이 가장 가까운 이웃을 보여 줍니다. 처음에는 점이 한 축으로 눌려 있어서 이메일 1이 가장 가깝습니다. 그다음 열마다 크기를 맞추면 점이 퍼지고 선이 이메일 2로 옮겨 갑니다. 그림은 `main.py`로 계산한 값입니다."
+    "mission": "`X`에 세 번째 열인 느낌표 개수를 더해 보세요. `phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`를 편집기로 열고 `X =`로 시작하는 줄을 `X = np.array([[120, 1, 0], [125, 9, 0], [190, 1, 9], [300, 4, 1], [360, 6, 2], [450, 7, 1]], dtype=float)`로 바꿔 저장하세요. 이제 이메일 2에는 느낌표가 9개 있습니다. 이메일 0의 가장 가까운 이웃이 바뀔지 예측한 다음 `python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "이메일 여섯 통이 점으로 놓여 있고 이메일 0은 주황이며 초록 선이 가장 가까운 이웃을 보여 줍니다. 처음에는 점이 한 축으로 눌려 있어서 이메일 1이 가장 가깝습니다. 그다음 열마다 크기를 맞추면 점이 퍼지고 초록 선이 이메일 2로 옮겨 갑니다. 그림은 `main.py`로 계산한 값입니다."
   }
 }

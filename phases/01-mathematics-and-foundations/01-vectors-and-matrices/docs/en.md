@@ -32,7 +32,7 @@ What a matrix does to arrows, a layer does to data.
 
 [![A grid pulled along one diagonal by a matrix](../assets/clip.gif)](../assets/clip.mp4)
 
-*Green only grows. Blue tilts.*
+*Green lies along the pull and only grows. Blue tilts.*
 
 Each row gives one number: multiply matching numbers, then add.
 
@@ -48,7 +48,7 @@ output: (1.5, 0.5)
 
 ![A layer applies one matrix to an input vector](../assets/diagram-layer-flow.gif)
 
-*That sum as a picture.*
+*That sum: input (blue), rule (purple), output (green).*
 
 Now try the diagonals, then repeat `A` on (1, 0).
 
@@ -64,11 +64,11 @@ The diagonals are eigenvectors, eigenvalues 2 and 1. The repeated arrow leans to
 
 ![Arrows along two directions keep their line](../assets/diagram-eigen-cases.gif)
 
-*Only two directions keep their line.*
+*Green and yellow keep their line. Red tilts.*
 
 ![Turn and stretch against input direction](../assets/fig-turn-and-stretch.gif)
 
-*No turn at 45 and 135 degrees. Stretch peaks and bottoms there.*
+*At 45 and 135 degrees: no turn (blue), extreme stretch (orange).*
 
 <details><summary>The math (optional)</summary>
 
@@ -85,17 +85,20 @@ The determinant is `ad - bc`. For `A` it is 1.5 x 1.5 - 0.5 x 0.5 = 2, so a squa
 Code writes `A` as `[[1.5, 0.5], [0.5, 1.5]]`, one inner bracket per row. `B` first, then `A`, is `A(Bx)`, or `matmul(A, B)`: the matrix next to `x` acts first.
 
 ```python
-def matvec(A, x):
+def matvec(A, x):  # A, [1, 0] -> [1.5, 0.5]
+    if any(len(row) != len(x) for row in A):  # the sizes must fit
+        raise ValueError(f"shape mismatch: a matrix with {len(A[0])} columns cannot act on a vector of length {len(x)}")
     return [dot(row, x) for row in A]  # dot: multiply matching numbers, then add
 
-def matmul(A, B):
+def matmul(A, B):  # A, [[2, 0], [0, 1]] -> [[3, 0.5], [1, 1.5]]
     cols = [matvec(A, [row[j] for row in B]) for j in range(len(B[0]))]
     return [[col[i] for col in cols] for i in range(len(A))]
 ```
 
-A matrix with 3 rows and 2 columns takes 2 numbers, one per column, and gives 3, one per row. Other sizes raise a shape error. `eig2()` finds each eigenvalue and a unit eigenvector. A 90-degree turn has none, so it fails.
+A matrix with 3 rows and 2 columns takes 2 numbers, one per column, and gives 3, one per row. `eig2()` finds each eigenvalue and a unit eigenvector, or fails for a 90-degree turn.
 
 ```python
+# eig2(A) -> 2 with [0.707, 0.707], and 1 with [0.707, -0.707]
 (a, b), (c, d) = A  # the two rows of A
 lam = (a + d) / 2 + s * math.sqrt((a + d) ** 2 / 4 - (a * d - b * c))  # s is +1 or -1
 v = [b, lam - a]  # solves (A - lam I) v = 0 when b is not zero
@@ -109,7 +112,7 @@ python3 phases/01-mathematics-and-foundations/01-vectors-and-matrices/code/main.
 
 ## Use It
 
-NumPy does this at any size: `A @ x` and `np.linalg.eig(A)`. Unlike `eig2`, it does not sort eigenvalues and may flip a sign.
+NumPy: `A @ x` and `np.linalg.eig(A)`. It may reorder eigenvalues or flip a sign.
 
 Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eig.html),
 [Mathematics for Machine Learning](https://mml-book.github.io/).
@@ -121,13 +124,15 @@ Sources: [numpy.linalg.eig](https://numpy.org/doc/stable/reference/generated/num
 ## Exercises
 
 1. By hand, send (1, 0), (0, 1), (1, 1) through `[[2, 0], [0, 1]]`. Which tilts?
-2. Let `B = [[0, -1], [1, 0]]`. Same place for (1, 0) with `B` then `A` as `A` then `B`?
-3. Why has `B` no eigenvector?
+2. `B = [[0, -1], [1, 0]]`. Send (1, 0) through `B`, then the lesson's `A`. Does the other order land there too?
+3. Send (1, 1) through `B`. Why has `B` no eigenvector?
 
 <details><summary>Answers</summary>
 
-1. They land on (2, 0), (0, 1) and (2, 1). Only (1, 1) tilts, so the other two are eigenvectors.
+1. (2, 0), (0, 1) and (2, 1). Only (1, 1) tilts, so the other two are eigenvectors.
 2. No. `B` then `A` gives (0.5, 1.5). `A` then `B` gives (-0.5, 1.5). Order matters.
-3. `B` turns every arrow by 90 degrees, so none keeps its line.
+3. It lands on (-1, 1). `B` turns every arrow by 90 degrees, so none keeps its line.
+
+Site mission: (1, 0) and (0, 1), with eigenvalues 1 and 2. (1, 1) goes to (1, 2), so it tilts.
 
 </details>

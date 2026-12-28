@@ -24,11 +24,11 @@ To print names beside scores, look up each number on the second sheet. Grouping 
 
 ## The Problem
 
-Your training data lives in two tables: reviews with a length, and the names of their labels. Do positive or negative reviews run longer? Neither table answers that.
+Your training data lives in two tables: reviews with a length, and the names of their labels. Do positive or negative reviews run longer? Neither table says.
 
 ## The Concept
 
-Most AI data lives in tables, like these.
+Most AI data lives in tables.
 
 ```text
 samples
@@ -56,19 +56,19 @@ label_id  name
 
 [![Reviews flying to their label piles while counts grow](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each review drops into its label's pile; one has no label.*
+*Green is positive, orange negative, blue neutral. Grey has no label.*
 
 ![The four steps of one SELECT](../assets/diagram-select-steps.gif)
 
-*FROM, JOIN, GROUP BY, then COUNT and AVG.*
+*Table (blue), JOIN and GROUP BY (purple), COUNT and AVG (green).*
 
 ![A join looks each row up in an index](../assets/diagram-join-lookup.gif)
 
-*Unmatched rows are dropped or kept empty.*
+*Matched rows (green) join. Unmatched (red) drop or stay empty.*
 
 ![Reviews and average words per label](../assets/fig-group-by-label.gif)
 
-*Positive reviews are the most common, and negative reviews are the longest.*
+*Positive reviews are most common (blue counts), negative ones longest (orange averages).*
 
 <details><summary>The math (optional)</summary>
 
@@ -91,19 +91,20 @@ neutral   3         21.666666666666668
 positive  5         11.0
 ```
 
-`s` and `l` are short table names. Check positive by hand. `COUNT(*)` counts its rows: 5. `COUNT(words)` skips NULL: 4. `AVG` skips it too: (12 + 8 + 15 + 9) / 4 = 11.0.
+`s` and `l` are short table names. By hand, positive: `COUNT(*)` counts its rows: 5. `COUNT(words)` skips NULL: 4. `AVG` skips it too: (12 + 8 + 15 + 9) / 4 = 11.0.
 
 `WHERE` filters rows first. Comparing with NULL is never true, so a `WHERE` on `words` drops row 12.
 
 Row 13 points at label 9, which does not exist. `JOIN` (an inner join) drops it; `LEFT JOIN` keeps it with an empty name.
 
-In Python:
+In Python, a row is a dict:
 
 ```python
 def where(rows, keep):  # WHERE: keep the rows for which keep(row) is true
-    return [r for r in rows if keep(r)]
+    return [r for r in rows if keep(r)]  # with r["words"] <= 20: 12, 31, 8 words -> 12, 8
 
 def join(left, right, key, keep_left=False):  # left = samples, right = labels, key = "label_id"
+    # {"sid": 1, "label_id": 1} -> {"sid": 1, "label_id": 1, "name": "positive"}
     index = {}
     for r in right:  # look-up table: key value -> rows of the right table
         index.setdefault(r[key], []).append(r)  # setdefault starts an empty list for a new key
@@ -128,19 +129,19 @@ python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py  # "
 
 ## Use It
 
-Python ships SQLite as `sqlite3`, with no server needed.
+Python ships SQLite as `sqlite3`.
 
 Sources: [SQLite SELECT syntax](https://www.sqlite.org/lang_select.html),
 [the sqlite3 module](https://docs.python.org/3/library/sqlite3.html).
 
 ## Ship It
 
-`outputs/skill-sql-sanity-check.md` checks a join and a group-by for lost rows, double counting and NULL traps.
+`outputs/skill-sql-sanity-check.md` checks joins and group-bys for lost rows, double counting and NULL traps.
 
 ## Exercises
 
 1. How many reviews have 20 words or fewer? Count, then check with the first line below.
-2. By hand, add `WHERE s.words <= 20` to the query. What changes?
+2. By hand, add `WHERE s.words <= 20` before `GROUP BY`. What changes?
 3. Write SQL listing labels with no reviews, using `FROM labels l LEFT JOIN`. Put it in the second line.
 
 ```python
@@ -156,8 +157,10 @@ print(con.execute("""YOUR SQL""").fetchall())  # exercise 3
 3. It prints `[]`, because every label has reviews:
 
 ```sql
-SELECT l.name FROM labels l LEFT JOIN samples s
-ON l.label_id = s.label_id WHERE s.sid IS NULL;
+SELECT l.name FROM labels l
+LEFT JOIN samples s
+ON l.label_id = s.label_id
+WHERE s.sid IS NULL;
 ```
 
 Site mission: neutral has 4, averaging (25 + 22 + 18 + 14) / 4 = 19.75. The others stay.

@@ -32,11 +32,11 @@ Many AI systems score or flag things, so you must know what a flag means when th
 
 [![Running estimate of spam share among flagged mail settling](../assets/clip.gif)](../assets/clip.mp4)
 
-*Random emails make the estimate wobble, then settle near the exact value.*
+*The estimate (blue) wobbles, then settles near the exact value (dashed).*
 
 ![Two dice counted to get one sixth](../assets/diagram-two-counts.gif)
 
-*Count the ways, count all outcomes, then divide.*
+*Two counts (purple), then divide (green).*
 
 ```text
 two dice: 6 x 6 = 36 ways
@@ -57,13 +57,13 @@ spam in it: 198 / 688 = 0.288
 
 ![Ten thousand emails split into flagged piles](../assets/diagram-flagged-pile.gif)
 
-*Good mail is far more common, so only about 29% of flagged mail is spam.*
+*Good mail (red) far outnumbers spam (green): only about 29% of the pile is spam.*
 
 A pickier filter flags only 0.5% of good mail, 49 emails. The share rises to 198 / 247, about 0.80.
 
 ![Flagged spam share against the base rate for two filters](../assets/fig-flagged-share.gif)
 
-*Rarer spam makes a flag less trustworthy; a pickier filter, more trustworthy.*
+*Rarer spam makes a flag less trustworthy. The pickier filter (blue) beats the first (orange).*
 
 Combinations have a shortcut. To choose 2 of 5 friends, pick 5 ways, then 4. That counts each pair twice, as AB and BA.
 
@@ -83,12 +83,13 @@ Choosing k of n things gives `n! / (k! (n - k)!)` ways, where `5!` means 5 x 4 x
 
 ```python
 def bayes(prior, tpr, fpr):
+    check(prior, tpr, fpr)  # stops unless all three are between 0 and 1
     # prior: share of mail that is spam (the base rate)
     # tpr: share of spam that is flagged; fpr: share of good mail that is flagged
     return prior * tpr / (prior * tpr + (1 - prior) * fpr)
 
 bayes(0.02, 0.99, 0.05)  # 0.2878, the same as 198 / 688
-comb(5, 2)  # 10; the picture calls it choose
+comb(5, 2)  # 10; main.py prints it as choose
 count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): all rolls r, and those that sum to 7
 ```
 

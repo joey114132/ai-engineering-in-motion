@@ -32,11 +32,11 @@
 
 [![같은 골짜기를 세 가지 걸음 폭으로 내려가는 세 경로](../assets/clip.gif)](../assets/clip.mp4)
 
-*회색은 기어가고 초록은 도착하고 주황은 걸음마다 더 멀리 튀어 나갑니다.*
+*회색은 기어가고 초록은 바닥인 별에 도착하고 주황은 걸음마다 더 멀리 튀어 나갑니다.*
 
 ![기울기를 재고 걷는 되풀이 흐름](../assets/diagram-descent-loop.gif)
 
-*이 되풀이에는 지금 서 있는 곳의 기울기만 있으면 됩니다.*
+*기울기를 재고(Measure the slope, 파랑) 그 반대로 걷고(Step against it, 보라) 되풀이합니다(repeat, 초록). 지금 서 있는 곳의 기울기만 있으면 됩니다.*
 
 (-2, 1.5)에서 바닥 (1, -0.5) 쪽으로 한 걸음만 직접 계산해 봅시다.
 
@@ -66,11 +66,11 @@ lr 0.3: 1 - 0.3 x 8 = -1.4
 
 ![한 골짜기를 세 가지 걸음 폭으로 내려가는 결과](../assets/diagram-step-sizes.gif)
 
-*lr 0.01이면 226걸음, 0.1이면 21걸음이 걸리고 0.3이면 끝내 도착하지 못합니다.*
+*lr 0.01(노랑)이면 226걸음(226 steps to arrive), 0.1(초록)이면 21걸음이 걸리고 0.3(빨강)이면 끝내 도착하지 못합니다(never arrives).*
 
 ![학습률 네 가지의 걸음별 손실](../assets/fig-loss-by-rate.gif)
 
-*lr 0.25 아래에서는 손실이 줄고 그 위에서는 끝없이 커집니다. 눈금선이 한 칸 내려갈 때마다 손실은 1,000분의 1입니다.*
+*세로축은 손실(loss), 가로축은 걸음(step)입니다. lr 0.25 아래에서는 손실이 줄고 그 위(주황)에서는 끝없이 커집니다. 눈금선이 한 칸 내려갈 때마다 손실은 1,000분의 1입니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -85,17 +85,17 @@ lr 0.3: 1 - 0.3 x 8 = -1.4
 ```python
 CURVE = [2.0, 8.0]  # how sharply the loss bends along x and y
 
-def grad(p):  # the slope at spot p = [x, y], as worked out above
+def grad(p):  # the slope at spot p: [-2, 1.5] -> [-6, 16]
     return [CURVE[0] * (p[0] - 1), CURVE[1] * (p[1] + 0.5)]
 
-def step(p, g, lr):  # new spot = old spot - lr x slope
+def step(p, g, lr):  # [-2, 1.5], [-6, 16], 0.1 -> [-1.4, -0.1]
     return [c - lr * gc for c, gc in zip(p, g)]
 
-def lr_limit():
+def lr_limit():  # 2 / 8 -> 0.25
     return 2 / max(CURVE)
 ```
 
-`descend`는 `step`을 되풀이합니다. 기울기 공식이 없으면 `num_grad`를 씁니다. 숫자를 조금 올린 값과 조금 내린 값을 비교합니다.
+`descend`는 `step`을 되풀이합니다. `num_grad`는 공식 없이 기울기를 구합니다. 숫자를 조금 올린 값과 조금 내린 값을 비교합니다.
 
 ```text
 x를 제곱한 값의 기울기, x = 3에서
@@ -122,18 +122,15 @@ Sources: [Dive into Deep Learning, calculus](https://d2l.ai/chapter_preliminarie
 ## 연습 문제
 
 1. 학습률 0.1로 (-1.4, -0.1)에서 두 번째 걸음을 손으로 계산해 보세요.
-2. `code/main.py` 맨 끝에 `print([f(p) < 0.001 for p in descend([3.0, 3.0], 0.1, 30)].index(True))`를 더하고 실행하세요. 몇 번째 걸음인가요?
-3. `def g(p): return abs(p[0])`를 쓰고 `num_grad(g, [0.0])`을 돌려 거기에 진짜 기울기가 없는 이유를 설명하세요.
-
-```python
-# exercise 3: add at the end of code/main.py
-print(num_grad(lambda p: abs(p[0]), [0.0]))
-```
+2. 이번에는 (3, 3)에서 출발합니다. `code/main.py` 맨 끝에 `print([f(p) < 0.001 for p in descend([3.0, 3.0], 0.1, 30)].index(True))`를 더하고 실행하세요. 손실이 처음으로 0.001보다 작아지는 것은 몇 번째 걸음인가요?
+3. 같은 곳에 `print(num_grad(lambda p: abs(p[0]), [0.0]))`도 더해 보세요. 0이 출력됩니다. 이 0은 왜 진짜 기울기가 아닐까요?
 
 <details><summary>정답</summary>
 
 1. 기울기는 2 x (-2.4) = -4.8과 8 x 0.4 = 3.2이므로 (-0.92, -0.42)에 도착합니다.
 2. 출발점을 0번째로 세면 19번째 걸음입니다.
-3. 0이 출력되지만 0의 왼쪽 기울기는 -1이고 오른쪽 기울기는 +1입니다. 그래서 하나로 정해지는 기울기가 없습니다.
+3. 0의 왼쪽 기울기는 -1이고 오른쪽 기울기는 +1입니다. 그래서 0에는 하나로 정해지는 기울기가 없습니다.
+
+사이트 미션: 상한은 0.1이고 0.01만 통합니다. 0.1이면 곱하는 수가 1 - 0.1 x 20 = -1이라서 y가 두 자리 사이를 끝없이 오갑니다.
 
 </details>

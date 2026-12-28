@@ -2,7 +2,7 @@
 from html.parser import HTMLParser
 from urllib import robotparser
 
-RAW = [  # a messy table: a repeated row, text for numbers, impossible ages, three spellings of one city
+RAW = [  # a messy table: a repeated row, text for numbers, impossible ages, four spellings of two cities
     {"id": 1, "age": "34", "city": " Seoul"},
     {"id": 2, "age": "n/a", "city": "busan"},
     {"id": 2, "age": "n/a", "city": "busan"},
