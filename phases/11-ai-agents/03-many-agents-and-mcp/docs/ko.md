@@ -81,7 +81,7 @@ for rnd in range(1, max_rounds + 1):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/11-ai-agents/03-many-agents-and-mcp -q
 python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py
 ```

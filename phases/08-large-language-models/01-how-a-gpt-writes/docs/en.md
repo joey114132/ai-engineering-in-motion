@@ -75,7 +75,7 @@ def generate(start, n, T=1.0, seed=0):
 `gpt_parts()` adds up the weights and biases of each part.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/08-large-language-models/01-how-a-gpt-writes -q
 python3 phases/08-large-language-models/01-how-a-gpt-writes/code/main.py
 ```

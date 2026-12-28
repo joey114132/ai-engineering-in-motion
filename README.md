@@ -4,12 +4,12 @@
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE-CODE)
 ![Lessons: 56](https://img.shields.io/badge/lessons-56-brightgreen)
 ![Languages: English and Korean](https://img.shields.io/badge/lang-EN%20%C2%B7%20KO-orange)
-[![Read online](https://img.shields.io/badge/read-online-0a7ea4)](https://ai-engineering-from-scratch.robotics-site.workers.dev)
-[![GitHub stars](https://img.shields.io/github/stars/joey114132/ai-engineering-roadmap-guide?style=flat)](https://github.com/joey114132/ai-engineering-roadmap-guide/stargazers)
+[![Read online](https://img.shields.io/badge/read-online-0a7ea4)](https://ai-engineering-in-motion.robotics-site.workers.dev)
+[![GitHub stars](https://img.shields.io/github/stars/joey114132/ai-engineering-in-motion?style=flat)](https://github.com/joey114132/ai-engineering-in-motion/stargazers)
 
 A free course for people who can read a little Python and want to learn how AI systems are built, from the maths behind machine learning to shipping a model. It has 56 short lessons in English and Korean. In each lesson, you implement one idea in Python and watch the code run as an animation.
 
-**[Read it online](https://ai-engineering-from-scratch.robotics-site.workers.dev)**, nothing to install. Progress is saved in your browser. Prefer GitHub? Open the first lesson, [Vectors and Matrices](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md).
+**[Read it online](https://ai-engineering-in-motion.robotics-site.workers.dev)**, nothing to install. Progress is saved in your browser. Prefer GitHub? Open the first lesson, [Vectors and Matrices](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md).
 
 <p>
 <a href="phases/06-deep-learning/01-a-neural-network-from-scratch/assets/clip.mp4"><img src="phases/06-deep-learning/01-a-neural-network-from-scratch/assets/clip.gif" width="60%" alt="A small network learns XOR"></a>
@@ -24,8 +24,8 @@ The topic list follows [Saurabh Dubey's roadmap post](https://x.com/SaurabhDub28
 ## Start in three steps
 
 ```bash
-git clone https://github.com/joey114132/ai-engineering-roadmap-guide.git
-cd ai-engineering-roadmap-guide
+git clone https://github.com/joey114132/ai-engineering-in-motion.git
+cd ai-engineering-in-motion
 pip install -r requirements.txt && python3 -m pytest phases -q
 ```
 

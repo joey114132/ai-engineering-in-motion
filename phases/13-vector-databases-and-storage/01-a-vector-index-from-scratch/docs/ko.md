@@ -75,7 +75,7 @@ def search(index, points, q, k, nprobe):
 `build`는 k-means 몇 회로 중심을 고른 다음 각 점을 가장 가까운 중심 밑에 넣습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch -q
 python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py
 ```

@@ -73,7 +73,7 @@ def search(index, points, q, k, nprobe):
 `build` picks the centres with a few rounds of k-means, then files each point under its nearest centre.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch -q
 python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py
 ```

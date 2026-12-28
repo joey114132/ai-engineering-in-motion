@@ -73,7 +73,7 @@ def apply_numeric(p, x):
 `transform()`은 스케일된 나이와 train 도시마다 열 하나와 나이 표시를 쌓습니다. 처음 보는 도시는 전부 0이 되고 빈 도시는 train에서 가장 흔한 도시를 받습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/02-preprocessing-and-features -q
 python3 phases/04-data-engineering/02-preprocessing-and-features/code/main.py
 ```

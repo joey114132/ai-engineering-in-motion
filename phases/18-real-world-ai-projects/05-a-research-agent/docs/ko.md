@@ -81,7 +81,7 @@ for _ in range(max_steps):
 진짜 관문은 이름도 주소로 풀어 봐야 합니다. 공개된 것처럼 보이는 이름이 비공개 주소를 가리킬 수 있기 때문입니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/05-a-research-agent -q
 python3 phases/18-real-world-ai-projects/05-a-research-agent/code/main.py
 ```

@@ -75,7 +75,7 @@ def encode(word, merges):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/07-natural-language-processing/01-tokens-and-embeddings -q
 python3 phases/07-natural-language-processing/01-tokens-and-embeddings/code/main.py
 ```

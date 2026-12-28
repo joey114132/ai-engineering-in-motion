@@ -74,7 +74,7 @@ def supported(sentence, context, need=0.6):
 `faithfulness`는 답변을 문장으로 나눠 뒷받침되는 문장을 셉니다. 충실한 답도 틀릴 수 있습니다. 첫 번째 질문은 맨 위 글이 엉뚱한 글이고 그 글을 베끼면 그 글에는 충실합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/10-rag-systems/03-is-the-answer-right -q
 python3 phases/10-rag-systems/03-is-the-answer-right/code/main.py
 ```

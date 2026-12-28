@@ -71,7 +71,7 @@ def top_p(p, q):
 `generate` applies temperature, the filters, and either the best word or a random draw.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/01-sampling-the-next-word -q
 python3 phases/09-generative-ai/01-sampling-the-next-word/code/main.py
 ```

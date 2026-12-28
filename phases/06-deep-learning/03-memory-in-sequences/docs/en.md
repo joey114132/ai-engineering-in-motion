@@ -81,7 +81,7 @@ def remembered(run, t, **kw):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/06-deep-learning/03-memory-in-sequences -q
 python3 phases/06-deep-learning/03-memory-in-sequences/code/main.py
 ```

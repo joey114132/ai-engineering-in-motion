@@ -120,7 +120,7 @@ The program prints the counts, raw and after each step:
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/01-collect-and-clean -q
 python3 phases/04-data-engineering/01-collect-and-clean/code/main.py
 ```

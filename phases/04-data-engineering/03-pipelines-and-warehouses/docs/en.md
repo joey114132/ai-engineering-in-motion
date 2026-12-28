@@ -80,7 +80,7 @@ con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) 
 `etl_python()` does the same job in Python, and `build_warehouse()` adds `dim_user` and `fact_spend`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/03-pipelines-and-warehouses -q
 python3 phases/04-data-engineering/03-pipelines-and-warehouses/code/main.py
 ```

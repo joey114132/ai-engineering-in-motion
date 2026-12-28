@@ -72,7 +72,7 @@ print(mse(fit(xd, yd, d), xt, yt))
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/05-machine-learning/03-honest-scores-and-tuning -q
 python3 phases/05-machine-learning/03-honest-scores-and-tuning/code/main.py
 ```

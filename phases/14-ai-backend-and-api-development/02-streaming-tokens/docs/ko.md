@@ -72,7 +72,7 @@ def parse_sse(chunks):
 WebSocket accept key는 client의 key와 고정된 문자열을 합쳐 hash한 값입니다. 짧은 글 frame은 머리말 2바이트에 글이 붙은 것입니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/02-streaming-tokens -q
 python3 phases/14-ai-backend-and-api-development/02-streaming-tokens/code/main.py
 ```

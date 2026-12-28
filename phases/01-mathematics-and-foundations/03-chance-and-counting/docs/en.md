@@ -96,7 +96,7 @@ count_outcomes(2, lambda r: sum(r) == 7)  # (36, 6): all rolls r, and those that
 `simulate` makes the random emails, the same ones each run.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/01-mathematics-and-foundations/03-chance-and-counting -q
 python3 phases/01-mathematics-and-foundations/03-chance-and-counting/code/main.py
 ```

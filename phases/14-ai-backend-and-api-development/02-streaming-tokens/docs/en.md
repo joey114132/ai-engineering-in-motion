@@ -71,7 +71,7 @@ def parse_sse(chunks):
 The WebSocket accept key is a hash of the client's key plus a fixed string. A short text frame is two header bytes and the text.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/02-streaming-tokens -q
 python3 phases/14-ai-backend-and-api-development/02-streaming-tokens/code/main.py
 ```

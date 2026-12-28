@@ -103,7 +103,7 @@ slope of x squared at 3
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/01-mathematics-and-foundations/02-gradients-and-descent -q
 python3 phases/01-mathematics-and-foundations/02-gradients-and-descent/code/main.py
 ```

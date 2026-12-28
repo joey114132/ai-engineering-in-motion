@@ -76,7 +76,7 @@ def sample(n, seed=0):
 `reverse_step` removes one step of noise using the noise guess, then adds a little fresh randomness.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/02-diffusion-from-noise -q
 python3 phases/09-generative-ai/02-diffusion-from-noise/code/main.py
 ```

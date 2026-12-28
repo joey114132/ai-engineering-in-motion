@@ -82,7 +82,7 @@ def run(task, model, max_steps=6, log=None):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/11-ai-agents/01-the-agent-loop -q
 python3 phases/11-ai-agents/01-the-agent-loop/code/main.py
 ```

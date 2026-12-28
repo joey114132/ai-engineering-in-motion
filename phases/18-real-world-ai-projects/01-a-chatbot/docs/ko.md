@@ -76,7 +76,7 @@ def stream(reply):
 `chat_turn`은 자르고 가짜 모델을 부르고 `kept`와 `chars_in`과 `chars_out`과 `latency_ms`가 든 JSON 로그 한 줄을 남깁니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/01-a-chatbot -q
 python3 phases/18-real-world-ai-projects/01-a-chatbot/code/main.py
 ```

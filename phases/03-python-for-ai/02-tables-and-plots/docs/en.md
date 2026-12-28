@@ -104,7 +104,7 @@ high = where(t, t["acc"] > 0.9)  # keep only the rows above 0.9: runs 4, 8, 12, 
 Call `group(t, "model", "acc")` to split by model. `summary` gives mean and spread, and `biggest_gap` finds the widest gap.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/02-tables-and-plots -q
 python3 phases/03-python-for-ai/02-tables-and-plots/code/main.py
 ```

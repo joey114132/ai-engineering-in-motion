@@ -74,7 +74,7 @@ def stream(reply):
 `chat_turn` trims, calls the stand-in model, and writes one JSON log line with `kept`, `chars_in`, `chars_out` and `latency_ms`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/01-a-chatbot -q
 python3 phases/18-real-world-ai-projects/01-a-chatbot/code/main.py
 ```

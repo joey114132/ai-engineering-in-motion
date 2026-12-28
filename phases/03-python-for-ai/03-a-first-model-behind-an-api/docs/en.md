@@ -124,7 +124,7 @@ def handle(model, body):  # {"links": 5} -> 422, {"error": "missing field: excla
 `true` is rejected: Python would count it as 1. Load the model once at server start, since requests only read the weights.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/03-a-first-model-behind-an-api -q
 python3 phases/03-python-for-ai/03-a-first-model-behind-an-api/code/main.py
 ```

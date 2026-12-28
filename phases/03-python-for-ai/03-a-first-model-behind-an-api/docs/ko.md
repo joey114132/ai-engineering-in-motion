@@ -127,7 +127,7 @@ def handle(model, body):  # {"links": 5} -> 422, {"error": "missing field: excla
 `true`도 거절합니다. Python이 1로 세어 버려 실수가 가려지기 때문입니다. 모델은 서버를 켤 때 한 번만 불러옵니다. 요청은 가중치를 읽기만 하니까요.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/03-a-first-model-behind-an-api -q
 python3 phases/03-python-for-ai/03-a-first-model-behind-an-api/code/main.py
 ```

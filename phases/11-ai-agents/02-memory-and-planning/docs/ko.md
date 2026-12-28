@@ -80,7 +80,7 @@ for attempt in range(1, retries + 2):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/11-ai-agents/02-memory-and-planning -q
 python3 phases/11-ai-agents/02-memory-and-planning/code/main.py
 ```

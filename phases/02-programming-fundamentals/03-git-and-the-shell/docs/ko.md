@@ -95,7 +95,7 @@ print([i[:7] for i in replay(h)])  # ['f2246f5', '3b4830b', '143a16c']
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/02-programming-fundamentals/03-git-and-the-shell -q
 python3 phases/02-programming-fundamentals/03-git-and-the-shell/code/main.py  # hello blob: ce013625030ba8dba906f756967f9e9ca394464a
 ```

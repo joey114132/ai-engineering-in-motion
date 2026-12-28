@@ -75,7 +75,7 @@ def spectrogram(wave):
 `unpatchify`가 타일을 다시 붙이므로 잃는 것은 없습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/03-sound-video-and-mixed-inputs -q
 python3 phases/09-generative-ai/03-sound-video-and-mixed-inputs/code/main.py
 ```

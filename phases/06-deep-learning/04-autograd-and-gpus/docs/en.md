@@ -72,7 +72,7 @@ def __mul__(self, o):
 `backward()` walks `graph(out)` in reverse and calls each `_back`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/06-deep-learning/04-autograd-and-gpus -q
 python3 phases/06-deep-learning/04-autograd-and-gpus/code/main.py
 ```

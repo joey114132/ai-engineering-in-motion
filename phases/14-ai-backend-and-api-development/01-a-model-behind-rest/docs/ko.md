@@ -71,7 +71,7 @@ def handle(self, method, path, body=b""):
 JSON이 아닌 본문은 400을 받습니다. JSON이지만 모양이 틀리면 422를 받습니다. `make_server`는 같은 `Api`를 `http.server`로 실제 socket 뒤에 둡니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/01-a-model-behind-rest -q
 python3 phases/14-ai-backend-and-api-development/01-a-model-behind-rest/code/main.py
 ```

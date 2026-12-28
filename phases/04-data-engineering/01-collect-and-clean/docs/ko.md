@@ -121,7 +121,7 @@ def tidy_city(c):  # " Seoul" -> "Seoul"; strip: cut outer spaces; title: capita
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/01-collect-and-clean -q
 python3 phases/04-data-engineering/01-collect-and-clean/code/main.py
 ```

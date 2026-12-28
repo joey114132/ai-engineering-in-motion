@@ -103,7 +103,7 @@ x를 제곱한 값의 기울기, x = 3에서
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/01-mathematics-and-foundations/02-gradients-and-descent -q
 python3 phases/01-mathematics-and-foundations/02-gradients-and-descent/code/main.py
 ```

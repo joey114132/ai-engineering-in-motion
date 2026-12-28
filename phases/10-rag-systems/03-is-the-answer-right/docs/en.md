@@ -74,7 +74,7 @@ def supported(sentence, context, need=0.6):
 `faithfulness` splits an answer into sentences and counts the supported ones. A faithful answer can still be wrong: for the first question the top passage is the wrong one, and copying it is faithful to it.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/10-rag-systems/03-is-the-answer-right -q
 python3 phases/10-rag-systems/03-is-the-answer-right/code/main.py
 ```

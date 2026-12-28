@@ -71,7 +71,7 @@ out[i:i + size] = np.round(chunk / step) * step
 Rank 1 cannot match a rank 2 change, and its loss stalls.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/08-large-language-models/03-fine-tune-and-shrink -q
 python3 phases/08-large-language-models/03-fine-tune-and-shrink/code/main.py
 ```

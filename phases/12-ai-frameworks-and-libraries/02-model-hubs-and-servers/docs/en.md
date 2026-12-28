@@ -76,7 +76,7 @@ while waiting or running:
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/12-ai-frameworks-and-libraries/02-model-hubs-and-servers -q
 python3 phases/12-ai-frameworks-and-libraries/02-model-hubs-and-servers/code/main.py
 ```

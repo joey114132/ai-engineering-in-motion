@@ -70,7 +70,7 @@ def check_tool_call(name, args):
 `guard_output()` does the same for replies: bad JSON, an unlisted action or text over 500 characters returns `SAFE_FALLBACK`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/17-ai-security-and-governance/01-prompt-injection-and-guardrails -q
 python3 phases/17-ai-security-and-governance/01-prompt-injection-and-guardrails/code/main.py
 ```

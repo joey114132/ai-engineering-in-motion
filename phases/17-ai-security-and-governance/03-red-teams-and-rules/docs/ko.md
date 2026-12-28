@@ -73,7 +73,7 @@ def register_gaps(rows):
 `by_group()`은 언어별 정확도를 돌려줍니다. `register_gaps()`는 대책이나 담당자나 날짜나 NIST function이 빠진 줄을 알려 줍니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/17-ai-security-and-governance/03-red-teams-and-rules -q
 python3 phases/17-ai-security-and-governance/03-red-teams-and-rules/code/main.py
 ```

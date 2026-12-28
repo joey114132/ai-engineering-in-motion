@@ -69,7 +69,7 @@ class _NoGlobals(pickle.Unpickler):
 `Evil.__reduce__`는 `print`를 돌려주므로 `pickle.loads`는 아무도 시키지 않은 메시지를 출력합니다. `safe_loads`는 이를 거절합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/17-ai-security-and-governance/02-privacy-and-model-security -q
 python3 phases/17-ai-security-and-governance/02-privacy-and-model-security/code/main.py
 ```

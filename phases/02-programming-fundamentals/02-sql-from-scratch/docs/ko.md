@@ -122,7 +122,7 @@ LABEL_OF = [1, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1, 9]  # label of each review; the 
 `group_stats`는 빈 값을 건너뛰고 더미마다 평균을 냅니다. 테스트는 이 결과를 `sqlite3`의 진짜 SQL과 비교합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/02-programming-fundamentals/02-sql-from-scratch -q
 python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py  # "sql :" is SQLite, "mine:" is our Python
 ```

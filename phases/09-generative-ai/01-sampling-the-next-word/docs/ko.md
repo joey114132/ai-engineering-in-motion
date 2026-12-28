@@ -71,7 +71,7 @@ def top_p(p, q):
 `generate`는 temperature와 필터를 적용한 다음 가장 높은 낱말을 고르거나 무작위로 뽑습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/01-sampling-the-next-word -q
 python3 phases/09-generative-ai/01-sampling-the-next-word/code/main.py
 ```

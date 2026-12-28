@@ -81,7 +81,7 @@ def span(log, name):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/15-mlops-and-llmops/02-watch-for-drift -q
 python3 phases/15-mlops-and-llmops/02-watch-for-drift/code/main.py
 ```

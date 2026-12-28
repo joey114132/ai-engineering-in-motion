@@ -92,7 +92,7 @@ def standardize(X):  # email 0, [120, 1] -> [-1.12, -1.23]
 `standardize_loop`는 같은 일을 느린 Python 반복문으로 합니다. `pairwise`는 `X`를 자기 자신에 맞춰 늘려 6 × 6개의 거리를 한 번에 구합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/01-arrays-that-think-in-bulk -q
 python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py
 ```

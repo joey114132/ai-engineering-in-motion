@@ -76,7 +76,7 @@ def fit(messages, budget):
 `pin`은 사실을 system message에 복사하고 `fit`은 그것을 버리지 않습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/08-large-language-models/02-prompts-and-context-windows -q
 python3 phases/08-large-language-models/02-prompts-and-context-windows/code/main.py
 ```

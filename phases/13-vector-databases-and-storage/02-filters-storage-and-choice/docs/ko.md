@@ -78,7 +78,7 @@ codes = [[round(x / scale) for x in v] for v in vecs]
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/13-vector-databases-and-storage/02-filters-storage-and-choice -q
 python3 phases/13-vector-databases-and-storage/02-filters-storage-and-choice/code/main.py
 ```

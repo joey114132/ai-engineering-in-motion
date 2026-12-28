@@ -72,7 +72,7 @@ def spectrogram(wave):
 `unpatchify` puts the tiles back, so nothing is lost.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/03-sound-video-and-mixed-inputs -q
 python3 phases/09-generative-ai/03-sound-video-and-mixed-inputs/code/main.py
 ```

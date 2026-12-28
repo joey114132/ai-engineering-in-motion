@@ -77,7 +77,7 @@ def coverage(query, doc):
 뜻 vector는 E1234 같은 코드를 일부러 무시합니다. 키워드 목록이 바로 그 약점을 메웁니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/10-rag-systems/02-retrieve-and-rerank -q
 python3 phases/10-rag-systems/02-retrieve-and-rerank/code/main.py
 ```

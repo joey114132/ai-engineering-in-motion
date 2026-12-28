@@ -71,7 +71,7 @@ w, b = w - lr * X.T @ (p - y) / len(y), b - lr * np.mean(p - y)
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/05-machine-learning/01-fit-a-line-draw-a-boundary -q
 python3 phases/05-machine-learning/01-fit-a-line-draw-a-boundary/code/main.py
 ```

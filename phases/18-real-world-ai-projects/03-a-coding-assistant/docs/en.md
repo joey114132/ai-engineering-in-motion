@@ -72,7 +72,7 @@ def run_tests(root, timeout=30):
 The `-B` flag matters. Two patches of equal size written within one second can reuse a cached `.pyc` and run the old code.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/03-a-coding-assistant -q
 python3 phases/18-real-world-ai-projects/03-a-coding-assistant/code/main.py
 ```

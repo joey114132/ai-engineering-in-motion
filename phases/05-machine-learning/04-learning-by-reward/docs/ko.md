@@ -70,7 +70,7 @@ Q[s, a] += alpha * (r + gamma * Q[s2].max() * (not done) - Q[s, a])
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/05-machine-learning/04-learning-by-reward -q
 python3 phases/05-machine-learning/04-learning-by-reward/code/main.py
 ```

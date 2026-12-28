@@ -86,7 +86,7 @@ def embed(text, dim=64):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/10-rag-systems/01-chunk-and-embed -q
 python3 phases/10-rag-systems/01-chunk-and-embed/code/main.py
 ```

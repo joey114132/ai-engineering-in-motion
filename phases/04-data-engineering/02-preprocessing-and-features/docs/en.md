@@ -71,7 +71,7 @@ def apply_numeric(p, x):
 `transform()` stacks the scaled age, one column per train city and the age flag. An unseen city becomes all zeros, and a missing city takes the most common train city.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/02-preprocessing-and-features -q
 python3 phases/04-data-engineering/02-preprocessing-and-features/code/main.py
 ```

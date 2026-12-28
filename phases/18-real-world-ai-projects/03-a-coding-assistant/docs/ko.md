@@ -74,7 +74,7 @@ def run_tests(root, timeout=30):
 `-B` 플래그가 중요합니다. 크기가 같은 패치 둘을 1초 안에 쓰면 캐시된 `.pyc`가 재사용되어 옛 코드가 돌 수 있습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/03-a-coding-assistant -q
 python3 phases/18-real-world-ai-projects/03-a-coding-assistant/code/main.py
 ```

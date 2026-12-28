@@ -66,7 +66,7 @@ return 401 if scope is None else 200 if method in SCOPES[scope] else 403
 A job moves from queued to running with an expiry time. A later `claim` may take a running job only after that time.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/03-keys-and-queues -q
 python3 phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py
 ```

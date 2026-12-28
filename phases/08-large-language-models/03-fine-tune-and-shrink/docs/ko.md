@@ -73,7 +73,7 @@ out[i:i + size] = np.round(chunk / step) * step
 rank 1은 rank 2 변화를 맞히지 못해서 손실이 더 내려가지 않습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/08-large-language-models/03-fine-tune-and-shrink -q
 python3 phases/08-large-language-models/03-fine-tune-and-shrink/code/main.py
 ```

@@ -67,7 +67,7 @@ dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
 Over the day, the four strategies cost 240, 120, 143 and 123.8 and drop 0, 27.2, 1.9 and 1.9 percent of requests. The last reserves 2, not the cheapest (exercise 3).
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud -q
 python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py
 ```

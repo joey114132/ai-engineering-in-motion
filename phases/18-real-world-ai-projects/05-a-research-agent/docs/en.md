@@ -77,7 +77,7 @@ for _ in range(max_steps):
 A real gate also resolves names, since a public-looking name can point at a private address.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/05-a-research-agent -q
 python3 phases/18-real-world-ai-projects/05-a-research-agent/code/main.py
 ```

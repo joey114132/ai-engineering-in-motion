@@ -70,7 +70,7 @@ def check_tool_call(name, args):
 `guard_output()`은 답에도 같은 일을 합니다. 잘못된 JSON이나 목록에 없는 action이나 500자가 넘는 text는 `SAFE_FALLBACK`을 돌려줍니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/17-ai-security-and-governance/01-prompt-injection-and-guardrails -q
 python3 phases/17-ai-security-and-governance/01-prompt-injection-and-guardrails/code/main.py
 ```

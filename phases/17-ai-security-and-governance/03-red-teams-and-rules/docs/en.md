@@ -73,7 +73,7 @@ def register_gaps(rows):
 `by_group()` returns accuracy per language. `register_gaps()` lists rows missing a control, owner, date or NIST function.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/17-ai-security-and-governance/03-red-teams-and-rules -q
 python3 phases/17-ai-security-and-governance/03-red-teams-and-rules/code/main.py
 ```

@@ -71,7 +71,7 @@ def conv2d(img, kern, stride=1, pad=0):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/06-deep-learning/02-convolutions -q
 python3 phases/06-deep-learning/02-convolutions/code/main.py
 ```

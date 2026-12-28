@@ -77,7 +77,7 @@ def run_ci(base, cand, rows):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/15-mlops-and-llmops/03-gate-every-release -q
 python3 phases/15-mlops-and-llmops/03-gate-every-release/code/main.py
 ```

@@ -70,7 +70,7 @@ def handle(self, method, path, body=b""):
 A body that is not JSON earns 400. Valid JSON with the wrong shape earns 422. `make_server` puts the same `Api` behind a real socket with `http.server`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/01-a-model-behind-rest -q
 python3 phases/14-ai-backend-and-api-development/01-a-model-behind-rest/code/main.py
 ```

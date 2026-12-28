@@ -80,7 +80,7 @@ def sample(n, seed=0):
 `reverse_step`은 노이즈 짐작으로 한 단계만큼 지운 다음 새 무작위를 조금 더합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/09-generative-ai/02-diffusion-from-noise -q
 python3 phases/09-generative-ai/02-diffusion-from-noise/code/main.py
 ```

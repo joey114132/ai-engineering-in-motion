@@ -73,7 +73,7 @@ def block(x, P):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/07-natural-language-processing/02-attention -q
 python3 phases/07-natural-language-processing/02-attention/code/main.py
 ```

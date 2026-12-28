@@ -107,7 +107,7 @@ high = where(t, t["acc"] > 0.9)  # keep only the rows above 0.9: runs 4, 8, 12, 
 모델별로 나누려면 `group(t, "model", "acc")`를 부릅니다. `summary`는 평균과 퍼짐을 주고 `biggest_gap`은 가장 큰 차이를 찾습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/02-tables-and-plots -q
 python3 phases/03-python-for-ai/02-tables-and-plots/code/main.py
 ```

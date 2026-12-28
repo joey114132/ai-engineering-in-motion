@@ -67,7 +67,7 @@ dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
 하루 동안 네 전략의 비용은 240, 120, 143, 123.8이고 놓친 요청은 0, 27.2, 1.9, 1.9퍼센트입니다. 마지막 전략은 reserved를 2대만 잡아서 가장 싼 방법은 아닙니다(연습 3).
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud -q
 python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py
 ```

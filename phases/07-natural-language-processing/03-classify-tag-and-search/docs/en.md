@@ -71,7 +71,7 @@ def search(query, docs):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/07-natural-language-processing/03-classify-tag-and-search -q
 python3 phases/07-natural-language-processing/03-classify-tag-and-search/code/main.py
 ```

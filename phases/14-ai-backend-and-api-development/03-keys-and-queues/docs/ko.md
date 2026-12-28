@@ -67,7 +67,7 @@ return 401 if scope is None else 200 if method in SCOPES[scope] else 403
 작업은 만료 시각과 함께 queued에서 running으로 넘어갑니다. 그 뒤의 `claim`은 그 시각이 지나야 running 작업을 가져갈 수 있습니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/14-ai-backend-and-api-development/03-keys-and-queues -q
 python3 phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py
 ```

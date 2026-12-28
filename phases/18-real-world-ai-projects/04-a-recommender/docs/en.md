@@ -76,7 +76,7 @@ def top_k(scores, train, k=10):
 `top_k` also gives a user with no likes the popularity list, because every score of theirs is zero.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/04-a-recommender -q
 python3 phases/18-real-world-ai-projects/04-a-recommender/code/main.py
 ```

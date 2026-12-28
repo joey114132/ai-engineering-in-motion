@@ -122,7 +122,7 @@ LABEL_OF = [1, 2, 1, 3, 2, 1, 3, 2, 1, 3, 2, 1, 9]  # label of each review; the 
 `group_stats` averages each pile, skipping missing values. Tests compare it with real SQL in `sqlite3`.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/02-programming-fundamentals/02-sql-from-scratch -q
 python3 phases/02-programming-fundamentals/02-sql-from-scratch/code/main.py  # "sql :" is SQLite, "mine:" is our Python
 ```

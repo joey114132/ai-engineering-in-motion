@@ -66,7 +66,7 @@ def allreduce(grads, sizes):
 테스트는 이 가중 평균이 전체 batch의 gradient와 정확히 같은지 확인합니다. worker 하나와 넷이 단계마다 같은 loss를 내는지도 확인합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines -q
 python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py
 ```

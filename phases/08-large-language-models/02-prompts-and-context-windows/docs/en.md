@@ -76,7 +76,7 @@ def fit(messages, budget):
 `pin` copies a fact into the system message, which `fit` never drops.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/08-large-language-models/02-prompts-and-context-windows -q
 python3 phases/08-large-language-models/02-prompts-and-context-windows/code/main.py
 ```

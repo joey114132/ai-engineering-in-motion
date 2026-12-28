@@ -66,7 +66,7 @@ def allreduce(grads, sizes):
 The tests check that this weighted average equals the full-batch gradient exactly, and that one worker and four workers produce the same loss at every step.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines -q
 python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py
 ```

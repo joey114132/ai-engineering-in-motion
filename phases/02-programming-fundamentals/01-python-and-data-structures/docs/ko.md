@@ -106,7 +106,7 @@ print("top 3:", top_k(TEXT.split(), 3))  # top 3: [('the', 8), ('model', 3), ('t
 `Entry`는 낱말과 횟수를 묶은 frozen dataclass입니다. `top_k`는 항목을 넣고 가장 약한 것을 꺼냅니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/02-programming-fundamentals/01-python-and-data-structures -q
 python3 phases/02-programming-fundamentals/01-python-and-data-structures/code/main.py
 ```

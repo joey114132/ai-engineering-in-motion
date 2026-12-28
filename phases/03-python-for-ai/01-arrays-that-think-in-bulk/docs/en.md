@@ -91,7 +91,7 @@ def standardize(X):  # email 0, [120, 1] -> [-1.12, -1.23]
 `pairwise` finds all 6 × 6 distances at once.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/03-python-for-ai/01-arrays-that-think-in-bulk -q
 python3 phases/03-python-for-ai/01-arrays-that-think-in-bulk/code/main.py
 ```

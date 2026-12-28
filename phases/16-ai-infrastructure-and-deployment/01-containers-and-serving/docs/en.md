@@ -75,7 +75,7 @@ r = min(range(len(free)), key=free.__getitem__)
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/16-ai-infrastructure-and-deployment/01-containers-and-serving -q
 python3 phases/16-ai-infrastructure-and-deployment/01-containers-and-serving/code/main.py
 ```

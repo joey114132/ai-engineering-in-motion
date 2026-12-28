@@ -78,7 +78,7 @@ while node != "END":
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/12-ai-frameworks-and-libraries/01-chains-and-graphs -q
 python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py
 ```

@@ -71,7 +71,7 @@ def grads(p, X, Y):
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/06-deep-learning/01-a-neural-network-from-scratch -q
 python3 phases/06-deep-learning/01-a-neural-network-from-scratch/code/main.py
 ```

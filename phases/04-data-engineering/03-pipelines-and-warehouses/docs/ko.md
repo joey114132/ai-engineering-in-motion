@@ -80,7 +80,7 @@ con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) 
 `etl_python()`은 같은 일을 Python으로 하고 `build_warehouse()`는 `dim_user`와 `fact_spend`를 더합니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/04-data-engineering/03-pipelines-and-warehouses -q
 python3 phases/04-data-engineering/03-pipelines-and-warehouses/code/main.py
 ```

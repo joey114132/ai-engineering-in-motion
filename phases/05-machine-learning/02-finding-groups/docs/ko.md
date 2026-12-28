@@ -71,7 +71,7 @@ ratio = s ** 2 / np.sum(s ** 2)
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/05-machine-learning/02-finding-groups -q
 python3 phases/05-machine-learning/02-finding-groups/code/main.py
 ```

@@ -73,7 +73,7 @@ def answer(ix, question, k=3, min_score=0.15):
 `recall_at(size, k)`는 답이 되는 글이 상위 k개 chunk에 들어가는 질문을 셉니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/02-a-knowledge-assistant -q
 python3 phases/18-real-world-ai-projects/02-a-knowledge-assistant/code/main.py
 ```

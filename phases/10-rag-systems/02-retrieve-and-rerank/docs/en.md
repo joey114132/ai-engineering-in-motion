@@ -75,7 +75,7 @@ def coverage(query, doc):
 The meaning vector ignores codes like E1234 on purpose. That is the weakness the keyword list repairs.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/10-rag-systems/02-retrieve-and-rerank -q
 python3 phases/10-rag-systems/02-retrieve-and-rerank/code/main.py
 ```

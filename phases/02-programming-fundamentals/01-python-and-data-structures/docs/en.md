@@ -106,7 +106,7 @@ print("top 3:", top_k(TEXT.split(), 3))  # top 3: [('the', 8), ('model', 3), ('t
 `Entry` is a frozen dataclass holding a word and its count. `top_k` pushes entries and pops the weakest.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/02-programming-fundamentals/01-python-and-data-structures -q
 python3 phases/02-programming-fundamentals/01-python-and-data-structures/code/main.py
 ```

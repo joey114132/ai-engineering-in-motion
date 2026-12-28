@@ -109,7 +109,7 @@ v = [b, lam - a]  # solves (A - lam I) v = 0 when b is not zero
 ```
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/01-mathematics-and-foundations/01-vectors-and-matrices -q
 python3 phases/01-mathematics-and-foundations/01-vectors-and-matrices/code/main.py
 ```

@@ -78,7 +78,7 @@ def top_k(scores, train, k=10):
 좋아요가 하나도 없는 사용자는 점수가 모두 0이므로 `top_k`가 그 사용자에게 인기 순위 목록을 줍니다.
 
 ```bash
-cd ai-engineering-roadmap-guide
+cd ai-engineering-in-motion
 python3 -m pytest phases/18-real-world-ai-projects/04-a-recommender -q
 python3 phases/18-real-world-ai-projects/04-a-recommender/code/main.py
 ```
