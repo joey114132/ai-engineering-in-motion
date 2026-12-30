@@ -70,8 +70,8 @@ def test_one_broken_example_is_noise_and_does_not_block():
 
 
 def test_the_numbers_quoted_in_the_lesson():
-    shown = lambda c: [f"{v:.3f}" for v in m.scores(c, ROWS).values()]  # noqa: E731
-    assert shown(m.BASELINE) == ["0.787", "0.800", "0.738"]
-    assert shown(m.CANDIDATES["better on both"]) == ["0.840", "0.838", "0.850"]
-    assert shown(m.CANDIDATES["tuned for the majority"]) == ["0.795", "0.838", "0.625"]
+    shown = lambda c: [f"{v:.4f}" for v in m.scores(c, ROWS).values()]  # noqa: E731
+    assert shown(m.BASELINE) == ["0.7875", "0.8000", "0.7375"]
+    assert shown(m.CANDIDATES["better on both"]) == ["0.8400", "0.8375", "0.8500"]
+    assert shown(m.CANDIDATES["tuned for the majority"]) == ["0.7950", "0.8375", "0.6250"]
     assert m.flips(m.BASELINE, m.CANDIDATES["tuned for the majority"], ROWS) == (40, 37)

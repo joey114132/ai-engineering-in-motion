@@ -121,13 +121,13 @@ Sources: [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/),
 
 1. 작업 8개가 기다리고 작업자가 6번을 쥔 채 죽습니다. 두 큐는 각각 몇 개를 끝냅니까?
 2. `code/main.py`에서 `MAX_TRIES = 3`을 `MAX_TRIES = 1`로 바꾸세요. 3번 작업은 어떻게 됩니까?
-3. `{hash_key(key): "read"}`를 `{hash_key(key): "write"}`로 바꾸세요. 출력되는 code 중 무엇이 바뀝니까?
+3. `make_key(), "read"`를 `make_key(), "write"`로 바꾸세요. 출력되는 code 중 무엇이 바뀝니까?
 
 <details><summary>정답</summary>
 
 1. 메모리 큐는 5개를 끝내고 3개를 잃습니다. 데이터베이스 큐는 8개를 모두 끝내고 6번은 두 번째 시도에서 끝납니다.
 2. dead로 표시되어 `{'dead': 1, 'done': 5}`가 나옵니다. 한 번뿐인 시도가 crash로 끝났습니다.
-3. 마지막 것입니다. POST가 403이 아니라 200이 됩니다. 앞의 글자는 그대로 "read key"입니다.
+3. 마지막 것입니다. write key의 POST는 403이 아니라 200이 됩니다.
 
 사이트 미션: 1번부터 4번까지 끝났으므로 4개입니다. 데이터베이스 큐는 그래도 6개를 모두 끝내고 5번에 시도 2번을 씁니다.
 

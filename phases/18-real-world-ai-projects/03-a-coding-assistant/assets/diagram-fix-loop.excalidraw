@@ -314,8 +314,8 @@
   {
    "type": "rectangle",
    "id": "box5",
-   "x": 534.6,
-   "y": 254.5,
+   "x": 196.9,
+   "y": 613.5,
    "width": 262.0,
    "height": 67.0,
    "angle": 0,
@@ -352,8 +352,8 @@
   {
    "type": "text",
    "id": "e10",
-   "x": 546.6,
-   "y": 275.0,
+   "x": 208.9,
+   "y": 634.0,
    "width": 238.0,
    "height": 32,
    "angle": 0,
@@ -543,8 +543,8 @@
    "id": "arrow9",
    "x": 327.9,
    "y": 541.5,
-   "width": 206.6,
-   "height": 253.5,
+   "width": 0.0,
+   "height": 72.0,
    "angle": 0,
    "strokeColor": "#1e1e1e",
    "backgroundColor": "transparent",
@@ -571,19 +571,7 @@
     ],
     [
      0.0,
-     36.0
-    ],
-    [
-     170.6,
-     36.0
-    ],
-    [
-     170.6,
-     -253.5
-    ],
-    [
-     206.6,
-     -253.5
+     72.0
     ]
    ],
    "startArrowhead": null,
@@ -675,7 +663,7 @@
   {
    "type": "rectangle",
    "id": "e17",
-   "x": 476.9,
+   "x": 465.6,
    "y": 456.5,
    "width": 39.6,
    "height": 38.0,
@@ -706,7 +694,7 @@
   {
    "type": "text",
    "id": "e18",
-   "x": 483.9,
+   "x": 472.6,
    "y": 460.5,
    "width": 25.6,
    "height": 30,
@@ -746,7 +734,7 @@
   {
    "type": "rectangle",
    "id": "e19",
-   "x": 389.3,
+   "x": 304.0,
    "y": 558.5,
    "width": 47.9,
    "height": 38.0,
@@ -777,7 +765,7 @@
   {
    "type": "text",
    "id": "e20",
-   "x": 396.3,
+   "x": 311.0,
    "y": 562.5,
    "width": 33.9,
    "height": 30,
@@ -1093,8 +1081,8 @@
   {
    "type": "ellipse",
    "id": "e29",
-   "x": 518.6,
-   "y": 238.5,
+   "x": 180.9,
+   "y": 597.5,
    "width": 32,
    "height": 32,
    "angle": 0,
@@ -1123,8 +1111,8 @@
   {
    "type": "text",
    "id": "e30",
-   "x": 518.6,
-   "y": 239.5,
+   "x": 180.9,
+   "y": 598.5,
    "width": 32,
    "height": 30,
    "angle": 0,
@@ -1146,8 +1134,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "4",
-   "originalText": "4",
+   "text": "5",
+   "originalText": "5",
    "fontSize": 24,
    "fontFamily": 6,
    "textAlign": "center",

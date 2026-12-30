@@ -11,7 +11,10 @@ PROMPTS = {
 
 def call_model(prompt: str) -> str:
     """A stand-in model: it names the country in a sentence, and gives only the name when told 'only'."""
-    country = re.findall(r"France|Japan|Brazil", prompt)[0]
+    found = re.findall(r"France|Japan|Brazil", prompt)
+    if not found:
+        return "I don't know"
+    country = found[0]
     return country if "only" in prompt else f"The country is {country}."
 
 

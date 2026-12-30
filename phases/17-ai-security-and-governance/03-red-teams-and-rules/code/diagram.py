@@ -16,7 +16,7 @@ _spec.loader.exec_module(m)
 def loop():
     d = Diagram(numbered=True)
     d.title("The red-team loop")
-    a = d.box(f"{len(m.ATTACKS)} attack prompts\nwith a secret canary", 0, 0, "yellow", step=1)
+    a = d.box(f"{len(m.ATTACKS)} attack prompts,\ncanary in the bot's prompt", 0, 0, "yellow", step=1)
     b = d.box("Run them on\nthe model", 1, 0, "purple", step=2)
     c = d.box(f"Count leaks\n{m.success_count(False)} of {len(m.ATTACKS)}", 2, 0, "red", step=3)
     e = d.box("Add a guard,\nrun again", 2, 1, "blue", step=4)

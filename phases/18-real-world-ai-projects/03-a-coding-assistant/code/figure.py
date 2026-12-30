@@ -20,7 +20,7 @@ def main():
     used = [len(r) for r in runs.values()]
     fig, ax = plt.subplots(figsize=(8, 4.5))
     bars = ax.bar(names, used, color=[BLUE if any(r) else ORANGE for r in runs.values()])
-    ax.bar_label(bars, labels=[f"{n} try" if any(r) else "failed" for n, r in zip(used, runs.values())], fontsize=12)
+    ax.bar_label(bars, labels=[(f"{n} try" if n == 1 else f"{n} tries") if any(r) else "failed" for n, r in zip(used, runs.values())], fontsize=12)
     ax.set_ylim(0, 3.7)
     ax.set_yticks([1, 2, 3])
     ax.set_ylabel("attempts used (3 allowed)")

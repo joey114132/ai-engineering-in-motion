@@ -5,12 +5,12 @@ N_USERS, N_ITEMS, GROUPS, K = 300, 60, 4, 10
 
 
 def make_likes(seed: int = 0) -> np.ndarray:
-    """Users x items matrix of 0/1 likes. Each user has one taste group of 15 items, and a few items are liked by everyone."""
+    """Users x items matrix of 0/1 likes. Each user has one taste group of 15 items, and six items are popular in every group (36 to 40% of users like each)."""
     rng = np.random.default_rng(seed)
     group = rng.integers(0, GROUPS, N_USERS)
     item_group = np.arange(N_ITEMS) % GROUPS
     hit = np.zeros(N_ITEMS)
-    hit[:6] = 0.3  # six items almost everyone has heard of
+    hit[:6] = 0.3  # six items every group likes more often
     p = np.where(group[:, None] == item_group[None, :], 0.22, 0.02) + hit[None, :]
     return (rng.random((N_USERS, N_ITEMS)) < p).astype(float)
 

@@ -37,7 +37,7 @@ def main():
     b.set_xlim(-0.2, 6.4)
     b.set_ylim(-0.6, 2.9)
     b.axis("off")
-    b.set_title("Plan runs: green ok, red failed, grey skipped", fontsize=11)
+    b.set_title("Plan runs: green ok, orange failed, grey skipped", fontsize=11)
     fig.tight_layout()
     out = HERE.parent / "assets" / "fig-recall-and-plan.png"
     out.parent.mkdir(exist_ok=True)

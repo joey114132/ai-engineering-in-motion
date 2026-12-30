@@ -40,6 +40,7 @@ def probs(model, fs: list) -> dict:
     return {y: math.exp(v - max(s.values())) / z for y, v in s.items()}
 
 
+# On a tie the label seen first in training wins: Cairo in "Omar visited Cairo" gets PER, with PER and LOC both at 0.46.
 predict = lambda model, fs: max(probs(model, fs).items(), key=lambda kv: kv[1])[0]
 
 

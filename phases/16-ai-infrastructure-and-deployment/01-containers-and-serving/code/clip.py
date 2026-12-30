@@ -31,14 +31,15 @@ ax.spines[["top", "right"]].set_visible(False)
 lines = [ax.plot([], [], color=c, lw=2.2, label=n)[0] for n, _, c in runs]
 ax.legend(frameon=False, fontsize=10, loc="upper left")
 head = fig.text(0.5, 0.92, "60 requests per second arrive", ha="center", fontsize=13)
-now = fig.text(0.5, 0.84, "", ha="center", fontsize=11)
+now = [fig.text(x, 0.84, "", ha="center", fontsize=11, color=c) for x, (_, _, c) in zip((0.3, 0.56, 0.82), runs)]  # same colour as each line
 
 
 def draw(frame):
     k = max(1, int(len(a) * min(frame + 1, STEPS) / STEPS))
     for ln, lat in zip(lines, lats):
         ln.set_data(a[:k], lat[:k])
-    now.set_text("   ".join(f"{lat[k - 1]:.0f} ms" for lat in lats))
+    for t, lat in zip(now, lats):
+        t.set_text(f"{lat[k - 1]:.0f} ms")
     return []
 
 

@@ -42,8 +42,8 @@ def scores(model, rows) -> dict[str, float]:
 def gate(base, cand, rows, tol: float = 0.01, slice_tol: float = 0.03) -> list[str]:
     """Reasons to block the release: empty means pass. A small slice gets a wider tolerance because one example moves it more."""
     b, c = scores(base, rows), scores(cand, rows)
-    fails = [f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}"] if c["overall"] < b["overall"] - tol else []
-    return fails + [f"{s} {c[s]:.3f} is below baseline {b[s]:.3f}" for s in SLICES if c[s] < b[s] - slice_tol]
+    fails = [f"overall {c['overall']:.4f} is below baseline {b['overall']:.4f}"] if c["overall"] < b["overall"] - tol else []
+    return fails + [f"{s} {c[s]:.4f} is below baseline {b[s]:.4f}" for s in SLICES if c[s] < b[s] - slice_tol]
 
 
 def flips(base, cand, rows) -> tuple[int, int]:
@@ -62,5 +62,5 @@ def run_ci(base, cand, rows) -> int:
 if __name__ == "__main__":
     rows = make_rows()
     for name, cand in CANDIDATES.items():
-        print(f"{name:<24}", {k: round(v, 3) for k, v in scores(cand, rows).items()}, end="  ")
+        print(f"{name:<24}", {k: round(v, 4) for k, v in scores(cand, rows).items()}, end="  ")
         run_ci(BASELINE, cand, rows)

@@ -12,7 +12,10 @@ STOP = {"a", "the", "for", "how", "many", "can", "at", "on", "is", "after", "und
 
 
 def clean(text: str) -> str:
-    """Re-join words split at a line end, then turn line breaks into spaces."""
+    """Re-join words split at a line end, then turn line breaks into spaces.
+
+    Limit: every hyphen at a line end goes, so "well-" + "known" comes out as "wellknown". A word list could tell the two apart.
+    """
     return re.sub(r"\s*\n\s*", " ", re.sub(r"-\n(\w)", r"\1", text)).strip()
 
 

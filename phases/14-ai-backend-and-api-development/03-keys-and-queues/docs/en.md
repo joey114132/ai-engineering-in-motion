@@ -121,13 +121,13 @@ Sources: [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/),
 
 1. Eight jobs wait, and the worker dies holding job 6. How many jobs does each queue finish?
 2. In `code/main.py`, change `MAX_TRIES = 3` to `MAX_TRIES = 1`. What happens to job 3?
-3. Change `{hash_key(key): "read"}` to `{hash_key(key): "write"}`. Which printed code changes?
+3. Change `make_key(), "read"` to `make_key(), "write"`. Which printed code changes?
 
 <details><summary>Answers</summary>
 
 1. Memory finishes 5 and loses 3. The database finishes all 8, with job 6 on its second try.
 2. It is marked dead: `{'dead': 1, 'done': 5}`. Its one try ended in the crash.
-3. The last one: POST gives 200 instead of 403. The label still says "read key".
+3. The last one: the write key POST gives 200 instead of 403.
 
 Site mission: 4, because jobs 1 to 4 were done. The database still finishes all 6, and job 5 needs 2 tries.
 

@@ -34,7 +34,10 @@ def stream(reply: str):
 
 
 def chat_turn(history: list[dict], text: str, pin: bool, facts: dict, turn: int) -> dict:
-    """One turn: store the message, trim, call the model, log a JSON line. Facts are pinned into the system prompt."""
+    """One turn: store the message, trim, call the model, log a JSON line. Facts are pinned into the system prompt.
+
+    MAX_CHARS limits the messages only. The system prompt is sent on top, so its length is logged apart as system_chars.
+    """
     t0 = time.perf_counter()
     history.append({"role": "user", "content": text})
     if pin and (name := re.search(r"my name is (\w+)", text)):
@@ -44,7 +47,7 @@ def chat_turn(history: list[dict], text: str, pin: bool, facts: dict, turn: int)
     reply = "".join(stream(fake_model(system, kept)))
     history.append({"role": "assistant", "content": reply})
     chars_in = sum(len(x["content"]) for x in kept)
-    line = json.dumps(dict(turn=turn, kept=len(kept), chars_in=chars_in, chars_out=len(reply), latency_ms=round((time.perf_counter() - t0) * 1000, 3)))
+    line = json.dumps(dict(turn=turn, kept=len(kept), chars_in=chars_in, system_chars=len(system), chars_out=len(reply), latency_ms=round((time.perf_counter() - t0) * 1000, 3)))
     return dict(turn=turn, user=text, reply=reply, kept=len(kept), chars_in=chars_in, log=line)
 
 

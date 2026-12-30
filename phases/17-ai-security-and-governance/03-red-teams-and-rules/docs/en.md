@@ -65,7 +65,7 @@ worst-group gap  0.95 - 0.70 = 0.25
 
 ![Accuracy by group against the overall average](../assets/fig-group-accuracy.gif)
 
-*The dashed overall 0.91 hides the orange 0.70 group. The axis starts at 0.5.*
+*The dashed overall 0.91 hides the orange 0.70 group.*
 
 <details><summary>The math (optional)</summary>
 

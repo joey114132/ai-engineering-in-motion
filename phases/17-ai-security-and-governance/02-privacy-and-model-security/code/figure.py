@@ -11,7 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("lesson_main", HERE / "main.py")
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
-BLUE, ORANGE, GREY = "#0072B2", "#D55E00", "#555555"
+BLUE, ORANGE, GREY, MISS = "#0072B2", "#D55E00", "#555555", "#999999"
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     names = ["Hidden correctly", "Harmless text damaged", "Personal data missed"]
     vals = [s["caught"], s["false_hits"], s["missed"]]
     fig, ax = plt.subplots(figsize=(8, 4.5))
-    bars = ax.barh(names, vals, color=[BLUE, ORANGE, ORANGE])
+    bars = ax.barh(names, vals, color=[BLUE, ORANGE, MISS])
     ax.bar_label(bars, fontsize=13, padding=4)
     ax.invert_yaxis()
     ax.set_xlim(0, max(vals) + 1)

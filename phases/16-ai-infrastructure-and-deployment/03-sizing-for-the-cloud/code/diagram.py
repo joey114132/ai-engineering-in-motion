@@ -23,7 +23,7 @@ def scaler():
     d.arrow(a, b, label="read")
     d.arrow(b, c, label="count")
     d.arrow(c, e, label="ready")
-    d.note("A jump in load is missed once.", near=e, side="b")
+    d.note("A fast rise is missed until it catches up.", near=e, side="b")
     d.save(OUT / "diagram-autoscaler.excalidraw")
 
 

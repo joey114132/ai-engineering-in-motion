@@ -64,7 +64,7 @@ and the name is not one of them
 
 The six turns send 20, 37, 59, 82, 79 and 78 characters of history, keeping 1, 3, 5, 6, 4 and 5 messages. At turn 6 the bot answers "I do not know your name."
 
-With the name pinned in the system prompt, turn 6 answers "Your name is Mina."
+With the name pinned in the system prompt, turn 6 answers "Your name is Mina." The limit covers messages only. The system prompt goes on top.
 
 </details>
 
@@ -89,7 +89,7 @@ def stream(reply):
         yield word
 ```
 
-`chat_turn` trims, calls the stand-in model, and writes one JSON log line with `kept`, `chars_in`, `chars_out` and `latency_ms`.
+`chat_turn` trims, calls the stand-in model, and writes one JSON log line with `kept`, `chars_in`, `system_chars`, `chars_out` and `latency_ms`.
 
 ```bash
 cd ai-engineering-in-motion

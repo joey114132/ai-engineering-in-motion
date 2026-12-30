@@ -87,7 +87,7 @@ def __mul__(self, o):
     return out
 ```
 
-`backward()` walks `graph(out)` in reverse and calls each `_back`.
+`backward()` zeroes middle nodes, then calls each `_back` in reverse.
 
 ```bash
 cd ai-engineering-in-motion
@@ -115,7 +115,7 @@ Sources: [PyTorch CUDA notes](https://docs.pytorch.org/docs/stable/notes/cuda.ht
 <details><summary>Answers</summary>
 
 1. The sum is 0.5 x 1 - 0.5 = 0, so the output is 0 and the tanh slope is 1. The gradients are 1 for w, 0.5 for x and 1 for b.
-2. No, it goes from 1.42 to 5.69, four times. The middle nodes keep their old gradients too, so more than one copy flows back. Reset every gradient to 0 first.
+2. Yes, from 1.42 to 2.85. Each call adds one more copy to w, x and b, as in PyTorch. Reset them to 0 before the next call.
 3. 16384 dot products and 4194304 operations, 8 times as many.
 
 Site mission: it prints 12.0, and 3 x 2 x 2 = 12. Put this inside `class Value`:

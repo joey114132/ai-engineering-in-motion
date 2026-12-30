@@ -58,3 +58,7 @@ def test_pinning_the_fact_in_the_system_message_survives_trimming():
 def test_a_system_message_bigger_than_the_budget_is_an_error():
     with pytest.raises(ValueError, match="budget"):
         m.fit(m.chat(), 2)
+
+
+def test_the_stand_in_model_admits_a_country_it_was_not_given():
+    assert m.call_model("Text: Lima is in Peru.") == "I don't know"

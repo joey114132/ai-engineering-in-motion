@@ -66,4 +66,4 @@ def evaluate(k: int = 3) -> dict:
 
 
 if __name__ == "__main__":
-    print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in evaluate().items()})
+    print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in evaluate().items()})

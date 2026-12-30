@@ -40,7 +40,7 @@ gift cards        1
 recall@1: rank 1 in 3 of 5        = 0.6
 recall@3: rank 1 to 3 in 4 of 5   = 0.8
 MRR: (1/2 + 1 + 1 + 1/8 + 1) / 5
-   = 3.625 / 5 = 0.725 (main.py shows 0.72)
+   = 3.625 / 5 = 0.725
 
 faithfulness of an answer with 2 sentences,
 one copied from a passage, one invented:

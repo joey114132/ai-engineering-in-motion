@@ -49,8 +49,8 @@ def draw(frame):
         res.set_text(f"best chunk: {labels[top]} score {s1[top]:.2f}" if done else "")
     else:
         t = smooth((frame - GROW - HOLD) / SWAP)
-        scores, who = s1 * (1 - t) + s2 * t, Q2 if t > 0.5 else Q1
-        res.set_text(f"answer: {a2}" if frame >= GROW + HOLD + SWAP else "")
+        scores, who = s1 * (1 - t) + s2 * t, Q2 if t >= 1 else Q1  # the old bars go before the new question comes
+        res.set_text(f"answer: {a2}" if frame >= GROW + HOLD + SWAP + 10 else "")
     q.set_text(who)
     for i, (b, v) in enumerate(zip(bars, scores)):
         b.set_width(v)
@@ -58,7 +58,7 @@ def draw(frame):
     return []
 
 
-frames = GROW + HOLD + SWAP + 2 * FPS
+frames = GROW + HOLD + SWAP + 10 + 2 * FPS
 anim = FuncAnimation(fig, draw, frames=frames, interval=1000 / FPS, blit=False)
 out = HERE.parent / "assets"
 out.mkdir(exist_ok=True)

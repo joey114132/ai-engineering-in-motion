@@ -41,6 +41,9 @@ def draw(frame):
     ring.set_alpha(1 if frame >= 10 else 0)
     for mk in marks:
         mk.set_alpha(0)
+    if k < 0:  # the mp4 pass starts right after the gif pass, so its last text must go
+        verdict.set_text("")
+        tally.set_text("")
     if 0 <= k < len(methods):
         for i in tops[k][user]:
             marks[i].set_alpha(1)

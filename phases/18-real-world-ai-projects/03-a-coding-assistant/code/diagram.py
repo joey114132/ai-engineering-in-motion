@@ -15,7 +15,7 @@ def loop():
     b = d.box("Model proposes\na new solution.py", 1, 0, "purple", step=2)
     c = d.box("Fixed command:\npytest with a timeout", 2, 0, "blue", step=3)
     e = d.box("Tests pass: stop", 2, 1, "green", step=4)
-    f = d.box("Tests fail: try again", 1, 1, "red", step=4)
+    f = d.box("Tests fail: try again", 3, 0, "red", step=5)
     d.arrow(a, b)
     d.arrow(b, c, label="write")
     d.arrow(c, e, label="ok")

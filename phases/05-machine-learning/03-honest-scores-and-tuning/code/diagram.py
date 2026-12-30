@@ -33,7 +33,7 @@ def tuning_loop():
     a = d.box("Try a degree", 0, 0, "blue", step=1)
     b = d.box("Fit on 4 folds,\nscore the 5th", 1, 0, "yellow", step=2)
     c = d.box("Average the\n5 scores", 2, 0, "purple", step=3)
-    e = d.box("Keep the degree\nwith the lowest", 1, 1, "green", step=4)
+    e = d.box("Keep the degree with\nlowest average error", 1, 1, "green", step=4)
     d.arrow(a, b)
     d.arrow(b, c)
     d.arrow(c, e)

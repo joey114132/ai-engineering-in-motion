@@ -66,6 +66,16 @@ def test_backward_twice_does_not_double_the_gradient_after_zeroing():
     assert x.grad == first == 4.0
 
 
+def test_backward_twice_doubles_the_input_gradients_like_pytorch():
+    w, x, b = m.Value(0.8), m.Value(2.0), m.Value(-1.0)
+    out = m.neuron(w, x, b)
+    out.backward()
+    once = [v.grad for v in (w, x, b)]
+    out.backward()
+    assert all(math.isclose(v.grad, 2 * g) for v, g in zip((w, x, b), once))
+    assert out.grad == 1.0 and f"{w.grad:.3f}" == "2.846"
+
+
 def test_loop_and_vectorised_matmul_agree():
     rng = np.random.default_rng(0)
     A, B = rng.normal(size=(5, 4)), rng.normal(size=(4, 3))

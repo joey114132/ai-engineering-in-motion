@@ -39,11 +39,13 @@ def draw(frame):
         upto = N if i < k else int(N * min(f + 1, DRAW) / DRAW) if i == k else 0
         ln.set_data(range(upto), hists[i][:upto])
         ln.set_color(BLUE if i == k else GREY)
+        ln.set_linewidth(1.4)
     done = [i for i in range(len(hists)) if i < k or (i == k and f >= DRAW - 1)]
     if k < len(hists):
         head.set_text(f"run {k + 1}: lr = {m.LRS[k]}, loss = {hists[k][-1]:.3g}" if f >= DRAW - 1 else f"run {k + 1}: lr = {m.LRS[k]}")
     else:
         head.set_text("6 runs logged")
+    foot.set_text("")  # the mp4 pass starts right after the gif pass, so its last text must go
     if done:
         b = min(done, key=lambda i: hists[i][-1])
         foot.set_text(f"best so far: lr = {m.LRS[b]}, loss = {hists[b][-1]:.3g}")

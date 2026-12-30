@@ -44,6 +44,7 @@ def draw(f):
     heat.set_data(shown)
     for q, c in enumerate(sum(cells, [])):
         c.set_text(f"{OUT.ravel()[q]:.0f}" if q <= k else "")
+        c.set_color("white" if abs(OUT.ravel()[q]) > 1.8 else "black")  # dark cells need light text
     txt.set_text(f"window x kernel = {P[k] @ m.V.ravel():.0f}")
     return []
 

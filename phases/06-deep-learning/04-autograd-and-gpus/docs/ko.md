@@ -87,7 +87,7 @@ def __mul__(self, o):
     return out
 ```
 
-`backward()`는 `graph(out)`을 거꾸로 돌면서 각 `_back`을 부릅니다.
+`backward()`는 가운데 노드의 gradient를 0으로 되돌리고 `graph(out)`을 거꾸로 돌면서 각 `_back`을 부릅니다.
 
 ```bash
 cd ai-engineering-in-motion
@@ -115,7 +115,7 @@ Sources: [PyTorch CUDA notes](https://docs.pytorch.org/docs/stable/notes/cuda.ht
 <details><summary>정답</summary>
 
 1. 합이 0.5 x 1 - 0.5 = 0이라서 출력은 0이고 tanh의 기울기는 1입니다. gradient는 w가 1이고 x가 0.5이고 b가 1입니다.
-2. 아닙니다. 1.42에서 5.69로 네 배가 됩니다. 가운데 노드에도 옛 gradient가 남아서 여러 번 겹쳐 되돌아옵니다. 다시 부르기 전에 모든 gradient를 0으로 되돌려야 합니다.
+2. 됩니다. 1.42에서 2.85가 됩니다. PyTorch처럼 부를 때마다 w, x, b에 gradient가 한 번씩 더 쌓입니다. 다시 부르기 전에 0으로 되돌려야 합니다.
 3. 내적은 16384개이고 연산은 4194304번으로 8배입니다.
 
 사이트 미션: 12.0이 나오고 3 x 2 x 2 = 12와 같습니다. `class Value` 안에 이 코드를 넣습니다.

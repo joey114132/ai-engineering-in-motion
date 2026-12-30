@@ -59,7 +59,7 @@ six log lines        hidden  damaged  missed
 
 ![Counts of hidden, damaged and missed items](../assets/fig-redaction-score.gif)
 
-*Blue is right. Orange marks both kinds of mistake.*
+*Blue is right. Orange is harmless text damaged, gray personal data missed.*
 
 <details><summary>The math (optional)</summary>
 

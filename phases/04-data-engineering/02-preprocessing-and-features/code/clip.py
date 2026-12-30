@@ -40,10 +40,11 @@ for y, name, ticks, f in ((7.2, "age (years)", (30, 40, 50, 60), raw_x), (2.6, "
         x = f(t)
         ax.plot([x, x], [y - 0.12, y + 0.12], color=GREY, lw=1.5)
         ax.text(x, y - 0.7, str(t), ha="center", fontsize=11, color=GREY)
-ax.scatter([sc_x(0)], [2.6], marker="^", s=120, color=GREEN, zorder=5)
+ax.scatter([sc_x(0)], [1.45], marker="^", s=120, color=GREEN, zorder=5)
+ax.text(sc_x(0) + 0.35, 1.45, "train mean", fontsize=11, color=GREEN, va="center")
 dots = ax.scatter([], [], s=130, zorder=4)
 head = ax.text(5, 9.4, "", ha="center", fontsize=14, weight="bold")
-foot = ax.text(5, 0.9, "", ha="center", fontsize=13)
+foot = ax.text(5, 0.5, "", ha="center", fontsize=13)
 ax.text(0.6, 6.4, "gap", fontsize=11, color=GREY, ha="center")
 colors = np.where(is_test, ORANGE, BLUE)
 

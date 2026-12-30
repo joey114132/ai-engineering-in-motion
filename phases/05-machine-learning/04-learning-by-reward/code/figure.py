@@ -23,7 +23,7 @@ def main():
     walk = m.random_walk_steps()
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 5.4))
     a1.plot(range(1, 41), steps[:40], color=BLUE, lw=3, marker="o", ms=6)
-    a1.axhline(walk, color=ORANGE, ls="--", lw=2, label=f"random walk, {walk:.0f} steps")
+    a1.axhline(walk, color=ORANGE, ls="--", lw=2, label=f"random walk (cut at {m.CAP}), {walk:.0f} steps")
     a1.axhline(m.GOAL, color="black", ls=":", lw=2, label=f"shortest walk, {m.GOAL} steps")
     a1.set_xlabel("episode")
     a1.set_ylabel("steps to reach the goal")

@@ -72,8 +72,9 @@ def simulate(path, n: int = 6, crash_job: int = 3):
 
 if __name__ == "__main__":
     import tempfile
-    key = make_key()
-    store = {hash_key(key): "read"}
-    print("no key", authorize(store, "GET", None), "| right key", authorize(store, "GET", key), "| read key POST", authorize(store, "POST", key))
+    key, scope = make_key(), "read"
+    store = {hash_key(key): scope}
+    print("no key", authorize(store, "GET", None), "| right key", authorize(store, "GET", key), f"| {scope} key POST", authorize(store, "POST", key))
+    jobs, crash = 6, 3
     with tempfile.TemporaryDirectory() as d:
-        print("crash on job 3 of 6 (done in memory, database counts, tries of job 3):", simulate(d + "/q.db"))
+        print(f"crash on job {crash} of {jobs} (done in memory, database counts, tries of job {crash}):", simulate(d + "/q.db", jobs, crash))

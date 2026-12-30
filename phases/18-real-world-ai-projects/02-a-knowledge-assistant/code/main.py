@@ -50,10 +50,17 @@ def retrieve(ix: dict, question: str, k: int = 3) -> list[tuple[float, str, int,
     return [(float(scores[j]), *ix["items"][j]) for j in np.argsort(-scores)[:k]]
 
 
+def whole_sentences(text: str, i: int) -> str:
+    """Drop the half sentence a cut leaves at the start (every chunk but the first) and at the end."""
+    start = text.find(". ") + 2 if i and ". " in text else 0
+    end = text.rfind(".") + 1
+    return text[start:end] if end > start else text.strip()
+
+
 def answer(ix: dict, question: str, k: int = 3, min_score: float = 0.15) -> str:
     """Answer from the best chunk and cite it, or say not found when nothing is close enough."""
     score, src, i, text = retrieve(ix, question, k)[0]
-    return "not found" if score < min_score else f"{text.strip()} [{src}#{i}]"
+    return "not found" if score < min_score else f"{whole_sentences(text, i)} [{src}#{i}]"
 
 
 def recall_at(size: int, k: int) -> float:

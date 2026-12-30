@@ -14,11 +14,11 @@
  {
   "id": 2,
   "stage": "check",
-  "question": "The majority-tuned candidate has overall 0.795 against a baseline of 0.787. Why is it blocked?",
+  "question": "The majority-tuned candidate has overall 0.795 against a baseline of 0.7875. Why is it blocked?",
   "options": [
    "Its common slice fell",
    "Its overall score is too high",
-   "Its rare slice fell from 0.738 to 0.625"
+   "Its rare slice fell from 0.7375 to 0.625"
   ],
   "answer": 2,
   "explanation": "The average rose a little, but the rare slice dropped by 0.113, far more than the 0.03 allowed. The average hid the damage."
@@ -57,7 +57,7 @@
    "Yes, ties are allowed"
   ],
   "answer": 1,
-  "explanation": "Its overall score is 0.703 against 0.787, and its common slice is 0.659 against 0.800. A gate blocks a drop in any group."
+  "explanation": "Its overall score is 0.7025 against 0.7875, and its common slice is 0.6594 against 0.800. A gate blocks a drop in any group."
  },
  {
   "id": 6,

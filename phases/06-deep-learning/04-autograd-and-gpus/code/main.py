@@ -35,9 +35,12 @@ class Value:  # a number that remembers how it was made, so gradients can flow b
         return out
 
     def backward(self):
-        for v in reversed(graph(self)):  # the output first, each input after everything that uses it
-            if v is self:
-                v.grad = 1.0
+        order = graph(self)
+        for v in order:
+            if v._parents:  # a middle node starts from 0, so only the inputs keep adding up from call to call
+                v.grad = 0.0
+        self.grad += 1.0
+        for v in reversed(order):  # the output first, each input after everything that uses it
             v._back()
 
 

@@ -50,7 +50,7 @@ GPT-2 small, one table: a row per token
 
 [![Words appear one at a time as probability bars are drawn](../assets/clip.gif)](../assets/clip.mp4)
 
-*A fully grown bar shows the chance of that next word. Then the drawn word turns orange.*
+*Bars show the chance of each next word. The drawn word turns orange.*
 
 ![The loop: score, probabilities, draw, append](../assets/diagram-write-loop.gif)
 

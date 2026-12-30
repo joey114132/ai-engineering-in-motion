@@ -13,7 +13,7 @@ _spec = importlib.util.spec_from_file_location("lesson_main", HERE / "main.py")
 m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(m)
 
-FPS, PER = 12, 8   # 8 frames per word, 9 words: 6 s
+FPS, PER = 12, 8   # 8 frames per word, 9 words: 6 s; full bars first, then the draw
 BLUE, ORANGE, GREY = "#0072B2", "#D55E00", "#999999"
 T = 1.0
 words, steps = m.generate("the", 9, T=T, seed=3)
@@ -29,10 +29,9 @@ def draw(frame):
     k, f = min(frame // PER, N - 1), frame % PER
     p = steps[k]
     ax.clear()
-    grow = min(1.0, (f + 1) / 4)   # the bars grow for 4 frames, then the draw is shown
     picked = m.VOCAB.index(words[k + 1])
     colors = [ORANGE if (f >= 5 and i == picked) else BLUE for i in range(len(p))]
-    ax.barh(m.VOCAB, [x * grow for x in p], color=colors)
+    ax.barh(m.VOCAB, p, color=colors)
     ax.set_xlim(0, 1.0)
     ax.invert_yaxis()
     ax.tick_params(labelsize=13)

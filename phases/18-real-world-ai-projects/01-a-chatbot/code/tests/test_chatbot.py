@@ -48,3 +48,8 @@ def test_every_turn_logs_a_json_line_with_sizes():
     d = json.loads(rows[0]["log"])
     assert {"turn", "kept", "chars_in", "chars_out", "latency_ms"} <= set(d)
     assert all(r["chars_in"] <= m.MAX_CHARS + len(m.TURNS[-1]) for r in rows)
+
+
+def test_the_log_shows_the_system_prompt_apart_from_the_limit():
+    line = json.loads(m.run_demo(True)[-1]["log"])
+    assert line["system_chars"] == len("Be brief. my name is Mina.") and line["chars_in"] <= m.MAX_CHARS

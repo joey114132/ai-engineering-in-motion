@@ -36,7 +36,7 @@ for step, (x, y) in POS.items():
     boxes[step] = ax.add_patch(FancyBboxPatch((x, y), 0.24, 0.08, boxstyle="round,pad=0.005", fc=WAIT, ec=GREY, lw=2))
     ax.text(x + 0.12, y + 0.04, step, ha="center", va="center", fontsize=12)
 status = ax.text(0.5, 0.395, "", ha="center", fontsize=11.5)
-ax.text(0.04, 0.335, "Recall: which language does the user prefer?", fontsize=10.5)
+ax.text(0.04, 0.335, f"Recall: {Q}?", fontsize=9.5)
 bars = []
 for j, (score, text) in enumerate(SCORES):
     y = 0.255 - 0.085 * j
@@ -55,6 +55,8 @@ def draw(f):
         step, attempt, st = TRACE[k - 1]
         status.set_text(f"{step}, try {attempt}: {st}" + ("   retrying..." if st == "fail" else ""))
         status.set_color(RED if st == "fail" else "#222222")
+    else:  # the mp4 pass starts right after the gif pass, so its last text must go
+        status.set_text("")
     u = min(max((f - 4) / 40, 0.0), 1.0)
     for j, ((bar, txt), (score, _)) in enumerate(zip(bars, SCORES)):
         bar.set_width(0.62 * score * u)

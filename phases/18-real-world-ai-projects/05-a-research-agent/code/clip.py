@@ -28,7 +28,7 @@ for i, (kind, arg, obs) in enumerate(run["trace"], 1):
         rows.append((f"step {i}: fetch {short}\nnote: {run['notes'][0][1]}", "#0072B2"))
     else:
         rows.append((f"step {i}: search\n{len(m.search(arg))} pages found", "#555555"))
-rows.append((f"step {len(run['trace']) + 1}: done, stop on its own", "#555555"))
+rows.append(("done, stop on its own", "#555555"))
 rows.append(("report:\n" + "\n".join(textwrap.wrap(report, 46)), "#222222"))
 rows.append((f"verifier: {len(flags)} unsupported lines", "#009E73"))
 

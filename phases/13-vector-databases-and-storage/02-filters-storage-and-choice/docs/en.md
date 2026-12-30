@@ -123,7 +123,7 @@ Sources: [Qdrant concepts](https://qdrant.tech/documentation/concepts/),
 <details><summary>Answers</summary>
 
 1. 10 x 0.4 = 4. To expect 10, fetch 10 / 0.4 = 25.
-2. It returns 3, on the line labelled 0% after rounding. It promises 5 only when at least 5 points pass.
+2. It returns 3, on the line labelled 0.5%. It promises 5 only when at least 5 points pass.
 3. 10,000,000 x 384 x 4 = 15,360,000,000 bytes, about 15.4 GB. As int8 it is a quarter, about 3.8 GB.
 
 Site mission: about 5 on average (4.93), since 20 x 0.25 = 5. But that is only an average: single queries return between 2 and 10.

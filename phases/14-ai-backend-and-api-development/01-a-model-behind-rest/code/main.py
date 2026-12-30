@@ -21,6 +21,7 @@ class Api:
 
     def __init__(self):
         self.items = {}
+        self.last_id = 0  # its own counter, so an id is never reused even if items are deleted later
 
     def handle(self, method: str, path: str, body: bytes = b"") -> tuple[int, dict]:
         parts = path.strip("/").split("/")
@@ -44,7 +45,8 @@ class Api:
         text = data.get("text") if isinstance(data, dict) else None
         if not isinstance(text, str) or not text.strip():
             return 422, {"error": "text must be a non-empty string", "field": "text"}
-        pid = str(len(self.items) + 1)
+        self.last_id += 1
+        pid = str(self.last_id)
         self.items[pid] = predict(text)
         return 201, {"id": pid, "location": f"/predictions/{pid}", **self.items[pid]}
 

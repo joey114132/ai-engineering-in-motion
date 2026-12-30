@@ -77,4 +77,5 @@ if __name__ == "__main__":
     X, t = make_blobs()
     w2, b2, ll, acc = fit_logistic_gd(X, t)[-1]
     print(f"boundary: w={w2.round(2)} b={b2:.2f} loss={ll:.3f} accuracy={acc:.2f} baseline={baseline_acc(t):.2f}")
-    print("recall at threshold 0.7/0.5/0.3:", [round(recall(t, predict_class(w2, b2, X, th)), 2) for th in (0.7, 0.5, 0.3)])
+    cuts = (0.7, 0.5, 0.3)
+    print(f"recall at threshold {'/'.join(map(str, cuts))}:", [round(recall(t, predict_class(w2, b2, X, th)), 2) for th in cuts])

@@ -87,9 +87,10 @@ def retrieve(ix, question, k=3):
     return [(float(scores[j]), *ix["items"][j]) for j in np.argsort(-scores)[:k]]
 
 # answer(ix, "Who won the football match yesterday?") -> "not found"
+# whole_sentences drops the half sentence a cut leaves at either end
 def answer(ix, question, k=3, min_score=0.15):
     score, src, i, text = retrieve(ix, question, k)[0]
-    return "not found" if score < min_score else f"{text.strip()} [{src}#{i}]"
+    return "not found" if score < min_score else f"{whole_sentences(text, i)} [{src}#{i}]"
 ```
 
 `recall_at(size, k)` counts the questions whose answer text lands in the top k chunks.

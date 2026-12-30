@@ -116,7 +116,7 @@ Sources: [scikit-learn linear models](https://scikit-learn.org/stable/modules/li
 <details><summary>Answers</summary>
 
 1. w = 15 and b = 20, so the guesses are 20 and 35 and the misses 19 and 32. The error is (361 + 1024) / 2 = 692.5, up from 5: the step jumped far past the bottom.
-2. 0.2. The output is 0.97, 1.0 and 1.0. The label still says 0.7/0.5/0.3.
+2. 0.2. The output is 0.97, 1.0 and 1.0.
 3. Recall 6 / 8 = 0.75, accuracy 17 / 20 = 0.85, baseline 12 / 20 = 0.60.
 
 Site mission: no. Accuracy falls to 0.75, because the clouds now overlap. Guessing still gets 0.50.

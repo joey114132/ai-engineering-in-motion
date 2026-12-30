@@ -64,7 +64,8 @@ def repeat_rate(words: list[str]) -> float:
 if __name__ == "__main__":
     P = softmax(LOGITS)
     print([f"{w} {x:.3f}" for w, x in zip(WORDS, P)])
-    print("top-k 3 keeps", n_kept(top_k(P, 3)), " top-p 0.9 keeps", n_kept(top_p(P, 0.9)))
+    k, p = 3, 0.9
+    print(f"top-k {k} keeps", n_kept(top_k(P, k)), f" top-p {p} keeps", n_kept(top_p(P, p)))
     g = generate(14, greedy=True)
     print(" ".join(g), round(repeat_rate(g), 2))
     s = generate(14, p=0.9, seed=1)

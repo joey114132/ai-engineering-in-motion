@@ -81,3 +81,12 @@ def test_a_real_server_returns_the_same_status_over_http():
         assert e.value.code == 404
     finally:
         srv.shutdown()
+
+
+def test_a_deleted_id_is_never_given_out_again():
+    api = m.Api()
+    for _ in range(3):
+        api.handle("POST", "/predictions", b'{"text": "good"}')
+    del api.items["1"]
+    status, body = api.handle("POST", "/predictions", b'{"text": "bad"}')
+    assert (status, body["id"]) == (201, "4") and api.items["3"]["label"] == "positive"

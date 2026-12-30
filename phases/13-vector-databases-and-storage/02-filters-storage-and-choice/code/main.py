@@ -61,6 +61,6 @@ def int8_recall(vecs, queries, k: int) -> float:
 if __name__ == "__main__":
     P, T, QS = make_world()
     for s in (1.0, 0.5, 0.25, 0.1, 0.02):
-        print(f"filter keeps {s:.0%}: post-filter {mean_results(post_filter, P, T, QS, 5, s):.2f} results, pre-filter {mean_results(pre_filter, P, T, QS, 5, s):.2f}")
+        print(f"filter keeps {100 * s:g}%: post-filter {mean_results(post_filter, P, T, QS, 5, s):.2f} results, pre-filter {mean_results(pre_filter, P, T, QS, 5, s):.2f}")
     V, qs = make_vectors()
     print("1M x 768 numbers:", vector_bytes(10**6, 768, 4) / 1e9, "GB as float32,", vector_bytes(10**6, 768, 1) / 1e9, "GB as int8; int8 recall", round(int8_recall(V, qs, 5), 3))

@@ -4,5 +4,5 @@
  {"id": 3, "stage": "check", "question": "x times x에서 값 x가 두 번 쓰입니다. x = 3일 때 gradient는 얼마입니까?", "options": ["3", "9", "6"], "answer": 2, "explanation": "두 경로가 더해져서 양쪽의 x를 합하므로 3 + 3 = 6입니다."},
  {"id": 4, "stage": "check", "question": "64 by 64 행렬 곱에는 서로 독립인 내적이 몇 개 있습니까?", "options": ["64개", "4096개", "524288개"], "answer": 1, "explanation": "출력 칸마다 내적이 하나이므로 64 곱하기 64로 4096개입니다. 524288은 전체 연산 수입니다."},
  {"id": 5, "stage": "post", "question": "GPU가 행렬 곱에 잘 맞는 이유는 무엇입니까?", "options": ["언제나 CPU보다 메모리가 커서", "gradient를 저장해서", "내적들이 서로 의존하지 않아서"], "answer": 2, "explanation": "어떤 내적도 다른 것을 기다리지 않으므로 수천 개의 줄이 한꺼번에 돌릴 수 있습니다."},
- {"id": 6, "stage": "post", "question": "gradient를 0으로 되돌리지 않고 backward()를 두 번 부르면 어떻게 됩니까?", "options": ["gradient가 쌓여서 너무 커집니다", "그래프가 삭제됩니다", "달라지는 것이 없습니다"], "answer": 0, "explanation": "각 노드가 grad에 더하므로 되돌리지 않으면 옛 값이 다시 더해집니다. 이 레슨의 dw는 1.42에서 5.69가 됩니다."}
+ {"id": 6, "stage": "post", "question": "gradient를 0으로 되돌리지 않고 backward()를 두 번 부르면 어떻게 됩니까?", "options": ["gradient가 쌓여서 너무 커집니다", "그래프가 삭제됩니다", "달라지는 것이 없습니다"], "answer": 0, "explanation": "0으로 되돌리지 않으면 부를 때마다 w, x, b에 gradient가 한 번 더 더해집니다. 이 레슨의 dw는 1.42에서 두 배인 2.85가 됩니다."}
 ]

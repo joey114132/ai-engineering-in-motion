@@ -64,7 +64,7 @@
 
 여섯 턴은 차례로 기록 20, 37, 59, 82, 79, 78자를 보내고 메시지를 1, 3, 5, 6, 4, 5개 남깁니다. 6번째 턴에서 봇은 "I do not know your name."이라고 답합니다.
 
-이름을 system prompt에 고정하면 6번째 턴에서 "Your name is Mina."라고 답합니다.
+이름을 system prompt에 고정하면 6번째 턴에서 "Your name is Mina."라고 답합니다. 한도는 메시지에만 걸리고 system prompt는 그 위에 더해집니다.
 
 </details>
 
@@ -89,7 +89,7 @@ def stream(reply):
         yield word
 ```
 
-`chat_turn`은 자르고 가짜 모델을 부르고 `kept`와 `chars_in`과 `chars_out`과 `latency_ms`가 든 JSON 로그 한 줄을 남깁니다.
+`chat_turn`은 자르고 가짜 모델을 부르고 `kept`와 `chars_in`과 `system_chars`와 `chars_out`과 `latency_ms`가 든 JSON 로그 한 줄을 남깁니다.
 
 ```bash
 cd ai-engineering-in-motion

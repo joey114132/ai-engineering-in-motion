@@ -59,7 +59,7 @@
 
 ![가린 것과 망친 것과 놓친 것의 개수](../assets/fig-redaction-score.gif)
 
-*파란색은 맞게 가린 것(Hidden correctly)입니다. 주황색은 두 가지 실수로 해가 없는 글을 망친 것과 개인 정보를 놓친 것입니다.*
+*파란색은 맞게 가린 것(Hidden correctly)입니다. 주황색은 해가 없는 글을 망친 것(Harmless text damaged)이고 회색은 놓친 개인 정보(Personal data missed)입니다.*
 
 <details><summary>The math (optional)</summary>
 

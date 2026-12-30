@@ -25,7 +25,7 @@ STATS = m.run_pipeline(_con, m.RAW_CSV, "b1")
 _bad = [a for (a,) in _con.execute(f"SELECT amount FROM raw_events WHERE NOT ({m.GOOD})")]  # the SQL's own verdict
 BAD = [r[1] in _bad for r in ROWS]
 FPS, START, GAP, TRAVEL, TAIL = 12, 6, 7, 16, 16
-BLUE, RED, GREEN, GREY = "#0072B2", "#D55E00", "#009E73", "#999999"
+BLUE, ORANGE, GREEN, GREY = "#0072B2", "#D55E00", "#009E73", "#999999"
 ease = lambda u: u * u * (3 - 2 * u)  # noqa: E731
 short = lambda d: d[5:]  # noqa: E731
 LY = lambda i: 7.9 - i * 1.05  # noqa: E731
@@ -59,7 +59,7 @@ def draw(frame):
             u = np.clip(t, 0, 1)
             tok.set_visible(0 < t < 1)
             tok.set_position((x0 + ease(min(u / 0.5, 1)) * (4.3 - x0), y0 - max(0, (u - 0.5) / 0.5) * 2.5))
-            tok.set_color(RED if u > 0.4 else BLUE)
+            tok.set_color(ORANGE if u > 0.4 else BLUE)
             tok.set_alpha(1.0 - max(0.0, (u - 0.6) / 0.4))
             continue
         key = (r[0], r[2])

@@ -75,11 +75,11 @@ gate는 baseline과 후보를 같은 행으로 비교하고 어긴 규칙을 모
 ```python
 # gate(BASELINE, better_on_both, rows) -> []          nothing broken
 # gate(BASELINE, tuned_for_majority, rows)
-#   -> ["rare 0.625 is below baseline 0.738"]
+#   -> ["rare 0.6250 is below baseline 0.7375"]
 def gate(base, cand, rows, tol=0.01, slice_tol=0.03):
     b, c = scores(base, rows), scores(cand, rows)
-    fails = [f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}"] if c["overall"] < b["overall"] - tol else []
-    return fails + [f"{s} {c[s]:.3f} is below baseline {b[s]:.3f}" for s in SLICES if c[s] < b[s] - slice_tol]
+    fails = [f"overall {c['overall']:.4f} is below baseline {b['overall']:.4f}"] if c["overall"] < b["overall"] - tol else []
+    return fails + [f"{s} {c[s]:.4f} is below baseline {b[s]:.4f}" for s in SLICES if c[s] < b[s] - slice_tol]
 ```
 
 CI에는 종료 코드만 있으면 됩니다. 0이면 pipeline이 계속 갑니다.

@@ -19,6 +19,8 @@ BITS = [8, 6, 5, 4, 3, 2]
 BLUE, ORANGE, GREY = "#0072B2", "#D55E00", "#999999"
 w = np.sort(np.random.default_rng(3).normal(0, 1, 64))
 x = np.arange(w.size)
+LIM = 1.08 * max(np.abs(m.quantize(w, b)).max() for b in BITS + [8])  # room for the largest weight and the 2-bit steps
+LIM = max(LIM, 1.08 * np.abs(w).max())
 
 fig, ax = plt.subplots(figsize=(4.8, 4.8), dpi=100)
 fig.subplots_adjust(0.14, 0.12, 0.95, 0.72)
@@ -32,7 +34,7 @@ def draw(frame):
     ax.clear()
     ax.plot(x, w, "o", color=GREY, ms=4, label="original weights")
     ax.step(x, q, where="mid", color=BLUE, lw=2.6, label="after rounding")
-    ax.set_ylim(-3.3, 3.3)
+    ax.set_ylim(-LIM, LIM)
     ax.set_xlabel("weights, sorted", fontsize=12)
     ax.set_ylabel("value", fontsize=12)
     ax.legend(loc="upper left", fontsize=10)

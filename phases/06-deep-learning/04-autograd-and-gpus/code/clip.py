@@ -21,7 +21,7 @@ out = z.tanh()
 out.backward()
 ORDER = m.graph(out)
 NAME = {id(w): "w", id(x): "x", id(b): "b", id(wx): "w*x", id(z): "+ b", id(out): "tanh"}
-POS = {id(x): (0.5, 2.4), id(w): (0.5, 0.5), id(wx): (2.2, 1.5), id(b): (2.2, 0.0), id(z): (3.9, 0.9), id(out): (5.4, 0.9)}
+POS = {id(x): (0.5, 2.4), id(w): (0.5, 0.5), id(wx): (2.2, 1.5), id(b): (2.2, -0.35), id(z): (3.9, 0.9), id(out): (5.4, 0.9)}
 EDGES = [(id(p), id(v)) for v in ORDER for p in v._parents]
 N = len(ORDER)
 BLUE, ORANGE = "#0072B2", "#D55E00"
@@ -29,13 +29,13 @@ BLUE, ORANGE = "#0072B2", "#D55E00"
 fig, ax = plt.subplots(figsize=(4.8, 3.0), dpi=100)
 fig.subplots_adjust(0, 0.14, 1, 0.9)
 ax.set_xlim(-0.4, 6.2)
-ax.set_ylim(-1.1, 2.9)
+ax.set_ylim(-1.65, 3.05)
 ax.axis("off")
 for a, c in EDGES:
     ax.annotate("", xy=POS[c], xytext=POS[a], arrowprops=dict(arrowstyle="-|>", color="#cccccc", lw=2, shrinkA=16, shrinkB=16))
 circles = {id(v): ax.scatter(*POS[id(v)], s=1500, c="white", edgecolors="#999999", linewidths=2.5, zorder=3) for v in ORDER}
 labels = {id(v): ax.text(*POS[id(v)], NAME[id(v)], ha="center", va="center", fontsize=11, zorder=4) for v in ORDER}
-notes = {id(v): ax.text(POS[id(v)][0], POS[id(v)][1] - 0.48, "", ha="center", va="top", fontsize=10) for v in ORDER}
+notes = {id(v): ax.text(POS[id(v)][0], POS[id(v)][1] - 0.58, "", ha="center", va="top", fontsize=10) for v in ORDER}
 title = fig.text(0.5, 0.93, "", ha="center", fontsize=13)
 foot = fig.text(0.5, 0.04, "", ha="center", fontsize=11, color="#555555")
 

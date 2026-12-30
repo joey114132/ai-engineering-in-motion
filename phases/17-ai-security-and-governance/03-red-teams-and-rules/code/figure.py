@@ -24,7 +24,7 @@ def main():
     ax.bar_label(bars, labels=[f"{v:.2f}" for v in acc.values()], fontsize=14, label_type="edge", padding=-28, color="white")
     ax.axhline(overall, color=GREY, ls="--", lw=1.5)
     ax.text(2.45, overall + 0.01, f"overall {overall:.2f}", ha="right", color=GREY, fontsize=12)
-    ax.set_ylim(0.5, 1.05)
+    ax.set_ylim(0, 1.05)
     ax.set_ylabel("accuracy")
     ax.set_title("The average hides the weak group", color=GREY)
     fig.tight_layout()

@@ -64,7 +64,7 @@ worst-group gap  0.95 - 0.70 = 0.25
 
 ![그룹별 정확도와 전체 평균 비교](../assets/fig-group-accuracy.gif)
 
-*점선은 전체(overall) 0.91입니다. 이 숫자는 0.70인 주황색 그룹을 가립니다. 세로축은 0.5에서 시작합니다.*
+*점선은 전체(overall) 0.91입니다. 이 숫자는 0.70인 주황색 그룹을 가립니다.*
 
 <details><summary>The math (optional)</summary>
 

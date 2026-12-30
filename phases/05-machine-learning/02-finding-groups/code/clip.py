@@ -43,7 +43,7 @@ def draw(frame):
     for j in range(3):
         path = np.array([h[0][j] for h in H[: r + 1]] + [pos[j]])
         trail[j].set_data(path[:, 0], path[:, 1])
-    title.set_text(f"round {r + 1}: total distance {inert:.0f}")
+    title.set_text(f"round {r + 1}: total squared distance {inert:.0f}")
     return []
 
 

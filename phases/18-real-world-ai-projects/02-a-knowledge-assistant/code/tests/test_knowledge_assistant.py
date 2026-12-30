@@ -43,3 +43,10 @@ def test_outside_question_returns_not_found():
 def test_recall_by_chunk_size():
     assert (m.recall_at(80, 1), round(m.recall_at(80, 3), 2)) == (0.5, 0.83)
     assert (m.recall_at(200, 1), m.recall_at(200, 3)) == (1.0, 1.0)
+
+
+def test_answers_are_whole_sentences_and_still_hold_the_fact():
+    ix = m.build_index(200)
+    for q, phrase in m.QUESTIONS:
+        text = m.answer(ix, q).rsplit(" [", 1)[0]
+        assert phrase in text and text[0].isupper() and text.endswith(".")

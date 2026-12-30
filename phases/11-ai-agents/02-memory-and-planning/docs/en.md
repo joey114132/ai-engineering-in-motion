@@ -51,7 +51,7 @@ train fail, train ok, report ok
 
 [![Plan steps light up and a failing step retries](../assets/clip.gif)](../assets/clip.mp4)
 
-*Green passed, train (orange) failed once. Best memory blue, others gray. Scored question adds "for scripts".*
+*Green passed, train (orange) failed once. Best memory blue, others gray.*
 
 ![How a memory is recalled](../assets/diagram-recall.gif)
 
