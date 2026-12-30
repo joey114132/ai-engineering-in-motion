@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "You do not have to look at every point to find the nearest ones. Look in a few well-chosen groups, then measure what you missed.",
-    "mission": "In `code/main.py` set `LISTS = 6`. Predict recall at one probe, then run `python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py` to see.",
-    "clip": "One query opens one, two, then three lists. Opened lists light up, the orange dots are the neighbours found, and black rings are the true ones. Counts come from `main.py`."
+    "mission": "Open `phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py` in a text editor and change `600, 12, 5` to `600, 6, 5`, so there are 6 bigger lists instead of 12. Save it. Recall with one list was 0.88 for 56 checks. Predict whether each number rises or falls, then run `python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py`. Undo the change afterwards.",
+    "clip": "One query opens one, two, then three lists. Opened lists light up, the star is the query, the orange dots are the neighbours found, and black rings are the true ones. Counts come from `main.py`."
   },
   "ko": {
     "hook": "가장 가까운 점을 찾으려고 모든 점을 볼 필요는 없어요. 잘 고른 몇 그룹만 보고 놓친 것이 얼마인지 재면 돼요.",
-    "mission": "`code/main.py`에서 `LISTS = 6`으로 바꾸세요. probe 한 번의 recall을 예측한 다음 `python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py`로 확인해 보세요.",
-    "clip": "질의 하나가 list를 한 개 두 개 세 개 엽니다. 연 list는 밝아지고 주황 점은 찾은 이웃이며 검은 고리는 진짜 이웃입니다. 개수는 `main.py`가 계산한 값입니다."
+    "mission": "텍스트 편집기로 `phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py`를 열고 `600, 12, 5`를 `600, 6, 5`로 바꿔 저장하세요. list가 12개에서 더 큰 6개가 됩니다. list 하나를 열 때 recall은 0.88이고 거리 계산은 56번이었습니다. 두 숫자가 각각 오를지 내릴지 예측한 다음 `python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "질의 하나가 list를 한 개 두 개 세 개 엽니다. 연 list는 밝아지고 별은 질의이고 주황색 점은 찾은 이웃이며 검은 고리는 진짜 이웃입니다. 개수는 `main.py`가 계산한 값입니다."
   }
 }

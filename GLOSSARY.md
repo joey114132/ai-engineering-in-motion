@@ -127,7 +127,7 @@ Every term from the lessons' Key Terms, A to Z, with the lesson that introduces 
 | **Loss** | one number that says how wrong a model is. Training tries to make it small. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/en.md) |
 | **LSTM** | a recurrent cell with forget, input and output gates around a memory cell. | [06-03](phases/06-deep-learning/03-memory-in-sequences/docs/en.md) |
 | **Matrix** | a grid of numbers that turns one vector into another. Its lines across are rows and its lines down are columns. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/en.md) |
-| **Matrix factorization** | splitting the likes matrix into small hidden factors for users and items, then rebuilding scores from them. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/en.md) |
+| **Matrix factorization** | describing each user and item with a few learned numbers, then multiplying them to score every pair. SVD is one way. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/en.md) |
 | **MCP** | Model Context Protocol, a standard way for an agent to list and call tools on a server. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/en.md) |
 | **Message history** | the list of earlier messages your app sends to the model with each new question. | [18-01](phases/18-real-world-ai-projects/01-a-chatbot/docs/en.md) |
 | **Metadata filter** | a rule on an item's labels, such as size or date, that every result must pass. | [13-02](phases/13-vector-databases-and-storage/02-filters-storage-and-choice/docs/en.md) |

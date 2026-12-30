@@ -30,27 +30,44 @@
 
 부하를 따라가고 사라지지 않는 부분만 reserved로 잡습니다.
 
+```text
+instance 하나가 초당 요청 50개를 처리
+대수 = 지난 시간의 부하 x 1.2 / 50, 올림
+
+시각  부하  대수                용량  놓침
+6시   100   100 x 1.2 / 50 = 3  150   0
+7시   204   100 x 1.2 / 50 = 3  150   54
+8시   300   204 x 1.2 / 50 = 5  250   50
+9시   383   300 x 1.2 / 50 = 8  400   0
+
+하루 비용
+늘 10대:       10 x 24 x 1.0      = 240
+평균 5대:      5 x 24 x 1.0       = 120
+부하 따라가기: 143시간 x 1.0      = 143
+2대 reserved:  2 x 24 x 0.6       = 28.8
+               + (143 - 48) x 1.0 = 95
+               합                 = 123.8
+```
+
 [![용량이 요청량 곡선을 한 시간 늦게 따라가고 피크 기준 용량은 평평한 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*autoscaling은 아침에 오르기 시작하는 시간 몇 개를 놓치고 곧 따라잡습니다.*
+*검은 선은 부하(demand), 파란 선은 한 시간 늦게 따라가는 용량(autoscale)입니다. 주황색으로 칠한 곳은 놓친 요청이고 점선은 피크에 맞춘 용량(fixed at peak)입니다.*
 
 ![autoscaler가 지난 시간의 부하를 읽고 headroom을 더해 instance 수를 정하는 그림](../assets/diagram-autoscaler.gif)
 
-*지난 한 시간에 반응하므로 부하가 갑자기 뛰면 한 번은 놓칩니다.*
+*지난 시간의 부하(노란색)에 headroom(보라색)을 더해 대수(파란색)를 정하므로 부하가 빨리 오르면 놓치는 요청이 생깁니다.*
 
 ![on-demand instance가 피크를 맡고 reserved instance가 항상 켜진 기본분을 맡는 그림](../assets/diagram-reserved-plus-burst.gif)
 
-*하루의 60퍼센트가 넘게 바쁜 것을 reserved로 잡습니다.*
+*하루의 60퍼센트가 넘게 바쁜 것은 Reserved(초록색)로 잡고 나머지는 시간 단위(On demand, 노란색)로 빌립니다.*
 
 ![전략별 비용과 놓친 요청, reserved가 on demand를 이기는 지점을 보여 주는 그림](../assets/fig-cost-and-breakeven.gif)
 
-*평균에 맞추면 싸지만 요청의 27.2퍼센트를 놓칩니다.*
+*왼쪽에서 평균에 맞추면(fixed at average, 회색) 싸지만 27.2퍼센트를 놓칩니다(dropped). 오른쪽에서 바쁜 시간이 60퍼센트를 넘으면 reserved(초록색)가 더 쌉니다.*
 
 <details><summary>The math (optional)</summary>
 
-instance 하나가 초당 50개를 처리하므로 `n = ceil(부하 × headroom / 50)`입니다. 장난감 가격은 on demand가 시간당 1.0이고 reserved가 0.6입니다.
-
-피크에 맞추면 instance 10대가 필요해서 `10 × 24 × 1.0 = 240`입니다. reserved가 시간 단위 요금을 이기는 조건은 `24 × 0.6 < 24 × u`이고 사용 비율 `u`가 `0.6`을 넘는다는 뜻입니다.
+장난감 가격은 on demand가 시간당 1.0이고 reserved가 0.6입니다. reserved가 시간 단위 요금을 이기는 조건은 `24 × 0.6 < 24 × u`이고 사용 비율 `u`가 `0.6`을 넘는다는 뜻입니다.
 
 </details>
 
@@ -59,12 +76,26 @@ instance 하나가 초당 50개를 처리하므로 `n = ceil(부하 × headroom 
 scaler는 지난 시간의 부하에 headroom 20퍼센트를 얹어 이번 시간을 정합니다. reserved instance는 하루 종일 낮은 가격으로 돕니다.
 
 ```python
-counts = [max(reserved, need(d[h - 1], headroom)) for h in range(24)]
-cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in counts)
-dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
+CAP = 50
+ON_DEMAND, RESERVED = 1.0, 0.6
+
+# need(100, 1.2) -> 3, need(300, 1.2) -> 8
+def need(rps, headroom=1.0):
+    return math.ceil(rps * headroom / CAP)
+
+# d is the load in each of the 24 hours, counts the instances running
+def run(d, counts, reserved=0):
+    cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in counts)
+    dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
+    return {"cost": cost, "dropped": dropped, "share": dropped / sum(d)}
+
+# autoscale(demand())["cost"] -> 143.0, with reserved=2 -> 123.8
+def autoscale(d, headroom=1.2, reserved=0):
+    counts = [max(reserved, need(d[h - 1], headroom)) for h in range(24)]
+    return run(d, counts, reserved) | {"counts": counts}
 ```
 
-하루 동안 네 전략의 비용은 240, 120, 143, 123.8이고 놓친 요청은 0, 27.2, 1.9, 1.9퍼센트입니다. 마지막 전략은 reserved를 2대만 잡아서 가장 싼 방법은 아닙니다(연습 3).
+autoscaling을 쓰는 두 전략은 모두 요청의 1.9퍼센트를 놓칩니다. reserved 2대가 가장 싼 방법은 아닙니다(연습 3).
 
 ```bash
 cd ai-engineering-in-motion
@@ -87,6 +118,16 @@ Sources: [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/user
 
 ## 연습 문제
 
-1. `headroom`을 1.5로 바꾸고 비용과 놓친 비율을 읽으세요.
-2. `RESERVED`를 0.9로 올리고 새 손익분기를 구하세요.
-3. headroom 때문에 밤에도 3대가 늘 돕니다. reserved를 3대와 4대로 잡아 보고 가장 싼 쪽을 찾으세요.
+1. 하루 24시간 중 18시간 바쁜 instance가 있습니다. on demand와 reserved로 각각 얼마입니까?
+2. `code/main.py`에서 `headroom: float = 1.2`를 `headroom: float = 1.5`로 바꾸세요. 무엇이 어떻게 바뀝니까?
+3. 밤에도 3대가 늘 돕니다. `reserved=need(min(d))`를 `reserved=3`으로, 다음에는 `reserved=4`로 바꾸세요. 어느 쪽이 더 쌉니까?
+
+<details><summary>정답</summary>
+
+1. on demand는 18 x 1.0 = 18이고 reserved는 24 x 0.6 = 14.4입니다. 18 / 24는 하루의 75퍼센트라서 reserved가 낫습니다.
+2. autoscale의 비용은 143에서 168로 늘고 놓친 요청은 1.9%에서 1.0%로 줍니다. headroom을 늘리면 돈을 더 내고 덜 놓칩니다.
+3. 3대가 114.2로 가장 쌉니다. 4대는 네 번째가 밤에 놀아서 117.6이지만 놓치는 요청은 1.0%로 줄어듭니다.
+
+사이트 미션: 여전히 도움이 되지만 143이 138.2로 조금 줄 뿐입니다. 이 2대는 24시간 내내 돌아서 새 손익분기인 90퍼센트를 넘습니다.
+
+</details>

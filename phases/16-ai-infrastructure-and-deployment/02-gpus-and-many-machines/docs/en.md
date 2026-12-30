@@ -29,41 +29,67 @@ A step on one GPU takes 128 ms. You add GPUs expecting a step 16 times faster. T
 
 Data parallelism changes nothing about what is learned, only how fast.
 
+```text
+256 examples x 0.5 ms = 128 ms on 1 GPU
+sharing gradients among k GPUs:
+2 x (k - 1) / k x 20 ms
+
+4 GPUs:   compute  128 / 4        = 32 ms
+          share    2 x 3/4 x 20   = 30 ms
+          total 62 ms, 128 / 62 = 2.06x faster
+16 GPUs:  compute  128 / 16       = 8 ms
+          share    2 x 15/16 x 20 = 37.5 ms
+          total 45.5 ms, 128 / 45.5 = 2.81x
+
+average two shards, weighted by their rows
+3 rows with gradient 2, 1 row with gradient 6
+(3 x 2 + 1 x 6) / 4 = 3    not (2 + 6) / 2 = 4
+```
+
 [![Lines from one worker and four workers lie on top of each other while training](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each colour is one worker's shard. One worker and four workers learn the same line.*
+*Each dot color is one worker's shard. The gray line (1 worker) and black line (4 workers) stay together.*
 
 ![A batch is dealt out, gradients are averaged, every GPU takes the same step](../assets/diagram-parallel-step.gif)
 
-*All GPUs end each step with the same weights.*
+*Shards (yellow) go to GPUs (blue), then gradients are averaged (purple).*
 
 ![Compute time shrinks with more GPUs while communication time stays](../assets/diagram-compute-vs-comms.gif)
 
-*Communication is the part that does not shrink.*
+*From 1 GPU (blue) to 16 (red), compute shrinks but communication does not.*
 
 ![Time per step split into compute and communication, and speedup against GPU count](../assets/fig-speedup.gif)
 
-*From 8 GPUs on, communication is most of the step.*
+*Left: compute (blue), communication (orange). Right: real speedup (blue), ideal (dashed).*
 
 <details><summary>The math (optional)</summary>
 
-Compute per step is `256 × 0.5 / k` ms for `k` GPUs. An all-reduce over a ring costs `2(k−1)/k × 20` ms, a form NCCL's own documentation uses.
-
-For `k = 16` that is `8 + 37.5 = 45.5` ms against 128 ms, a speedup of 2.81. The ceiling is `128 / 40 = 3.2` however many GPUs you add.
+An all-reduce over a ring costs `2(k−1)/k × 20` ms, a form NCCL's own documentation uses. It nears 40 ms as `k` grows, so the speedup stays below `128 / 40 = 3.2` however many GPUs you add. Efficiency is the speedup divided by `k`.
 
 </details>
 
 ## Build It
 
-Each worker finds the gradient of its own shard. The average must be weighted by shard size, or uneven shards give a different answer from one big batch.
+Each worker finds the gradient of its own shard. The average is weighted by shard size, so it matches one big batch.
 
 ```python
+# shard([1, 2, 3, 4, 5], 2) -> [[1, 3, 5], [2, 4]]
+def shard(rows, k):
+    return [rows[i::k] for i in range(k)]
+
+# the gradient [dw, db] of one worker's rows
+# grad(0, 0, [(1, 3), (2, 5)]) -> [-13.0, -8.0]
+def grad(w, b, rows):
+    err = [(w * x + b - y, x) for x, y in rows]
+    return [2 * sum(e * x for e, x in err) / len(rows), 2 * sum(e for e, _ in err) / len(rows)]
+
+# allreduce([[2, 0], [6, 0]], [3, 1]) -> [3.0, 0.0]
 def allreduce(grads, sizes):
     total = sum(sizes)
     return [sum(g[i] * n for g, n in zip(grads, sizes)) / total for i in range(2)]
 ```
 
-The tests check that this weighted average equals the full-batch gradient exactly, and that one worker and four workers produce the same loss at every step.
+The tests check that one worker and four workers produce the same loss at every step.
 
 ```bash
 cd ai-engineering-in-motion
@@ -73,7 +99,7 @@ python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/cod
 
 ## Use It
 
-PyTorch's DistributedDataParallel runs this loop on real GPUs. Ray runs Python functions as tasks across a cluster of machines, and Kubernetes schedules the GPUs. Compare their setup with `shard`, `allreduce` and `step_time`.
+PyTorch's DistributedDataParallel runs this loop on real GPUs. Ray runs Python functions as tasks across a cluster of machines, and Kubernetes schedules the GPUs.
 
 Sources: [PyTorch DDP tutorial](https://pytorch.org/tutorials/beginner/ddp_series_intro.html),
 [NCCL performance notes](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md),
@@ -85,6 +111,16 @@ Sources: [PyTorch DDP tutorial](https://pytorch.org/tutorials/beginner/ddp_serie
 
 ## Exercises
 
-1. Set `RING_MS` to 5 and find how many GPUs still give an efficiency above 50 percent.
-2. Replace the weighted average in `allreduce` with a plain mean and read which test fails.
-3. Raise `BATCH` to 1024 and say why the speedup improves.
+1. How long does a step take on 8 GPUs, and what is the speedup?
+2. One shard has 240 rows and gradient 1, the other 16 rows and gradient 9. What are the weighted and the plain average?
+3. In `code/main.py`, change `= 256, 0.5` to `= 1024, 0.5`. What is the speedup on 16 GPUs now?
+
+<details><summary>Answers</summary>
+
+1. 128 / 8 + 2 x 7/8 x 20 = 16 + 35 = 51 ms. The speedup is 128 / 51 = 2.51.
+2. Weighted: (240 x 1 + 16 x 9) / 256 = 1.5. Plain: (1 + 9) / 2 = 5, far too much weight on 16 rows.
+3. 7.37, up from 2.81. Compute per step is 4 times longer, but sharing still takes 37.5 ms, so it is a smaller part of the step.
+
+Site mission: 65%. Sharing now takes 8.75 ms instead of 35 ms, so a step takes 24.8 ms and the speedup is 5.17.
+
+</details>

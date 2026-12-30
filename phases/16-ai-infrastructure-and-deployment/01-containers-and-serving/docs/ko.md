@@ -30,48 +30,77 @@
 
 서빙은 줄 서기이고 batching이나 replica를 늘리면 줄이 길어지지 않습니다.
 
+```text
+모델 호출 한 번: 준비 20 ms + 요청마다 5 ms
+
+호출당 요청      시간    초당 처리하는 수
+1개              25 ms   1000 / 25 = 40
+2개              30 ms   2000 / 30 = 66.7
+8개              60 ms   8000 / 60 = 133
+복사본 2, 1개씩  25 ms   2 x 40    = 80
+
+요청은 초당 60개 도착
+한 건씩: 60 - 40 = 매초 20개씩 줄이 늚
+10초 뒤: 20 x 10 = 200개가 줄에 있음
+마지막 요청은 200 x 25 ms = 5초를 기다림
+(시뮬레이션에서는 4.8초)
+```
+
 [![한 건씩 처리의 지연만 오르고 batching과 replica 둘은 낮게 머무는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*같은 요청이 서버 세 개에 도착합니다. 한 건씩 처리만 올라가서 끝에는 4776 ms가 됩니다.*
+*한 건씩 처리(one by one, 주황색)만 계속 오릅니다. 8개씩 묶기(batch of 8, 파란색)와 replica 둘(two replicas, 초록색)은 낮게 머뭅니다. 세로축은 가장 최근 요청의 지연(latency)입니다.*
 
 ![image가 container가 되고 ready 검사를 통과한 뒤 트래픽을 받는 흐름](../assets/diagram-image-to-traffic.gif)
 
-*복사본은 모델을 다 불러온 뒤에야 요청을 받습니다.*
+*image(파란색)에서 container(보라색)를 시작합니다. 준비 확인(Ready?, 노란색)을 통과해야 트래픽(초록색)을 받습니다.*
 
 ![요청이 한 batch로 묶여 모델 호출 하나를 같이 쓰는 그림](../assets/diagram-batching.gif)
 
-*batch는 가득 차거나 10 ms가 지나면 닫힙니다.*
+*기다리는 요청(노란색)이 batch(보라색)로 묶여 호출 한 번(파란색)을 같이 쓰고 각자 답(초록색)을 받습니다. batch는 가득 차거나 10 ms가 지나면 닫힙니다.*
 
 ![세 설정의 시간별 지연과 batch 크기별 처리 요청 수](../assets/fig-latency-and-throughput.gif)
 
-*호출당 요청 2개만 돼도 초당 도착하는 60개보다 많이 처리합니다.*
+*왼쪽은 영상과 색이 같고 세로축이 log scale입니다. 오른쪽에서 호출당 요청이 2개만 돼도 초당 도착하는 60개(점선)를 넘습니다.*
 
 <details><summary>The math (optional)</summary>
 
-요청 `n`개를 담은 호출은 `20 + 5n` ms가 들어서 한 번에 하나씩 처리하면 초당 `1000 / 25 = 40`개를 처리합니다. 도착하는 60개보다 적습니다.
+요청 `n`개를 담은 호출은 `20 + 5n` ms가 들고 초당 `1000n / (20 + 5n)`개를 처리합니다.
 
-호출당 2개면 초당 66.7개를 처리하고 8개면 133개를 처리합니다. 한 건씩 처리하는 replica 둘은 80개를 처리합니다. 95번째 백분위 지연은 한 건씩 4486 ms, batching 72 ms, replica 둘 78 ms입니다.
+p95는 요청의 95%가 그 안에 끝나는 지연입니다. p95는 한 건씩 4486 ms, batching 72 ms, replica 둘 78 ms입니다.
 
 </details>
 
 ## 만들기
 
-서버는 가장 오래 기다린 요청을 잡은 뒤 batch가 가득 차거나 `max_wait` ms가 지날 때까지 기다립니다. batch의 모든 요청이 함께 끝납니다.
+서버는 가장 오래 기다린 요청을 잡은 뒤 batch가 가득 차거나 `max_wait` ms가 지날 때까지 기다립니다. 일은 가장 먼저 비는 replica로 가고 아직 불러오는 중인 replica는 빈 것으로 치지 않습니다.
 
 ```python
-full = a[i + max_batch - 1] if i + max_batch <= len(a) else math.inf
-close = max(t0, min(full, a[i] + max_wait))
-j = i
-while j < len(a) and j - i < max_batch and a[j] <= close:
-    j += 1
-done = close + cost(j - i)
-```
+SETUP, PER_ITEM = 20.0, 5.0
 
-아직 불러오는 중인 replica는 놀고 있는 것이 아니라서 일은 다른 replica로 갑니다.
+# cost(1) -> 25.0 ms, cost(8) -> 60.0 ms
+def cost(n):
+    return SETUP + PER_ITEM * n
 
-```python
-free = list(ready_at) if ready_at else [0.0] * replicas
-r = min(range(len(free)), key=free.__getitem__)
+# arrivals at 0, 2, 4 and 100 ms, batch of up to 8, wait up to 10 ms
+# simulate([0, 2, 4, 100], 8, 10) -> ([45.0, 43.0, 41.0, 35.0], [3, 1])
+def simulate(a, max_batch, max_wait, replicas=1, ready_at=None):
+    free = list(ready_at) if ready_at else [0.0] * replicas
+    lat, sizes, i = [0.0] * len(a), [], 0
+    while i < len(a):
+        r = min(range(len(free)), key=free.__getitem__)
+        t0 = max(free[r], a[i])            # a replica is free and a request waits
+        full = a[i + max_batch - 1] if i + max_batch <= len(a) else math.inf
+        close = max(t0, min(full, a[i] + max_wait))
+        j = i
+        while j < len(a) and j - i < max_batch and a[j] <= close:
+            j += 1
+        done = close + cost(j - i)         # the whole batch finishes together
+        for k in range(i, j):
+            lat[k] = done - a[k]
+        free[r] = done
+        sizes.append(j - i)
+        i = j
+    return lat, sizes
 ```
 
 ```bash
@@ -82,7 +111,7 @@ python3 phases/16-ai-infrastructure-and-deployment/01-containers-and-serving/cod
 
 ## 실제 도구로 보기
 
-Docker가 image를 만들고 Kubernetes가 replica를 계속 띄워 두면서 readiness probe가 통과할 때까지 트래픽을 막습니다. Triton의 dynamic batcher는 `max_batch`처럼 요청을 묶습니다. 그 설정을 `max_batch`와 `replicas`와 `ready_at`에 견줘 보세요.
+Docker가 image를 만들고 Kubernetes가 replica를 계속 띄워 두면서 readiness probe가 통과할 때까지 트래픽을 막습니다. Triton의 dynamic batcher는 `max_batch`처럼 요청을 묶습니다.
 
 Sources: [Docker get started](https://docs.docker.com/get-started/),
 [Kubernetes probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/),
@@ -94,6 +123,16 @@ Sources: [Docker get started](https://docs.docker.com/get-started/),
 
 ## 연습 문제
 
-1. `max_batch=8`에서 `max_wait`를 0으로 바꾸고 평균 batch 크기가 어떻게 변하는지 말하세요.
-2. 도착 속도를 초당 100개로 올리고 어느 설정이 여전히 따라가는지 찾으세요.
-3. replica 하나에 `ready_at=[3000.0]`을 주고 첫 요청의 지연을 읽으세요.
+1. 4개씩 묶으면 초당 몇 개를 처리합니까? 초당 90개가 와도 따라갑니까?
+2. `code/main.py`에서 `max_batch=8, max_wait=10`을 `max_batch=8, max_wait=0`으로 바꾸세요. 평균 batch 크기가 1로 떨어집니까?
+3. `replicas=2)`를 `replicas=2, ready_at=[0.0, 3000.0])`로 바꿔 복사본 하나가 3초 동안 모델을 불러오게 하세요. replica 둘의 p95는 어떻게 됩니까?
+
+<details><summary>정답</summary>
+
+1. 4000 / (20 + 5 x 4) = 초당 100개이므로 따라갑니다.
+2. 아닙니다. 2.1에서 1.9로 조금 줄 뿐입니다. 서버가 일하는 동안 요청이 쌓여서 그래도 함께 나갑니다.
+3. 78 ms에서 656 ms로 오릅니다. 3초 동안은 초당 60개가 오는데 복사본 하나가 혼자 40개씩 처리합니다.
+
+사이트 미션: 8개씩 묶기만 p95 101 ms로 따라갑니다. 한 건씩은 40개, replica 둘은 80개라 둘 다 100개보다 적어서 줄이 길어집니다.
+
+</details>

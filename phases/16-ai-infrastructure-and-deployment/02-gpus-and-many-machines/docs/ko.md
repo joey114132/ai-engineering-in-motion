@@ -29,41 +29,68 @@ GPU 하나로 한 단계에 128 ms가 걸립니다. GPU를 늘리면 16배 빨�
 
 data parallelism은 무엇을 배우는지는 그대로 두고 속도만 바꿉니다.
 
+```text
+예시 256개 x 0.5 ms = GPU 1개로 128 ms
+GPU k개가 gradient를 나누는 시간(통신):
+2 x (k - 1) / k x 20 ms
+
+4개:   계산  128 / 4        = 32 ms
+       통신  2 x 3/4 x 20   = 30 ms
+       합 62 ms, 128 / 62 = 2.06배 빠름
+16개:  계산  128 / 16       = 8 ms
+       통신  2 x 15/16 x 20 = 37.5 ms
+       합 45.5 ms, 128 / 45.5 = 2.81배
+
+shard 두 개를 행 수로 가중해 평균
+3행의 gradient는 2, 1행의 gradient는 6
+(3 x 2 + 1 x 6) / 4 = 3
+(2 + 6) / 2 = 4로 계산하면 틀림
+```
+
 [![worker 하나와 넷의 직선이 학습 내내 겹치는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*색 하나가 worker 하나의 shard입니다. worker 하나와 넷이 같은 직선을 배웁니다.*
+*점의 색 하나가 worker 하나의 shard입니다. 회색 선(1 worker)과 검은 선(4 workers)이 계속 겹칩니다. 화면의 lines differ by는 두 선의 차이입니다.*
 
 ![batch를 나눠 주고 gradient를 평균 내서 모든 GPU가 같은 걸음을 내딛는 그림](../assets/diagram-parallel-step.gif)
 
-*모든 GPU가 단계마다 같은 weight로 끝납니다.*
+*shard(노란색)를 GPU(파란색)에 나눠 주고 gradient를 평균 낸(보라색) 다음 모두 같은 걸음을 내딛습니다(초록색).*
 
 ![GPU가 늘면 계산 시간은 줄고 통신 시간은 그대로인 그림](../assets/diagram-compute-vs-comms.gif)
 
-*통신은 줄지 않는 부분입니다.*
+*GPU가 1개(파란색), 4개(노란색), 16개(빨간색)로 늘면 계산(compute)은 줄지만 통신(communicate)은 줄지 않습니다.*
 
 ![단계 시간의 계산과 통신 몫, GPU 수에 따른 speedup](../assets/fig-speedup.gif)
 
-*GPU가 8개만 돼도 단계의 대부분이 통신입니다.*
+*왼쪽은 계산(compute, 파란색)과 통신(communicate, 주황색)입니다. 오른쪽은 실제 speedup(this model, 파란색)과 이상적인 speedup(ideal, 점선)입니다.*
 
 <details><summary>The math (optional)</summary>
 
-단계당 계산은 GPU `k`개일 때 `256 × 0.5 / k` ms입니다. ring 방식 all-reduce는 `2(k−1)/k × 20` ms가 드는데 NCCL 문서도 같은 꼴을 씁니다.
-
-`k = 16`이면 `8 + 37.5 = 45.5` ms이고 한 개일 때 128 ms와 견주면 speedup이 2.81입니다. 상한은 `128 / 40 = 3.2`라서 GPU를 얼마를 더해도 넘지 못합니다.
+ring 방식 all-reduce는 `2(k−1)/k × 20` ms가 드는데 NCCL 문서도 같은 꼴을 씁니다. `k`가 커지면 40 ms에 가까워지므로 GPU를 얼마를 더해도 speedup은 `128 / 40 = 3.2`를 넘지 못합니다. 효율(efficiency)은 speedup을 `k`로 나눈 값입니다.
 
 </details>
 
 ## 만들기
 
-worker마다 자기 shard의 gradient를 구합니다. 평균은 shard 크기로 가중해야 합니다. 그렇지 않으면 크기가 다른 shard에서 batch 하나로 계산한 답과 달라집니다.
+worker마다 자기 shard의 gradient를 구합니다. 평균은 shard 크기로 가중하므로 batch 하나로 계산한 답과 같습니다.
 
 ```python
+# shard([1, 2, 3, 4, 5], 2) -> [[1, 3, 5], [2, 4]]
+def shard(rows, k):
+    return [rows[i::k] for i in range(k)]
+
+# the gradient [dw, db] of one worker's rows
+# grad(0, 0, [(1, 3), (2, 5)]) -> [-13.0, -8.0]
+def grad(w, b, rows):
+    err = [(w * x + b - y, x) for x, y in rows]
+    return [2 * sum(e * x for e, x in err) / len(rows), 2 * sum(e for e, _ in err) / len(rows)]
+
+# allreduce([[2, 0], [6, 0]], [3, 1]) -> [3.0, 0.0]
 def allreduce(grads, sizes):
     total = sum(sizes)
     return [sum(g[i] * n for g, n in zip(grads, sizes)) / total for i in range(2)]
 ```
 
-테스트는 이 가중 평균이 전체 batch의 gradient와 정확히 같은지 확인합니다. worker 하나와 넷이 단계마다 같은 loss를 내는지도 확인합니다.
+테스트는 worker 하나와 넷이 단계마다 같은 loss를 내는지 확인합니다.
 
 ```bash
 cd ai-engineering-in-motion
@@ -73,7 +100,7 @@ python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/cod
 
 ## 실제 도구로 보기
 
-PyTorch의 DistributedDataParallel이 이 반복을 실제 GPU에서 돌립니다. Ray는 Python 함수를 task로 만들어 여러 기계에서 실행하고 Kubernetes는 GPU를 배정합니다. 그 설정을 `shard`와 `allreduce`와 `step_time`에 견줘 보세요.
+PyTorch의 DistributedDataParallel이 이 반복을 실제 GPU에서 돌립니다. Ray는 Python 함수를 task로 만들어 여러 기계에서 실행하고 Kubernetes는 GPU를 배정합니다.
 
 Sources: [PyTorch DDP tutorial](https://pytorch.org/tutorials/beginner/ddp_series_intro.html),
 [NCCL performance notes](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md),
@@ -85,6 +112,16 @@ Sources: [PyTorch DDP tutorial](https://pytorch.org/tutorials/beginner/ddp_serie
 
 ## 연습 문제
 
-1. `RING_MS`를 5로 바꾸고 효율이 50퍼센트를 넘는 GPU 수가 몇 개까지인지 찾으세요.
-2. `allreduce`의 가중 평균을 단순 평균으로 바꾸고 어느 테스트가 실패하는지 읽으세요.
-3. `BATCH`를 1024로 올리고 speedup이 좋아지는 이유를 설명하세요.
+1. GPU 8개로 한 단계에 몇 ms가 걸리고 speedup은 얼마입니까?
+2. 한 shard는 240행이고 gradient가 1, 다른 shard는 16행이고 gradient가 9입니다. 가중 평균과 단순 평균은 각각 얼마입니까?
+3. `code/main.py`에서 `= 256, 0.5`를 `= 1024, 0.5`로 바꾸세요. 이제 GPU 16개의 speedup은 얼마입니까?
+
+<details><summary>정답</summary>
+
+1. 128 / 8 + 2 x 7/8 x 20 = 16 + 35 = 51 ms입니다. speedup은 128 / 51 = 2.51입니다.
+2. 가중 평균은 (240 x 1 + 16 x 9) / 256 = 1.5입니다. 단순 평균은 (1 + 9) / 2 = 5로 16행짜리를 너무 크게 칩니다.
+3. 2.81에서 7.37로 오릅니다. 단계당 계산은 4배로 늘지만 통신은 그대로 37.5 ms라서 통신이 차지하는 몫이 작아집니다.
+
+사이트 미션: 65%입니다. 통신이 35 ms에서 8.75 ms로 줄어서 한 단계가 24.8 ms, speedup이 5.17이 됩니다.
+
+</details>

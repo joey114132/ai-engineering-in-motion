@@ -30,27 +30,43 @@
 
 pipeline은 extract와 load와 transform을 다시 돌려도 해가 없게 쓴 것입니다.
 
+```text
+원본 행 (사용자, 금액, 날)
+ana  10.5  1일  -> 남김
+bo   x     1일  -> 거절, x는 0으로 셈
+ana  4.5   1일  -> 남김
+cy   7     2일  -> 남김
+ana  4.5   2일  -> 남김
+bo   3     2일  -> 남김
+
+일별 합계 (6 - 1 = 5행이 합계 4개가 됨)
+ana  1일: 10.5 + 4.5 = 15
+ana  2일: 4.5
+bo   2일: 3
+cy   2일: 7
+
+ana의 이틀 합계: 15 + 4.5 = 19.5
+```
+
 [![원본 행이 SQL을 지나 일별 합계가 되는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*원본 행 여섯 개의 복사본이 SQL 관문을 지납니다. 잘못된 행은 걸러지고 합계 네 개가 쌓입니다.*
+*원본 행(raw_events)의 파란 복사본이 SQL 관문에 닿습니다. 잘못된 행은 주황색으로 변해 떨어져 나가고 일별 합계(daily_spend) 네 개가 초록색으로 쌓입니다.*
 
 ![ETL은 적재 전에 ELT는 적재 후에 모양을 바꾼다](../assets/diagram-etl-vs-elt.gif)
 
-*ELT는 원본을 남겨 둡니다. 그래서 규칙만 고쳐서 원본부터 다시 돌릴 수 있습니다.*
+*ELT는 원본을 그대로 남겨 둡니다(Load raw as it is, 노란색). 그래서 규칙만 고쳐서 원본부터 다시 돌릴 수 있습니다.*
 
 ![원본 표에서 fact 표로 가고 사용자 dimension과 만나는 흐름](../assets/diagram-warehouse-star.gif)
 
-*fact에는 숫자가 있고 dimension에는 이름이 있습니다.*
+*fact(초록색)에는 숫자가 있고 dimension(파란색)에는 이름이 있습니다.*
 
 ![단계마다 남는 행 수와 사용자별 총지출](../assets/fig-rows-and-spend.gif)
 
-*원본 행 여섯 개가 일별 행 네 개와 사용자 셋이 됩니다.*
+*원본 행(raw rows) 여섯 개가 일별 행(daily rows) 네 개와 사용자(users, 주황색) 셋이 됩니다. 오른쪽은 사용자별 총지출입니다.*
 
 <details><summary>The math (optional)</summary>
 
-원본 여섯 행 가운데 금액이 잘못된 행이 하나라서 5행이 받아들여집니다. 이 행들은 (user, day) 묶음 4개로 나뉩니다. ana의 첫째 날은 10.5 + 4.5 = 15이고 ana의 둘째 날은 4.5이고 bo의 둘째 날은 3이고 cy의 둘째 날은 7입니다.
-
-사용자별로 더하면 ana는 19.5이고 bo는 3이고 cy는 7입니다. SQL 작업과 Python 작업 모두 같은 4행을 만듭니다.
+(user, day) 묶음마다 `total`은 0보다 큰 금액의 합입니다. 사용자별로 다시 더하면 ana는 19.5이고 bo는 3이고 cy는 7입니다. SQL 작업과 Python 작업은 같은 일별 행 4개를 만듭니다.
 
 </details>
 
@@ -61,16 +77,21 @@ pipeline은 extract와 load와 transform을 다시 돌려도 해가 없게 쓴 �
 ```python
 import csv, io
 
+# load_raw(con, RAW_CSV, "b1") -> 6
+# run it again: still 6 rows in raw_events, not 12
 def load_raw(con, text, batch):
     con.execute("CREATE TABLE IF NOT EXISTS raw_events(batch TEXT, user TEXT, amount TEXT, ts TEXT)")
     con.execute("DELETE FROM raw_events WHERE batch = ?", (batch,))
-    rows = list(csv.reader(io.StringIO(text)))[1:]
+    rows = list(csv.reader(io.StringIO(text)))[1:]  # skip the header line
     con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", [(batch, *r) for r in rows])
+    return len(rows)
 ```
 
 변환은 원본에서 합계를 다시 만드는 SQL 문 하나라서 언제든 다시 돌릴 수 있습니다.
 
 ```python
+# in: 6 raw rows, x casts to 0 and is dropped
+# out: 4 daily rows such as (ana, 2026-01-01, 15.0)
 con.execute("CREATE TABLE IF NOT EXISTS daily_spend(user TEXT, day TEXT, total REAL, PRIMARY KEY (user, day))")
 con.execute("DELETE FROM daily_spend")
 con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) "
@@ -87,7 +108,7 @@ python3 phases/04-data-engineering/03-pipelines-and-warehouses/code/main.py
 
 ## 실제 도구로 보기
 
-실제 pipeline에는 scheduler와 진짜 warehouse가 더해지지만 모양은 같습니다. 원본을 두고 변환하고 내어 줍니다. 같은 파일에서 `etl_python()`을 SQL 결과와 비교해 보세요.
+실제 pipeline에는 scheduler와 진짜 warehouse가 더해지지만 모양은 같습니다. 원본을 보관하고 변환한 다음 결과를 제공합니다. 같은 파일에서 `etl_python()`을 SQL 결과와 비교해 보세요.
 
 Sources: [SQLite documentation](https://www.sqlite.org/docs.html),
 [Python sqlite3](https://docs.python.org/3/library/sqlite3.html).
@@ -98,6 +119,16 @@ Sources: [SQLite documentation](https://www.sqlite.org/docs.html),
 
 ## 연습 문제
 
-1. b2라는 batch를 행 하나와 함께 적재하고 새 합계를 예측하세요.
-2. 10보다 큰 금액을 거르도록 규칙을 바꾸고 `transform()`만 다시 돌리세요.
-3. `dim_day` 표를 더하고 fact 표가 무엇을 가리킬지 설명하세요.
+1. 새 batch b2로 행 하나가 들어옵니다. 사용자는 bo이고 금액은 2이고 날은 2일입니다. 어떤 합계가 바뀝니까?
+2. 새 규칙은 10보다 큰 금액도 거절합니다. ana의 합계를 구하세요. 파일을 다시 가져와야 합니까?
+3. 하루에 한 행씩 있는 `dim_day` 표를 더합니다. 이 표는 몇 행이고 `fact_spend`는 날짜 대신 무엇을 담습니까?
+
+<details><summary>정답</summary>
+
+1. bo만 바뀝니다. 2일 합계가 3 + 2 = 5가 되고 전체 합계도 5입니다. 일별 행은 그대로 4개입니다.
+2. 9입니다. 10.5가 거절되어 4.5 + 4.5만 남습니다. 파일은 다시 가져오지 않아도 됩니다. 원본 행이 남아 있으므로 SQL만 다시 돌립니다.
+3. 2행입니다. `fact_spend`는 `dim_day`를 가리키는 날짜 id를 담습니다. `user_id`가 `dim_user`를 가리키는 것과 같습니다.
+
+사이트 미션: `x` 행과 `-2` 행까지 2행이 거절됩니다. 원본은 7행으로 늘고 일별 합계 4개는 그대로입니다.
+
+</details>

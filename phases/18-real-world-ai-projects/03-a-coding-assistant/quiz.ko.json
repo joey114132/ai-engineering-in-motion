@@ -2,7 +2,7 @@
  {
   "id": 1,
   "stage": "pre",
-  "question": "코딩 도우미에서 모델이 아니라 앱이 정해야 하는 것은 무엇인가요?",
+  "question": "코딩 도우미에서 모델이 아니라 앱이 정해야 하는 것은 무엇입니까?",
   "options": [
    "어떤 파일에 쓸 수 있고 어떤 명령이 도는지",
    "패치의 문구",
@@ -14,19 +14,19 @@
  {
   "id": 2,
   "stage": "check",
-  "question": "`Sandbox.path`는 `../evil.txt`를 어떻게 처리하나요?",
+  "question": "`Sandbox.path`는 `../evil.txt`를 어떻게 처리합니까?",
   "options": [
-   "폴더 옆에 쓴다",
-   "쓰기를 조용히 버린다",
-   "PermissionError를 낸다"
+   "폴더 옆에 씁니다",
+   "쓰기를 조용히 버립니다",
+   "PermissionError를 냅니다"
   ],
   "answer": 2,
-  "explanation": "풀어낸 경로가 과제 폴더 밖이므로 호출을 소리 내어 거절합니다."
+  "explanation": "풀어낸 경로가 과제 폴더 밖이므로 호출을 거절하고 오류를 냅니다."
  },
  {
   "id": 3,
   "stage": "check",
-  "question": "레슨에서 과제 여섯 개 중 첫 시도에 통과하는 것은 몇 개인가요?",
+  "question": "레슨에서 과제 여섯 개 중 첫 시도에 통과하는 것은 몇 개입니까?",
   "options": [
    "3개",
    "5개",
@@ -38,7 +38,7 @@
  {
   "id": 4,
   "stage": "check",
-  "question": "과제 여섯 개 중 세 번 안에 통과하는 것은 몇 개인가요?",
+  "question": "과제 여섯 개 중 세 번 안에 통과하는 것은 몇 개입니까?",
   "options": [
    "3개",
    "5개",
@@ -50,7 +50,7 @@
  {
   "id": 5,
   "stage": "post",
-  "question": "`run_tests`가 Python에 `-B`를 주는 이유는 무엇인가요?",
+  "question": "`run_tests`가 Python에 `-B`를 주는 이유는 무엇입니까?",
   "options": [
    "pytest를 더 빠르게 하려고",
    "패치한 뒤 캐시된 .pyc가 옛 코드를 돌리지 못하게 하려고",
@@ -62,7 +62,7 @@
  {
   "id": 6,
   "stage": "post",
-  "question": "루프에 timeout과 시도 횟수 상한을 두는 이유는 무엇인가요?",
+  "question": "루프에 timeout과 시도 횟수 상한을 두는 이유는 무엇입니까?",
   "options": [
    "pytest가 요구해서",
    "테스트를 색깔로 보려고",

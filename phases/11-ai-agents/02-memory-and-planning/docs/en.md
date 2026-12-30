@@ -24,33 +24,50 @@ Memory answers "what do I already know?", and a plan answers "what do I do next,
 
 ## The Problem
 
-A user said once that they prefer Python, and a week later asks which language to use for a script. The agent cannot carry every old message, so it must find that one fact. A data job also has steps that depend on each other, and one step sometimes fails.
+A user once said they prefer Python, and a week later asks which language to use for a script. Agents cannot keep every old message, so how is that fact found? And what if a step fails?
 
 ## The Concept
 
 Recall scores each saved fact, and a plan runs each step only after the steps it needs.
 
+```text
+question words that count, at time 4:
+language, user, prefer, script
+
+"prefers Python over Java for scripts", age 4
+shares user, prefer, script:  3 / 4 = 0.75
+recent bonus:  0.3 x 0.5 = 0.15
+score:  0.75 + 0.15 = 0.90
+
+"likes short answers", age 1
+shares user:  1 / 4 = 0.25
+recent bonus:  0.3 x 0.84 = 0.25
+score:  0.25 + 0.25 = 0.50
+
+plan: load ok, clean ok, stats ok,
+train fail, train ok, report ok
+5 steps, 6 runs, one retry
+```
+
 [![Plan steps light up and a failing step retries](../assets/clip.gif)](../assets/clip.mp4)
 
-*The train step fails once and passes on the retry. Memory scores fill in below.*
+*Green passed, train (orange) failed once. Best memory blue, others gray. Scored question adds "for scripts".*
 
 ![How a memory is recalled](../assets/diagram-recall.gif)
 
-*A fact needs a shared word to score at all.*
+*Facts are scored (blue), and the top two go to the model (green).*
 
 ![A plan runs in dependency order](../assets/diagram-plan.gif)
 
-*Report waits for both train and stats.*
+*Report (green) waits for both train (yellow) and stats (blue).*
 
 ![Fact scores and plan runs](../assets/fig-recall-and-plan.gif)
 
-*A step that keeps failing blocks report but not stats.*
+*Left: shared words (blue) plus recent bonus (green). Right: passed (green), failed (orange), skipped (gray).*
 
 <details><summary>The math (optional)</summary>
 
-A fact's score is relevance plus a recency bonus. Relevance is the share of the question's words that the fact contains. The bonus is 0.3 × 0.5^(age / 4), so it halves every four time units.
-
-For the question about scripts at time 4, the Python fact shares 3 of 4 words, so it scores 0.75 + 0.3 × 0.5 = 0.9. The short-answers fact shares 1 of 4 words and is newer, so it scores 0.25 + 0.252 = 0.502. The peanut fact scores 0.428.
+A fact's score is relevance plus a recency bonus. Relevance is the share of the question's words that the fact contains. The bonus is 0.3 × 0.5^(age / 4), so it halves every four time units: 0.15 at age 4 and 0.075 at age 8.
 
 The window keeps the newest messages whose total word count fits the budget.
 
@@ -58,25 +75,39 @@ The window keeps the newest messages whose total word count fits the budget.
 
 ## Build It
 
-`Memory.scores` rewards overlap with the question first and recency second. A fact with no overlap gets no score, so a brand-new unrelated fact is never recalled.
+`Memory.scores` rewards overlap first and recency second. A fact with no overlap gets no score, however new it is.
 
 ```python
-rel = len(q & words(it["text"])) / len(q)
-score = rel + 0.3 * 0.5 ** ((now - it["t"]) / half_life)
+# inside class Memory
+# scores(question, now=4) -> 0.90 Python, 0.43 peanuts, 0.50 short answers
+def scores(self, query, now, half_life=4.0):
+    q, out = words(query), []
+    for it in self.items:
+        if rel := len(q & words(it["text"])) / len(q):  # 0 shared words: skipped
+            out.append((rel + 0.3 * 0.5 ** ((now - it["t"]) / half_life), it["text"]))
+    return out
 ```
 
-`run_plan` walks the steps in `TopologicalSorter` order. A failed step is retried, and a step whose needs never succeeded is skipped.
+`run_plan` walks the steps in dependency order. It retries a failed step and skips a step whose needs never succeeded.
 
 ```python
-for attempt in range(1, retries + 2):
-    try:
-        acts[step]()
-    except RuntimeError:
-        trace.append((step, attempt, "fail"))
-    else:
-        trace.append((step, attempt, "ok"))
-        ok.add(step)
-        break
+# train fails once -> ("train", 1, "fail"), ("train", 2, "ok")
+def run_plan(plan, acts, retries=1):
+    ok, trace = set(), []
+    for step in TopologicalSorter(plan).static_order():
+        if not all(d in ok for d in plan[step]):  # a needed step never passed
+            trace.append((step, 0, "skipped"))
+            continue
+        for attempt in range(1, retries + 2):     # 1 try + 1 retry
+            try:
+                acts[step]()
+            except RuntimeError:
+                trace.append((step, attempt, "fail"))
+            else:
+                trace.append((step, attempt, "ok"))
+                ok.add(step)
+                break
+    return trace
 ```
 
 ```bash
@@ -87,7 +118,7 @@ python3 phases/11-ai-agents/02-memory-and-planning/code/main.py
 
 ## Use It
 
-Real agents store facts as embeddings in a vector database and recall them by meaning, as in the RAG phase. LangGraph describes an agent as a graph of steps, much like our plan.
+Real agents store facts as embeddings and recall them by meaning, as in the RAG phase. LangGraph describes an agent as a graph of steps, much like our plan.
 
 Sources: [LangGraph documentation](https://langchain-ai.github.io/langgraph/), [Python graphlib](https://docs.python.org/3/library/graphlib.html).
 
@@ -97,6 +128,16 @@ Sources: [LangGraph documentation](https://langchain-ai.github.io/langgraph/), [
 
 ## Exercises
 
-1. Print `scores` at `half_life` 4 and 40. Which two scores move closer, and why?
-2. Add a step `deploy` that needs `report` and predict its trace when `train` keeps failing.
-3. Call `window` with a budget of 2 and explain the result.
+1. A fact shares 2 of a question's 4 words and is 8 time units old. What is its score?
+2. In `code/main.py`, change `["train", "stats"]}` to `["train", "stats"], "deploy": ["report"]}` and `fail_train=1` to `fail_train=9`. Which steps are skipped?
+3. Messages have 3, 2 and 4 words, oldest first. Which does `window` keep with a budget of 5?
+
+<details><summary>Answers</summary>
+
+1. 0.5 + 0.3 x 0.25 = 0.575. Age 8 is two half-lives, so the bonus is halved twice.
+2. `report` and `deploy`. Train fails twice, report needs train, and deploy needs report. Stats still runs.
+3. Only the newest, 4 words. Adding the 2-word one would make 6, over 5.
+
+Site mission: 0.43 and 0.50 move to 0.53 and 0.54. Both share one word and differ only in age. With a slow half-life, age hardly matters.
+
+</details>

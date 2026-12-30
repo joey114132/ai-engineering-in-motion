@@ -30,27 +30,44 @@ Traffic is 100 requests a second at night and 500 at noon, and one instance serv
 
 Follow the load, and reserve only the part that never goes away.
 
+```text
+one instance serves 50 requests a second
+count = last hour's load x 1.2 / 50, round up
+
+hour  load  count               serves  missed
+6     100   100 x 1.2 / 50 = 3  150     0
+7     204   100 x 1.2 / 50 = 3  150     54
+8     300   204 x 1.2 / 50 = 5  250     50
+9     383   300 x 1.2 / 50 = 8  400     0
+
+the bill for one day
+always 10:   10 x 24 x 1.0          = 240
+average 5:   5 x 24 x 1.0           = 120
+follow load: 143 hours x 1.0        = 143
+reserve 2:   2 x 24 x 0.6           = 28.8
+             + (143 - 48) x 1.0     = 95
+             together               = 123.8
+```
+
 [![Capacity follows the demand curve one hour late while peak sizing stays flat](../assets/clip.gif)](../assets/clip.mp4)
 
-*Autoscaling misses part of the morning ramp, then catches up.*
+*Black is the load, blue the capacity one hour behind. Orange shading is missed.*
 
 ![An autoscaler reads last hour's load, adds headroom and sets the instance count](../assets/diagram-autoscaler.gif)
 
-*It reacts to the past hour, so a jump in load is missed once.*
+*Last hour's load (yellow) plus headroom (purple) sets the count (blue), so fast rises are missed.*
 
 ![On-demand instances cover the peak and reserved instances cover the always-on base](../assets/diagram-reserved-plus-burst.gif)
 
-*Reserve what is busy over 60 percent of the day.*
+*Reserve (green) what is busy over 60 percent of the day. Rent the rest (yellow).*
 
 ![Cost and dropped requests per strategy, and the point where reserved beats on demand](../assets/fig-cost-and-breakeven.gif)
 
-*Average sizing is cheap but drops 27.2 percent of requests.*
+*Left: average sizing (gray) drops 27.2 percent. Right: reserved (green) wins past 60 percent.*
 
 <details><summary>The math (optional)</summary>
 
-An instance serves 50 requests a second, so `n = ceil(load × headroom / 50)`. The toy prices are 1.0 per hour on demand and 0.6 reserved.
-
-Peak sizing needs 10 instances: `10 × 24 × 1.0 = 240`. A reserved instance beats hourly rent when `24 × 0.6 < 24 × u`, which means a busy share `u` above `0.6`.
+The toy prices are 1.0 per hour on demand and 0.6 reserved. A reserved instance beats hourly rent when `24 × 0.6 < 24 × u`, which means a busy share `u` above `0.6`.
 
 </details>
 
@@ -59,12 +76,26 @@ Peak sizing needs 10 instances: `10 × 24 × 1.0 = 240`. A reserved instance bea
 The scaler sizes each hour from the previous hour's load with 20 percent headroom. The reserved instances run all day at the lower price.
 
 ```python
-counts = [max(reserved, need(d[h - 1], headroom)) for h in range(24)]
-cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in counts)
-dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
+CAP = 50
+ON_DEMAND, RESERVED = 1.0, 0.6
+
+# need(100, 1.2) -> 3, need(300, 1.2) -> 8
+def need(rps, headroom=1.0):
+    return math.ceil(rps * headroom / CAP)
+
+# d is the load in each of the 24 hours, counts the instances running
+def run(d, counts, reserved=0):
+    cost = reserved * 24 * RESERVED + sum(max(0, n - reserved) * ON_DEMAND for n in counts)
+    dropped = sum(max(0, x - n * CAP) for x, n in zip(d, counts))
+    return {"cost": cost, "dropped": dropped, "share": dropped / sum(d)}
+
+# autoscale(demand())["cost"] -> 143.0, with reserved=2 -> 123.8
+def autoscale(d, headroom=1.2, reserved=0):
+    counts = [max(reserved, need(d[h - 1], headroom)) for h in range(24)]
+    return run(d, counts, reserved) | {"counts": counts}
 ```
 
-Over the day, the four strategies cost 240, 120, 143 and 123.8 and drop 0, 27.2, 1.9 and 1.9 percent of requests. The last reserves 2, not the cheapest (exercise 3).
+Both autoscaling plans drop 1.9 percent. Reserving 2 is not the cheapest (exercise 3).
 
 ```bash
 cd ai-engineering-in-motion
@@ -74,7 +105,7 @@ python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/
 
 ## Use It
 
-AWS, Azure and Google Cloud sell both ways to buy and offer an autoscaler. Put real prices from their pages into `ON_DEMAND` and `RESERVED` and rerun.
+AWS, Azure and Google Cloud sell both ways and offer an autoscaler. Put real prices into `ON_DEMAND` and `RESERVED` and rerun.
 
 Sources: [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html),
 [AWS EC2 pricing](https://aws.amazon.com/ec2/pricing/),
@@ -87,6 +118,16 @@ Sources: [AWS EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/user
 
 ## Exercises
 
-1. Set `headroom` to 1.5 and read the cost and the dropped share.
-2. Raise `RESERVED` to 0.9 and find the new break-even.
-3. With headroom the scaler keeps 3 running all night. Reserve 3, then 4, and find the cheapest bill.
+1. An instance is busy 18 of 24 hours. What does it cost on demand, and reserved?
+2. In `code/main.py`, change `headroom: float = 1.2` to `headroom: float = 1.5`. What changes?
+3. The scaler keeps 3 running all night. Change `reserved=need(min(d))` to `reserved=3`, then `reserved=4`. Which is cheaper?
+
+<details><summary>Answers</summary>
+
+1. On demand 18 x 1.0 = 18. Reserved 24 x 0.6 = 14.4, so reserve it: 18 / 24 is 75 percent of the day.
+2. Autoscale costs 168, not 143, and drops 1.0%, not 1.9%. More headroom buys fewer missed requests.
+3. Reserving 3, at 114.2. Reserving 4 costs 117.6, because the fourth is idle at night, but it drops only 1.0%.
+
+Site mission: it still helps, but little: 138.2 instead of 143. These 2 run all 24 hours, more than the new break-even of 90 percent.
+
+</details>

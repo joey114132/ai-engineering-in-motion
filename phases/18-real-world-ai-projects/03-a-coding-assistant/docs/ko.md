@@ -22,33 +22,51 @@
 
 ## 문제
 
-작은 함수 여섯 개에 각각 버그가 하나 있고 테스트가 하나씩 있어요. 모델이 다른 파일을 건드리거나 마음대로 실행하거나 끝없이 돌지 못하게 하면서 고치게 하려면 어떻게 해야 할까요?
+작은 함수 여섯 개에 각각 버그가 하나 있고 테스트가 하나씩 있습니다. 모델이 다른 파일을 건드리거나 마음대로 실행하거나 끝없이 돌지 못하게 하면서 고치게 하려면 어떻게 해야 할까요?
 
 ## 개념
 
 모델은 글을 제안할 뿐입니다. 어디에 쓸 수 있는지와 무엇을 실행하는지와 언제 멈추는지는 내 코드가 정합니다.
 
+```text
+과제        1번째  2번째  3번째
+add         통과
+is_even     실패   통과
+clamp       실패   실패   통과
+first_word  통과
+vowels      통과
+median      실패   실패   실패
+
+1번 안에 해결   3 / 6 = 0.50
+2번 안에 해결   4 / 6 = 0.67
+3번 안에 해결   5 / 6 = 0.83
+
+과제 폴더: /tmp/task
+"solution.py" = /tmp/task/solution.py
+              폴더 안이므로 허락
+"../evil.txt" = /tmp/evil.txt
+              폴더 밖이므로 거절
+```
+
 [![시도 칸이 하나씩 열리고 실패는 주황 통과는 파랑으로 바뀌는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*한 줄이 버그 하나이고 한 칸이 시도 한 번입니다. 한 줄은 첫 번째 통과에서 멈춥니다.*
+*한 줄이 버그 하나입니다. 주황색은 실패(fail)한 시도이고 파란색은 통과(pass)한 시도이고 회색은 쓰지 않은 시도입니다.*
 
 ![시도가 세 번까지인 수정 루프](../assets/diagram-fix-loop.gif)
 
-*명령은 모델이 고르지 않습니다.*
+*모델(보라색)은 코드만 씁니다. 내가 정한 명령(Fixed command, 파란색)이 멈출지(초록색) 다시 할지(빨간색) 정합니다.*
 
 ![모든 경로를 먼저 풀어서 검사하는 흐름](../assets/diagram-path-check.gif)
 
-*내 파일로 가는 문은 도구뿐입니다.*
+*폴더 안(inside)은 허락하고(초록색) 폴더 밖(outside)은 거절합니다(빨간색).*
 
 ![과제별 사용한 시도 횟수](../assets/fig-attempts-per-task.gif)
 
-*세 과제는 첫 시도에 통과하고 다섯 과제는 세 번 안에 통과합니다. `median`은 끝내 통과하지 못합니다.*
+*파란색 과제는 통과합니다. 주황색인 `median`은 세 번을 다 쓰고도 실패합니다(failed).*
 
 <details><summary>The math (optional)</summary>
 
-과제는 여섯 개이고 시도는 각각 세 번입니다. 통과한 시도는 add가 1번째이고 first_word가 1번째이고 vowels가 1번째이고 is_even이 2번째이고 clamp가 3번째이고 median은 없습니다.
-
-그래서 pass@1은 6개 중 3개이며 0.50이고 pass@3은 6개 중 5개이며 0.83입니다.
+pass@k = k번 안에 해결한 과제 / 전체 과제입니다. 여기서 pass@1은 0.50이고 pass@3은 0.83입니다.
 
 가짜 모델은 정해진 패치를 되풀이하므로 이 값은 늘 같습니다. 진짜 모델에서는 실행할 때마다 달라지므로 과제마다 여러 번 돌려야 합니다.
 
@@ -59,16 +77,22 @@
 모든 경로를 풀어서 폴더 밖으로 나가는 것은 거절하고 정해진 명령과 timeout으로 테스트를 돌립니다.
 
 ```python
+# folder /tmp/task: path("solution.py") -> /tmp/task/solution.py
+#                   path("../evil.txt") -> PermissionError
 def path(self, rel):
     p = (self.root / rel).resolve()
     if not p.is_relative_to(self.root):
         raise PermissionError(f"path leaves the task folder: {rel}")
     return p
 
+# fixed code -> (True, "1 passed ..."),  a patch that hangs -> (False, "timeout")
 def run_tests(root, timeout=30):
-    p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q"],
-                       cwd=root, capture_output=True, text=True, timeout=timeout)
-    return p.returncode == 0
+    try:
+        p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"],
+                           cwd=root, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, "timeout"
+    return p.returncode == 0, (p.stdout + p.stderr)[-2000:]  # exit code 0 means all tests passed
 ```
 
 `-B` 플래그가 중요합니다. 크기가 같은 패치 둘을 1초 안에 쓰면 캐시된 `.pyc`가 재사용되어 옛 코드가 돌 수 있습니다.
@@ -93,6 +117,16 @@ Sources: [Claude tool use](https://docs.claude.com/en/docs/agents-and-tools/tool
 
 ## 연습 문제
 
-1. 일곱 번째 버그와 테스트를 추가하고 두 번째 시도에서 고치는 패치를 만드세요.
-2. `add`의 패치 목록 맨 앞에 `("../evil.txt", "x")`를 넣고 루프가 살아남는지 확인하세요.
-3. timeout을 5초로 낮추고 `while True: pass`로 멈춰 버리는 패치를 추가하세요.
+1. 과제 다섯 개가 1번째, 2번째, 2번째, 3번째 시도에 통과하고 하나는 끝내 통과하지 못합니다. pass@1, pass@2, pass@3은 얼마입니까?
+2. 폴더가 `/tmp/task`입니다. `a/../solution.py`는 허락됩니까? `a/../../evil.txt`는 허락됩니까?
+3. `main.py`에서 `["def add(a, b):`를 찾아 그 `[` 바로 뒤에 `("../evil.txt", "x"), `를 넣습니다. 이제 `add`는 무엇을 출력합니까?
+
+<details><summary>정답</summary>
+
+1. 1 / 5 = 0.20, 3 / 5 = 0.60, 4 / 5 = 0.80입니다.
+2. 첫 번째는 `/tmp/task/solution.py`이므로 허락됩니다. 두 번째는 `/tmp/evil.txt`이므로 거절됩니다.
+3. `[False, True]`입니다. 거절된 쓰기가 시도 한 번을 쓰고 루프는 계속됩니다.
+
+사이트 미션: pass@3이 5에서 4나 3으로 떨어질 수 있고 돌릴 때마다 달라질 수 있습니다. 크기가 같은 패치 둘이 같은 1초 안에 쓰이면 Python이 캐시된 옛 코드를 돌리기 때문입니다.
+
+</details>

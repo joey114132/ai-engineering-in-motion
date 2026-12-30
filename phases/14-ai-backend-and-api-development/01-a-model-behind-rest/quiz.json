@@ -69,6 +69,6 @@
    "It needs no network, so tests are fast and exact"
   ],
   "answer": 2,
-  "explanation": "A pure function of method, path and body is easy to check. One test then confirms the socket layer gives the same status."
+  "explanation": "A plain function of method, path and body is easy to check. One test then confirms the socket layer gives the same status."
  }
 ]

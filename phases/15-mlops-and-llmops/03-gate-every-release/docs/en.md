@@ -30,27 +30,41 @@ A new model averages better than the old one, so you deploy it on Friday. The fe
 
 A gate turns "looks better" into a rule that runs before every deploy.
 
+```text
+right answers on the same 400 examples
+
+            common      rare      overall
+baseline    256 of 320  59 of 80  315 of 400
+candidate   268 of 320  50 of 80  318 of 400
+
+overall: 0.7875 to 0.795, up 0.0075
+rare:    0.7375 to 0.625, down 0.1125
+
+allowed drop: 0.01 overall, 0.03 per slice
+0.1125 is more than 0.03, so BLOCKED
+```
+
 [![Three candidates are scored on three bar groups against baseline lines and get PASS or BLOCKED](../assets/clip.gif)](../assets/clip.mp4)
 
-*Three candidates are scored in turn. A bar below its baseline line turns orange, and the candidate is blocked.*
+*Dashed lines are the baseline. Orange bars fell below it, so the candidate is blocked.*
 
 ![A candidate and the golden set reach the gate, which passes or blocks](../assets/diagram-release-gate.gif)
 
-*The gate returns an exit code, so CI can stop the deploy.*
+*The gate (purple) passes a candidate (green) or blocks it with exit code 1 (red).*
 
 ![A higher overall score beside a rare-slice score that fell](../assets/diagram-average-hides-slice.gif)
 
-*Overall went up while the rare slice fell from 0.738 to 0.625.*
+*Overall (green) rose while the rare slice (red) fell.*
 
 ![Accuracy of the baseline and three candidates, overall and by slice](../assets/fig-scores-by-group.gif)
 
-*Only the green candidate holds up in every group.*
+*Gray is the baseline. Only the green candidate beats it in every group.*
 
 <details><summary>The math (optional)</summary>
 
-The golden set has 400 examples, 80 of them rare. One example moves the overall score by 0.0025 and the rare score by 0.0125. The gate allows a drop of 0.01 overall and 0.03 per slice, so a single flipped example never blocks.
+One example moves the overall score by 0.0025 and the rare score by 0.0125. Both are under the allowed drops, so a single flipped example never blocks.
 
-The majority-tuned candidate fixes 40 examples and breaks 37, so overall rises by 3 / 400.
+The candidate in the box fixes 40 examples and breaks 37, so overall rises by 3 / 400.
 
 </details>
 
@@ -59,17 +73,19 @@ The majority-tuned candidate fixes 40 examples and breaks 37, so overall rises b
 The gate compares the same rows for the baseline and the candidate, then lists every rule it breaks.
 
 ```python
+# gate(BASELINE, better_on_both, rows) -> []          nothing broken
+# gate(BASELINE, tuned_for_majority, rows)
+#   -> ["rare 0.625 is below baseline 0.738"]
 def gate(base, cand, rows, tol=0.01, slice_tol=0.03):
     b, c = scores(base, rows), scores(cand, rows)
-    fails = []
-    if c["overall"] < b["overall"] - tol:
-        fails.append(f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}")
+    fails = [f"overall {c['overall']:.3f} is below baseline {b['overall']:.3f}"] if c["overall"] < b["overall"] - tol else []
     return fails + [f"{s} {c[s]:.3f} is below baseline {b[s]:.3f}" for s in SLICES if c[s] < b[s] - slice_tol]
 ```
 
 CI only needs an exit code. Zero lets the pipeline go on.
 
 ```python
+# prints PASS and returns 0, or prints BLOCKED and returns 1
 def run_ci(base, cand, rows):
     fails = gate(base, cand, rows)
     print("PASS" if not fails else "BLOCKED: " + "; ".join(fails))
@@ -84,7 +100,7 @@ python3 phases/15-mlops-and-llmops/03-gate-every-release/code/main.py
 
 ## Use It
 
-A GitHub Actions workflow runs a script like `main.py` on every pull request, and a failing exit code stops the merge. Compare its job log with the `BLOCKED` line.
+A GitHub Actions workflow runs a script like `main.py` on every pull request, and a failing exit code stops the merge.
 
 Sources: [GitHub Actions docs](https://docs.github.com/en/actions),
 [Google Cloud, MLOps pipelines](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning).
@@ -95,6 +111,16 @@ Sources: [GitHub Actions docs](https://docs.github.com/en/actions),
 
 ## Exercises
 
-1. Add a fourth candidate with cuts 0.4 and 1.0 and predict its verdict before running.
-2. Set `slice_tol` to `0.15` and say which candidate now gets through.
-3. `flips` only counts. Write a loop that prints the rows the baseline gets right and the majority-tuned candidate gets wrong. Expect 37.
+1. A slice has 50 examples. The baseline gets 40 right, the candidate 38. Does the gate block it?
+2. In `code/main.py`, change `slice_tol: float = 0.03` to `slice_tol: float = 0.15`. Which candidate now gets through?
+3. A candidate fixes 10 examples and breaks 4, out of 200. How much does its overall accuracy change?
+
+<details><summary>Answers</summary>
+
+1. Yes. 40 / 50 = 0.80 and 38 / 50 = 0.76, a drop of 0.04, more than 0.03.
+2. The one tuned for the majority, because its drop of 0.1125 is now allowed. The over-tuned one is still blocked by its overall score.
+3. It rises by (10 - 4) / 200 = 0.03.
+
+Site mission: it passes, with overall 0.830, common 0.825 and rare 0.850. All three are above the baseline.
+
+</details>

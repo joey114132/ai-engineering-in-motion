@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "You can sort tickets, spot names and search a help centre with nothing but counting.",
-    "mission": "In `code/main.py` search for `refund card invoice`, then drop `invoice`. Predict which document comes first each time.",
-    "clip": "Six help pages are bars. The query grows from one word to three. Bars slide to new ranks and the score on each bar updates. Update card overtakes refund policy once invoice joins the query. All scores come from `main.py`."
+    "mission": "Open `phases/07-natural-language-processing/03-classify-tag-and-search/code/main.py` in a text editor and change `search(\"refund my payment\", DOCS)` to `search(\"refund card invoice\", DOCS)`. Save it. Predict which page number comes first, then run `python3 phases/07-natural-language-processing/03-classify-tag-and-search/code/main.py`. Page 0 is about refunds and page 2 about the card on your invoice. Then drop `invoice` and run it again. Undo the change afterwards.",
+    "clip": "Six help pages are bars, and the best match is orange. The query grows from one word to three. Bars slide to new ranks and the score on each bar updates. Update card overtakes refund policy once invoice joins the query. All scores come from `main.py`."
   },
   "ko": {
     "hook": "세는 것만으로 티켓을 나누고 이름을 짚고 도움말을 검색할 수 있어요.",
-    "mission": "`code/main.py`에서 `refund card invoice`를 검색한 다음 `invoice`를 빼 보세요. 매번 어느 문서가 맨 위일지 먼저 예측하세요.",
-    "clip": "도움말 페이지 여섯 개가 막대예요. 질의가 한 낱말에서 세 낱말로 늘어나요. 막대가 새 순위로 미끄러지고 막대마다 점수가 바뀌어요. invoice가 질의에 들어오면 update card가 refund policy를 앞질러요. 모든 점수는 `main.py`에서 나와요."
+    "mission": "텍스트 편집기로 `phases/07-natural-language-processing/03-classify-tag-and-search/code/main.py`를 열고 `search(\"refund my payment\", DOCS)`를 `search(\"refund card invoice\", DOCS)`로 바꿔 저장하세요. 몇 번 문서가 맨 앞에 올지 예측한 다음 `python3 phases/07-natural-language-processing/03-classify-tag-and-search/code/main.py`를 실행하세요. 0번은 환불 문서이고 2번은 청구서(invoice)의 카드 문서입니다. 그다음 `invoice`를 빼고 다시 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "도움말 페이지 여섯 개가 막대이고 가장 잘 맞는 것은 주황색입니다. 질의가 한 낱말에서 세 낱말로 늘어납니다. 막대가 새 순위로 미끄러지고 막대마다 점수가 바뀝니다. invoice가 질의에 들어오면 update card가 refund policy를 앞지릅니다. 모든 점수는 `main.py`에서 나옵니다."
   }
 }

@@ -24,33 +24,49 @@ Keep the untouched receipts first. If the summary rule has a mistake, fix the ru
 
 ## The Problem
 
-Six raw purchase rows arrive, and one amount says "x". You want daily totals per user and one query that answers "how much did each user spend?". You also need to rerun the job tomorrow without doubling anything.
+Six raw purchase rows arrive, and one amount says "x". You want daily totals per user and one query that answers "how much did each user spend?". Rerunning the job tomorrow must not double anything.
 
 ## The Concept
 
 A pipeline is extract, load and transform, written so a rerun is harmless.
 
+```text
+raw rows (user, amount, day)
+ana  10.5  day 1  -> keep
+bo   x     day 1  -> reject, x counts as 0
+ana  4.5   day 1  -> keep
+cy   7     day 2  -> keep
+ana  4.5   day 2  -> keep
+bo   3     day 2  -> keep
+
+daily totals (6 - 1 = 5 rows make 4 totals)
+ana  day 1: 10.5 + 4.5 = 15
+ana  day 2: 4.5
+bo   day 2: 3
+cy   day 2: 7
+
+ana over both days: 15 + 4.5 = 19.5
+```
+
 [![Raw rows travel through SQL into daily totals](../assets/clip.gif)](../assets/clip.mp4)
 
-*Copies of the six raw rows pass the SQL gate. The bad row is rejected and four totals build up.*
+*Blue copies reach the SQL gate. The bad row turns orange and drops out. Four totals turn green.*
 
 ![ETL reshapes before loading and ELT after](../assets/diagram-etl-vs-elt.gif)
 
-*ELT keeps a raw copy, so a fixed rule can be rerun.*
+*ELT keeps a raw copy (yellow), so a fixed rule can be rerun.*
 
 ![Raw table to fact table joined with the user dimension](../assets/diagram-warehouse-star.gif)
 
-*Facts hold the numbers and dimensions hold the names.*
+*Facts (green) hold the numbers and dimensions (blue) hold the names.*
 
 ![Rows left at each stage and total spend per user](../assets/fig-rows-and-spend.gif)
 
-*Six raw rows become four daily rows and three users.*
+*Six raw rows become four daily rows and three users (orange).*
 
 <details><summary>The math (optional)</summary>
 
-Six raw rows have one bad amount, so 5 rows are accepted. They fall into 4 groups of (user, day): ana on day one is 10.5 + 4.5 = 15, ana on day two is 4.5, bo on day two is 3, and cy on day two is 7.
-
-Summing per user gives ana 19.5, bo 3 and cy 7. Both the SQL job and the Python job give these same 4 rows.
+For each pair (user, day), `total` is the sum of the amounts above 0. Summing again per user gives ana 19.5, bo 3 and cy 7. The SQL job and the Python job give the same 4 daily rows.
 
 </details>
 
@@ -61,16 +77,21 @@ Load the file untouched, tagged with a batch. Reloading a batch replaces it, so 
 ```python
 import csv, io
 
+# load_raw(con, RAW_CSV, "b1") -> 6
+# run it again: still 6 rows in raw_events, not 12
 def load_raw(con, text, batch):
     con.execute("CREATE TABLE IF NOT EXISTS raw_events(batch TEXT, user TEXT, amount TEXT, ts TEXT)")
     con.execute("DELETE FROM raw_events WHERE batch = ?", (batch,))
-    rows = list(csv.reader(io.StringIO(text)))[1:]
+    rows = list(csv.reader(io.StringIO(text)))[1:]  # skip the header line
     con.executemany("INSERT INTO raw_events VALUES (?, ?, ?, ?)", [(batch, *r) for r in rows])
+    return len(rows)
 ```
 
-The transform is one SQL statement that rebuilds the totals from raw, so it can be rerun at any time.
+One SQL statement rebuilds the totals from raw, so it can be rerun at any time.
 
 ```python
+# in: 6 raw rows, x casts to 0 and is dropped
+# out: 4 daily rows such as (ana, 2026-01-01, 15.0)
 con.execute("CREATE TABLE IF NOT EXISTS daily_spend(user TEXT, day TEXT, total REAL, PRIMARY KEY (user, day))")
 con.execute("DELETE FROM daily_spend")
 con.execute("INSERT INTO daily_spend SELECT user, ts, SUM(CAST(amount AS REAL)) "
@@ -87,7 +108,7 @@ python3 phases/04-data-engineering/03-pipelines-and-warehouses/code/main.py
 
 ## Use It
 
-Production pipelines add a scheduler and a real warehouse, but the shape stays the same: raw, transform, serve. Compare `etl_python()` with the SQL result on the same file.
+Production pipelines add a scheduler and a real warehouse but keep the shape: raw, transform, serve. Compare `etl_python()` with the SQL result on the same file.
 
 Sources: [SQLite documentation](https://www.sqlite.org/docs.html),
 [Python sqlite3](https://docs.python.org/3/library/sqlite3.html).
@@ -98,6 +119,16 @@ Sources: [SQLite documentation](https://www.sqlite.org/docs.html),
 
 ## Exercises
 
-1. Load a second batch named b2 with one new row, and predict the new totals.
-2. Change the rule to reject amounts above 10, then rerun only `transform()`.
-3. Add a `dim_day` table and describe what the fact table would point to.
+1. Batch b2 brings one row: bo, 2, day 2. Which totals change?
+2. A new rule also rejects amounts above 10. Find ana's total. Must you refetch the file?
+3. Add a `dim_day` table with one row per day. How many rows, and what replaces the day in `fact_spend`?
+
+<details><summary>Answers</summary>
+
+1. Only bo changes: 3 + 2 = 5 on day 2, so 5 in all. There are still 4 daily rows.
+2. 9. The 10.5 is rejected, which leaves 4.5 + 4.5. No: the raw rows are still stored, so rerun the SQL.
+3. 2 rows. `fact_spend` stores a day id that points to `dim_day`, just as `user_id` points to `dim_user`.
+
+Site mission: 2 rows are rejected, the `x` row and the `-2` row. Raw rises to 7, and the 4 daily totals stay the same.
+
+</details>

@@ -24,60 +24,80 @@ Tools are a shared toolbox in the hall. Any worker can ask what is inside and bo
 
 ## The Problem
 
-One agent that writes and judges its own work tends to approve itself. A second agent with a fixed checklist catches more. But two agents can argue forever, and every team wires its tools differently.
+An agent that judges its own work tends to approve it. A second agent with a checklist catches more. But two agents can argue forever, and teams wire tools differently.
 
 ## The Concept
 
 A capped writer and critic loop gives a second opinion, and an MCP server gives every agent one way to find and call tools.
 
+```text
+task: at most 8 words, must name the Moon
+
+round 1  "Here is a long friendly note
+          about the sea and its rhythm"
+          12 words, no Moon: 2 problems
+round 2  "Tides follow the Moon's pull"
+          5 words, Moon: 0 problems, accepted
+
+stubborn writer: 2 problems in rounds 1, 2, 3
+the cap of 3 stops it, not accepted
+
+what the tool server replies
+tool works            result, isError false
+tool runs and fails   result, isError true
+no such tool          error, code -32602
+```
+
 [![Two writers meet a critic, one passes and one hits the cap](../assets/clip.gif)](../assets/clip.mp4)
 
-*The scripted writer is accepted in round two. The stubborn one is stopped at round three.*
+*Orange bars are problems. The thin green bar means none.*
 
 ![Writer and critic](../assets/diagram-writer-critic.gif)
 
-*The critic sends feedback back to the writer.*
+*The writer (blue) drafts, the critic (yellow) lists problems, and the writer fixes them (green).*
 
 ![An agent talks to an MCP server](../assets/diagram-mcp.gif)
 
-*The agent lists tools first, then calls one.*
+*The agent (blue) asks the server (green) for its tools, then one runs (yellow).*
 
 ![Problems per round and three kinds of reply](../assets/fig-rounds-and-replies.gif)
 
-*A failed tool is a result. An unknown tool is a protocol error.*
+*Left: scripted writer green, stubborn writer orange. Right: tool worked (green), failed (amber), does not exist (orange).*
 
 <details><summary>The math (optional)</summary>
 
-The task needs a note of at most 8 words that names the Moon. The first draft has 12 words and no Moon, so the critic reports 2 problems.
-
-Round two uses the `find_fact` tool, which returns "Tides follow the Moon's pull". That is 5 words and has the Moon, so the critic reports 0 problems.
-
-The stubborn writer repeats its first draft, so it has 2 problems in all 3 rounds and the cap stops it.
-
-JSON-RPC error codes: -32601 means the method was not found and -32602 means invalid parameters, which MCP uses for an unknown tool.
+A request is `{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {...}}`, and the reply carries the same id. JSON-RPC error codes: -32601 means the method was not found and -32602 means invalid parameters, which MCP uses for an unknown tool.
 
 </details>
 
 ## Build It
 
-`handle` takes one JSON-RPC request and returns one reply. A tool that runs and fails returns a normal result with `isError` set, so the model can read what went wrong.
+`critic` lists every broken rule. The tool server counts the words, and its `handle` gives one of the three replies above.
 
 ```python
-def handle(req):
-    base = {"jsonrpc": "2.0", "id": req.get("id")}
-    if req.get("method") == "tools/list":
-        return {**base, "result": {"tools": tools}}
-    ...  # tools/call: unknown tool -> error -32602, tool failure -> isError True
+# critic("Tides follow the Moon's pull") -> [], accepted
+def critic(draft):
+    problems = []
+    if int(call_tool("count_words", text=draft)) > LIMIT:  # LIMIT is 8
+        problems.append(f"too long: limit is {LIMIT} words")
+    if "Moon" not in draft:
+        problems.append("missing the word Moon")
+    return problems
 ```
 
-`refine` runs the writer and critic with a hard cap. It returns the history so you can see every round.
+`refine` runs the writer and critic with a hard cap and keeps every round in `history`.
 
 ```python
-for rnd in range(1, max_rounds + 1):
-    draft = writer(task, problems)
-    problems = critic(draft)
-    if not problems:
-        return {"accepted": True, "rounds": rnd, "history": history}
+# refine(TASK, scripted_writer) -> accepted True, rounds 2
+def refine(task, writer, max_rounds=3):
+    history, problems = [], []
+    for rnd in range(1, max_rounds + 1):
+        draft = writer(task, problems)  # the writer sees the last problems
+        problems = critic(draft)
+        history.append({"round": rnd, "draft": draft, "problems": problems})
+        if not problems:
+            return {"accepted": True, "rounds": rnd, "history": history}
+    return {"accepted": False, "rounds": max_rounds, "history": history}
 ```
 
 ```bash
@@ -88,7 +108,7 @@ python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py
 
 ## Use It
 
-The MCP specification defines `tools/list` and `tools/call` with this shape, so a compatible agent can use any server that follows it.
+The MCP specification defines `tools/list` and `tools/call`, so any agent can use a server that follows it.
 
 Sources: [MCP tools specification](https://modelcontextprotocol.io/specification/latest/server/tools), [JSON-RPC 2.0](https://www.jsonrpc.org/specification), [Model Context Protocol](https://modelcontextprotocol.io).
 
@@ -98,6 +118,16 @@ Sources: [MCP tools specification](https://modelcontextprotocol.io/specification
 
 ## Exercises
 
-1. Add a third rule to `critic`, such as no apostrophes, and watch the rounds change.
-2. Call `tools/call` with `count_words` and no arguments and say which kind of reply you get.
-3. Set `max_rounds` to 1 for the scripted writer and say what the history shows.
+1. How many problems does the critic find in "The Moon pulls the sea twice a day", and in "Every day the moon pulls the sea up twice"?
+2. Which of the three replies comes back when `count_words` gets no text?
+3. In `code/main.py`, change `max_rounds: int = 3` to `max_rounds: int = 1`. Is the scripted writer accepted?
+
+<details><summary>Answers</summary>
+
+1. None in the first: 8 words with Moon. Two in the second: 9 words, and "moon" with a small m does not match.
+2. A result with isError true. The tool exists and starts, but fails because its text is missing.
+3. No. The first draft has 2 problems, and no round is left to fix them.
+
+Site mission: 3 rounds and False. The fact says "Moon's", so it breaks the new rule every time, and the writer has nothing else to offer.
+
+</details>

@@ -29,29 +29,46 @@ Making a picture in one shot is hard, because the model must get every detail ri
 
 Training adds noise to real data and asks the denoiser to find it. Creating runs the film backward.
 
+```text
+one number, x0 = 2, jump to step 30
+signal weight 0.56, noise weight 0.83
+the noise drawn is 0.5
+
+add it:   0.56 x 2 + 0.83 x 0.5
+        = 1.12 + 0.415 = 1.535
+
+undo it, if the noise is known:
+(1.535 - 0.83 x 0.5) / 0.56
+        = 1.12 / 0.56 = 2
+
+signal weight after step 1:    0.999
+after step 30:                 0.56
+after step 60:                 0.09
+```
+
 [![Dots at two values blur into noise, then gather back into two groups](../assets/clip.gif)](../assets/clip.mp4)
 
-*The same dots are blurred by sixty noise steps, then cleaned by sixty denoising steps back onto the two data points.*
+*Orange dots spread as noise is added. Blue dots gather on the two data points (dotted lines) as it is removed.*
 
 ![Add noise to train, remove noise to create](../assets/diagram-noise-chain.gif)
 
-*Six stages: real data, noisy data, pure noise, a noise guess, a small cleaning, and a new sample.*
+*Data (blue) turns into noise (red). The denoiser (purple) guesses it, and each step removes a bit (green).*
 
 ![One jump to any noise level](../assets/diagram-noise-jump.gif)
 
-*One formula jumps straight to any step, so training never walks every step.*
+*One formula mixes signal (blue) and noise (red) for any step.*
 
 ![Signal fades while noise grows, and samples land on two points](../assets/fig-signal-and-samples.gif)
 
-*After sixty steps almost no signal is left, and sixty cleaning steps put the samples back on the two data points.*
+*Left: signal (blue) fades as noise (orange) grows. Right: noise (gray) ends on the two data points (blue).*
 
 <details><summary>The math (optional)</summary>
 
-With `alpha_bar` the running product of `1 - beta`, one jump gives `x_t = sqrt(alpha_bar) * x0 + sqrt(1 - alpha_bar) * eps`. At step 30 the signal weight is 0.56 and the noise weight is 0.83.
+With `alpha_bar` the running product of `1 - beta`, one jump gives `x_t = sqrt(alpha_bar) * x0 + sqrt(1 - alpha_bar) * eps`. The two weights squared add up to 1.
 
-If `eps` is known, `x0 = (x_t - sqrt(1 - alpha_bar) * eps) / sqrt(alpha_bar)`, so training teaches the denoiser to guess `eps`. After 60 steps the signal weight is only 0.09.
+If `eps` is known, `x0 = (x_t - sqrt(1 - alpha_bar) * eps) / sqrt(alpha_bar)`, so training teaches the denoiser to guess `eps`.
 
-Here the guess is exact because the data has just two points. A real model learns it with a neural network. With two points the toy can only return to those two. A model trained on many pictures can land somewhere new.
+Here the guess is exact because the data has just two points, and the toy can only return to those. A real model learns the guess with a neural network and, trained on many pictures, can land somewhere new.
 
 </details>
 
@@ -60,14 +77,17 @@ Here the guess is exact because the data has just two points. A real model learn
 The jump formula and one reverse step are each a line of numpy.
 
 ```python
+# t counts from 0, so t = 29 is step 30
+# q_sample(2, 29, 0.5) -> 1.535
 def q_sample(x0, t, eps):
     return np.sqrt(ALPHA_BARS[t]) * x0 + np.sqrt(1 - ALPHA_BARS[t]) * eps
 
+# sample(2000)[-1] -> 2,000 numbers, each 2 or -2
 def sample(n, seed=0):
     rng = np.random.default_rng(seed)
-    x = rng.normal(size=n)
+    x = rng.normal(size=n)          # pure noise
     path = [x]
-    for t in range(T - 1, -1, -1):
+    for t in range(T - 1, -1, -1):  # from the last step back to the first
         x = reverse_step(x, t, rng)
         path.append(x)
     return np.array(path)  # row 0 is the noise, the last row the finished samples
@@ -83,7 +103,7 @@ python3 phases/09-generative-ai/02-diffusion-from-noise/code/main.py
 
 ## Use It
 
-The Diffusers library packages the same loop as pipelines with a scheduler. Read its schedulers page and match `beta` and `alpha_bar` to this lesson.
+The Diffusers library packages the same loop as pipelines with a scheduler. Match its schedulers' `beta` and `alpha_bar` to this lesson.
 
 ![Six frames of one real denoising run, from colored static to a mountain lake](../assets/real-denoise.jpg)
 
@@ -99,6 +119,16 @@ Sources: [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.1
 
 ## Exercises
 
-1. Change `BETAS` to end at 0.3 and find the step where the signal weight drops below 0.5.
-2. Run `sample` with `T` cut to 10 steps and describe the samples.
-3. Change `MODE` to 3 and check where the samples land.
+1. Jump x0 = -2 to step 30 with noise 1. What is the noisy value? Then undo it.
+2. In `code/main.py`, change `0.15, T` to `0.3, T`. Predict whether more or less signal is left at step 30, then run it.
+3. Change `MODE = 2.0` to `MODE = 3.0`. Where do the samples land?
+
+<details><summary>Answers</summary>
+
+1. 0.56 x (-2) + 0.83 x 1 = -0.29. Undo: (-0.29 - 0.83) / 0.56 = -2.
+2. Less: 0.308, not 0.56, because each step adds more noise.
+3. On 3 and -3. The printed mean |x| becomes 3.0.
+
+Site mission: 1,994 of 4,000 with 60 steps and 1,957 with 10, about half both times. Noise lies evenly around zero, so each side gets half.
+
+</details>

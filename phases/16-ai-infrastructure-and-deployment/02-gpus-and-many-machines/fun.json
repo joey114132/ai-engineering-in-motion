@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Sixteen GPUs cost sixteen times as much but the step gets only 2.8 times faster. The time the GPUs spend talking never shrinks.",
-    "mission": "In `code/main.py` set `RING_MS` to `5`, run `python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py`, and read how the efficiency column changes.",
-    "clip": "A scatter of points on a line, coloured by which worker holds them. A thick line for one worker and a thin line for four workers climb the data together and stay on top of each other. The values come from `main.py`."
+    "mission": "Open `phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py` in a text editor and change `256, 0.5, 20.0` to `256, 0.5, 5.0`, so the GPUs talk 4 times faster. Save it. With 8 workers the efficiency was 31%. Predict the new one, then run `python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py`. Undo the change afterwards.",
+    "clip": "A scatter of points on a line, colored by which worker holds them. A thick gray line for one worker and a thin black line for four workers climb the data together and stay on top of each other. The values come from `main.py`."
   },
   "ko": {
     "hook": "GPU 16개는 값이 16배인데 한 단계는 2.8배만 빨라져요. GPU끼리 말을 주고받는 시간은 줄지 않아요.",
-    "mission": "`code/main.py`에서 `RING_MS`를 `5`로 바꾸고 `python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py`를 실행해 효율 열이 어떻게 달라지는지 읽으세요.",
-    "clip": "직선 위에 놓인 점들을 맡은 worker별로 색칠했어요. worker 하나의 굵은 선과 넷의 가는 선이 함께 데이터로 올라가며 계속 겹쳐 있어요. 값은 `main.py`가 계산한 거예요."
+    "mission": "텍스트 편집기로 `phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py`를 열고 `256, 0.5, 20.0`을 `256, 0.5, 5.0`으로 바꿔 저장하세요. GPU끼리 말을 4배 빨리 주고받습니다. worker가 8개일 때 효율(efficiency)은 31%였습니다. 새 효율을 예측한 다음 `python3 phases/16-ai-infrastructure-and-deployment/02-gpus-and-many-machines/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "직선 위에 놓인 점들을 맡은 worker별로 색칠했습니다. worker 하나의 굵은 회색 선과 넷의 가는 검은 선이 함께 데이터로 올라가며 계속 겹칩니다. 값은 `main.py`가 계산한 값입니다."
   }
 }

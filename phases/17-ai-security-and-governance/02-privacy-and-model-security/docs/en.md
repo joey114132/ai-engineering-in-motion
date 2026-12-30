@@ -30,27 +30,40 @@ Your support bot logs every chat. You must hide emails and phone numbers first. 
 
 Patterns see shapes, not meaning, and a file format can carry code, so check both before you trust them.
 
+```text
+the phone pattern, in words:
+a digit, 7 or more digits, spaces or dashes,
+then a digit
+
+010-9999-1234  0 + "10-9999-123" + 4   hidden
+2026-01-02     2 + "026-01-0"    + 2   hidden!
+12 Oak Street  1, 2, then a letter    no match
+
+six log lines        hidden  damaged  missed
+2 emails, 2 phones   4
+2 dates                      2
+1 name, 1 address                     2
+```
+
 [![Bars count hidden, damaged and missed items as log lines pass](../assets/clip.gif)](../assets/clip.mp4)
 
-*Six log lines pass the redactor. Two harmless dates are damaged and two personal items are missed.*
+*Blue counts items hidden correctly, orange harmless text damaged, and gray personal data missed.*
 
 ![A log line ends up hidden, damaged or missed](../assets/diagram-redaction-outcomes.gif)
 
-*Patterns see shapes, not meaning.*
+*Only the green result is right. Red marks a damaged date, or a missed name or address.*
 
 ![A model file loaded two ways](../assets/diagram-model-file.gif)
 
-*A plain loader runs the file's code. A safe loader refuses it.*
+*A plain loader runs the file's code (red). A safe loader (blue) refuses it and lets numbers through (green).*
 
 ![Counts of hidden, damaged and missed items](../assets/fig-redaction-score.gif)
 
-*Four hidden correctly, two dates damaged, two names or addresses missed.*
+*Blue is right. Orange marks both kinds of mistake.*
 
 <details><summary>The math (optional)</summary>
 
-The six log lines hold 6 real items of personal data. The patterns hide 4 of them and miss 2, a name and a street address. They also hide 2 dates, because the phone pattern accepts a digit, seven or more digits, spaces or dashes, then a digit, and `2026-01-02` fits.
-
-`safe_loads` raises on the first global the file names. The blob in the lesson names `print`, so it raises before anything runs. Plain lists and numbers name no global and load.
+A global is a function or class that a pickle file names, such as `print`. `safe_loads` raises on the first global the file names. The blob in the lesson names `print`, so it raises before anything runs. Plain lists and numbers name no global and load.
 
 </details>
 
@@ -61,9 +74,21 @@ The six log lines hold 6 real items of personal data. The patterns hide 4 of the
 ```python
 PATTERNS = {"EMAIL": r"[\w.+-]+@[\w-]+\.[\w.-]+", "PHONE": r"\+?\d[\d\s().-]{7,}\d"}
 
+# redact("Reach bob@mail.org") -> "Reach [EMAIL]"
+# redact("Order 12 shipped on 2026-01-02") -> "Order 12 shipped on [PHONE]"
+def redact(text):
+    for label, pat in PATTERNS.items():
+        text = re.sub(pat, f"[{label}]", text)
+    return text
+
 class _NoGlobals(pickle.Unpickler):
     def find_class(self, module, name):
         raise pickle.UnpicklingError(f"global refused: {module}.{name}")
+
+# safe_loads(pickle.dumps({"w": [0.1, 0.2]})) -> {"w": [0.1, 0.2]}
+# safe_loads(evil_blob()) -> UnpicklingError: global refused: builtins.print
+def safe_loads(blob):
+    return _NoGlobals(io.BytesIO(blob)).load()
 ```
 
 `Evil.__reduce__` returns `print`, so `pickle.loads` prints a message nobody asked for. `safe_loads` refuses it.
@@ -89,6 +114,16 @@ Sources: [Presidio](https://microsoft.github.io/presidio/),
 
 ## Exercises
 
-1. Add a pattern for a card number and test it on a harmless 16-digit order code.
-2. Make the phone pattern skip dates and count again.
-3. Write the three checks you would run before loading a downloaded model.
+1. Does the phone pattern hide `12345678`, and does it hide `123456789`?
+2. In `code/main.py`, change `"PHONE": r"\+?\d[` to `"PHONE": r"(?<!\d)(?!\d{4}-\d\d-\d\d)\+?\d[`. The new part says "do not start inside a number or at a date". What happens to `false_hits`?
+3. A pickle file matches the hash on its download page. Is it safe to load?
+
+<details><summary>Answers</summary>
+
+1. Not the first: between its first and last digit there are only 6. The second has 7, so it is hidden.
+2. It falls from 2 to 0, and `caught` stays 4. The name and the address are still missed.
+3. No. The hash shows it is the same file, not that the file is harmless. Prefer safetensors.
+
+Site mission: `caught` goes from 4 to 5. The card number fits the phone pattern, so it is hidden, but as `[PHONE]`. Right for the wrong reason.
+
+</details>

@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Cut a page every 75 characters and the sentence you need can land on two index cards. Neither card matches the question.",
-    "mission": "In `code/main.py` set `OVERLAP` to 30, run `python3 phases/10-rag-systems/01-chunk-and-embed/code/main.py`, and read how many sentences the fixed cut splits. The longest sentence has 60 characters. Predict what an overlap of 60 does, then try it.",
-    "clip": "One text is cut two ways. The fixed-size cuts split two sentences and the best chunk scores 0.48. Whole-sentence chunks split none and score 0.71. The numbers come from `main.py`."
+    "mission": "Open `phases/10-rag-systems/01-chunk-and-embed/code/main.py` in a text editor and change `SIZE, OVERLAP = 75, 15` to `SIZE, OVERLAP = 75, 30`. Save it. Predict how many sentences the fixed cut splits, then run `python3 phases/10-rag-systems/01-chunk-and-embed/code/main.py`. The longest sentence has 60 characters. Predict what an overlap of 60 does, then try it. Undo the change afterwards.",
+    "clip": "One text is cut two ways. The fixed-size cuts (orange) split two sentences and the best chunk scores 0.48. Whole-sentence chunks (green) split none and score 0.71. The numbers come from `main.py`."
   },
   "ko": {
     "hook": "75자마다 페이지를 자르면 필요한 문장이 색인 카드 두 장에 나뉠 수 있고 어느 카드도 질문과 맞지 않아요.",
-    "mission": "`code/main.py`에서 `OVERLAP`을 30으로 바꾸고 `python3 phases/10-rag-systems/01-chunk-and-embed/code/main.py`를 실행해 고정 길이 자르기가 문장을 몇 개 가르는지 읽어 보세요. 가장 긴 문장은 60자예요. 겹침이 60이면 어떻게 될지 예측한 다음 해 보세요.",
-    "clip": "같은 글을 두 방식으로 자릅니다. 고정 길이는 문장 둘을 가르고 최고 chunk가 0.48입니다. 문장 단위는 하나도 가르지 않고 0.71입니다. 숫자는 `main.py`가 계산한 값입니다."
+    "mission": "텍스트 편집기로 `phases/10-rag-systems/01-chunk-and-embed/code/main.py`를 열고 `SIZE, OVERLAP = 75, 15`를 `SIZE, OVERLAP = 75, 30`으로 바꿔 저장하세요. 고정 길이 자르기가 문장을 몇 개 가를지 예측한 다음 `python3 phases/10-rag-systems/01-chunk-and-embed/code/main.py`를 실행하세요. 가장 긴 문장은 60자입니다. overlap이 60이면 어떻게 될지 예측한 다음 해 보세요. 나중에 원래대로 되돌리세요.",
+    "clip": "같은 글을 두 방식으로 자릅니다. 고정 길이(주황색)는 문장 둘을 가르고 최고 chunk가 0.48입니다. 문장 단위(초록색)는 하나도 가르지 않고 0.71입니다. 숫자는 `main.py`가 계산한 값입니다."
   }
 }

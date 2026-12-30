@@ -29,40 +29,57 @@ PDF에서 뽑은 글은 낱말 가운데에서 줄이 바뀌어 있고 질문에
 
 검색은 정리와 chunk 나누기가 남겨 준 것만 찾을 수 있습니다.
 
+```text
+질문에서 세는 낱말:
+book, member, borrow
+
+문장 단위 chunk, 낱말 6개:
+member borrow six book three week
+겹치는 낱말: 3개
+점수 = 3 / (sqrt(3) x sqrt(6)) = 0.71
+
+고정 길이 chunk, "Members" 뒤에서 잘림:
+borrow six book three week
+late book cost ten cent day
+"member"는 잃고 "book"은 두 번 나옴
+겹침: borrow 1 + book 2 = 3
+크기: 한 번씩 나온 낱말 9개, book 2번
+9 x 1 + 2 x 2 = 13
+점수 = 3 / (sqrt(3) x sqrt(13)) = 0.48
+```
+
 [![같은 글을 두 방식으로 자르고 점수 막대가 자라는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*고정 길이로 자르면 문장 둘이 갈라지고 문장 단위로 자르면 하나도 갈라지지 않아 점수가 더 높습니다.*
+*주황색은 고정 길이(fixed size) chunk로 문장 둘이 갈라집니다. 초록색은 문장 단위(whole sentences) chunk로 하나도 갈라지지 않고 점수가 더 높습니다.*
 
 ![원본 파일에서 vector까지의 흐름](../assets/diagram-file-to-vectors.gif)
 
-*각 단계는 다음 단계에 더 깨끗한 입력을 넘깁니다.*
+*원본 파일(Raw file, 회색)이 깨끗한 글(Clean text, 파란색), chunk(노란색), vector(초록색)로 바뀝니다.*
 
 ![고정 길이와 문장 단위 비교](../assets/diagram-two-cuts.gif)
 
-*같은 글과 같은 chunk 수에서 피해만 다릅니다.*
+*같은 글을 똑같이 chunk 4개로 잘라도 고정 길이는 문장 2개를 가르고(빨간색, cut은 갈라졌다는 뜻) 문장 단위는 하나도 가르지 않습니다(초록색).*
 
 ![chunk마다 질문과의 점수](../assets/fig-chunk-scores.gif)
 
-*가장 높은 chunk의 점수는 고정 길이에서 0.48이고 문장 단위에서 0.71입니다.*
+*초록색이 가장 높은 chunk입니다. 고정 길이에서 0.48이고 문장 단위에서 0.71입니다.*
 
 <details><summary>The math (optional)</summary>
 
-글은 문장 다섯 개입니다. 고정 길이 chunk는 75자이고 15자씩 되돌아가며 자르므로 chunk 4개가 나오고 문장 2개가 갈라집니다. 문장 단위로 묶어도 chunk는 4개이고 갈라지는 문장은 없습니다.
-
-낱말마다 `crc32`로 64개 칸 중 하나를 골라 거기에 1을 더합니다. 벡터 길이로 나누면 길이가 1인 vector가 되어서 두 vector의 내적이 곧 cosine similarity입니다.
-
-"how many books can a member borrow" 질문에서 고정 길이 chunk의 최고 점수는 0.48입니다. 답 문장 전체가 들어 있는 chunk는 0.71입니다.
+낱말마다 `crc32`로 64개 칸 중 하나를 골라 거기에 1을 더합니다. vector의 길이는 `sqrt(제곱의 합)`입니다. 이 길이로 나누면 길이가 1인 vector가 되어서 두 vector의 내적이 곧 cosine similarity입니다.
 
 </details>
 
 ## 만들기
 
-`clean`은 줄 끝에서 끊긴 낱말을 다시 잇습니다. `fixed_chunks`는 75자마다 자르고 15자씩 되돌아갑니다. `sentence_chunks`는 다음 문장이 들어가지 않을 때까지 문장을 통째로 묶습니다.
+`clean`은 줄 끝에서 끊긴 낱말을 다시 잇습니다(원래 있던 붙임표도 지웁니다). `fixed_chunks`는 문장이 어디서 끝나는지 보지 않고 자릅니다. `sentence_chunks`는 다음 문장이 들어가지 않을 때까지 문장을 통째로 묶습니다.
 
 ```python
 def clean(text):
     return re.sub(r"\s*\n\s*", " ", re.sub(r"-\n(\w)", r"\1", text)).strip()
 
+# 229 characters, size 75, overlap 15
+# -> 0-75, 60-135, 120-195, 180-229
 def fixed_chunks(text, size, overlap):
     out, i = [], 0
     while True:
@@ -70,19 +87,20 @@ def fixed_chunks(text, size, overlap):
         out.append((i, j))
         if j == len(text):
             return out
-        i += size - overlap
+        i += size - overlap  # 75 - 15 = 60 further each time
 ```
 
 `embed`는 낱말마다 해시로 칸을 고르고 vector 길이를 1로 맞춥니다. 그러면 `cosine`은 단순한 내적입니다.
 
 ```python
+# embed("late books") -> 0.71 in two of the 64 slots, 0 elsewhere
 def embed(text, dim=64):
     v = [0.0] * dim
     for w in re.findall(r"[a-z]+", text.lower()):
-        if w not in STOP:
+        if w not in STOP:  # skip words like "the" and "how"
             v[zlib.crc32(w.rstrip("s").encode()) % dim] += 1
     n = math.sqrt(sum(x * x for x in v)) or 1.0
-    return [x / n for x in v]
+    return [x / n for x in v]  # scaled to length 1
 ```
 
 ```bash
@@ -103,6 +121,16 @@ Sources: [pypdf](https://pypdf.readthedocs.io/en/stable/), [Sentence Transformer
 
 ## 연습 문제
 
-1. `OVERLAP`을 60으로 바꾸고 갈라진 문장과 chunk 수를 세어 보세요. 그 대신 무엇이 늘었나요?
-2. 연체료를 묻는 "what do late books cost"로 질문을 바꾸고 가장 높은 chunk를 찾으세요.
-3. `embed`는 이미 낱말 순서를 무시합니다. "dog bites man"과 "man bites dog"가 왜 같은 vector를 받는지 설명하세요.
+1. 글이 100자입니다. 크기 40과 overlap 10으로 자르면 각 chunk는 어디서 시작해 어디서 끝납니까?
+2. `code/main.py`에서 질문 `how many books can a member borrow`를 연체료를 묻는 `what do late books cost`로 바꾸세요. 이제 어느 방식이 이기고 왜 그렇습니까?
+3. `embed`에서 "dog bites man"과 "man bites dog"는 왜 같은 vector를 받습니까?
+
+<details><summary>정답</summary>
+
+1. 0~40, 30~70, 60~100입니다. 시작점이 매번 40 - 10 = 30씩 옮겨 갑니다.
+2. 고정 길이가 0.52 대 0.48로 이깁니다. 이번에는 두 chunk에 모두 답 문장이 온전히 들어 있고 고정 길이 chunk에는 "books"가 두 번 나와 점수가 올라갑니다.
+3. 낱말마다 자기 칸에 1을 더할 뿐입니다. 두 글은 낱말 세 개가 같으므로 순서는 흔적이 남지 않습니다.
+
+사이트 미션: 30에서는 chunk 5개에 여전히 문장 2개가 갈라집니다. 60에서는 가장 긴 문장도 겹치는 부분에 들어가서 하나도 갈라지지 않지만 저장하고 검색할 chunk가 12개로 늘어납니다.
+
+</details>

@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Two agents can check each other, but they can also argue forever. A hard round cap and a standard tool server keep a team of agents useful.",
-    "mission": "In `code/main.py` add a rule to `critic` that rejects apostrophes, and add `print(refine(TASK, scripted_writer)[\"accepted\"])` as the last line. The scripted writer needed 2 rounds. Predict the new number and whether it still passes, then run `python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py`.",
-    "clip": "A scripted writer and a stubborn writer face the same critic. The first is accepted in round two and the second is stopped at round three. The rounds come from `main.py`."
+    "mission": "Open `phases/11-ai-agents/03-many-agents-and-mcp/code/main.py` in a text editor and change `if \"Moon\" not in draft:` to `if \"Moon\" not in draft or \"'\" in draft:`, so an apostrophe is a problem too. Add `print(refine(TASK, scripted_writer)[\"accepted\"])` as the last line and save. The scripted writer needed 2 rounds. Predict the new number and whether it still passes, then run `python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py`. Undo the change afterwards.",
+    "clip": "A scripted writer and a stubborn writer face the same critic. Orange bars are problems, and green means none. The first is accepted in round two and the second is stopped at round three. The rounds come from `main.py`."
   },
   "ko": {
     "hook": "agent 둘이 서로 점검할 수 있지만 끝없이 다툴 수도 있어요. 하드 라운드 상한과 표준 tool 서버가 agent 팀을 쓸모 있게 지켜 줘요.",
-    "mission": "`code/main.py`의 `critic`에 아포스트로피를 거절하는 규칙을 더하고, 맨 끝에 `print(refine(TASK, scripted_writer)[\"accepted\"])`도 더하세요. scripted writer는 원래 2라운드가 걸렸어요. 새 숫자와 여전히 통과할지를 예측한 다음 `python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py`를 돌리세요.",
-    "clip": "scripted writer와 stubborn writer가 같은 critic을 만납니다. 앞의 것은 두 번째 라운드에 통과하고 뒤의 것은 세 번째 라운드에서 멈춥니다. 라운드는 `main.py`가 만든 값입니다."
+    "mission": "텍스트 편집기로 `phases/11-ai-agents/03-many-agents-and-mcp/code/main.py`를 열고 `if \"Moon\" not in draft:`을 `if \"Moon\" not in draft or \"'\" in draft:`으로 바꿔 아포스트로피도 문제로 치게 하세요. 맨 끝에 `print(refine(TASK, scripted_writer)[\"accepted\"])`를 더해 저장하세요. scripted writer는 원래 2라운드가 걸렸습니다. 새 숫자와 여전히 통과할지를 예측한 다음 `python3 phases/11-ai-agents/03-many-agents-and-mcp/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "scripted writer와 stubborn writer가 같은 critic을 만납니다. 주황색 막대는 문제이고 초록색은 문제가 없다는 뜻입니다. 앞의 것은 두 번째 라운드에 통과하고 뒤의 것은 세 번째 라운드에서 멈춥니다. 라운드는 `main.py`가 만든 값입니다."
   }
 }

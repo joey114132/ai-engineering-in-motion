@@ -28,29 +28,48 @@ A voice recording is thousands of numbers every second, and a film adds a whole 
 
 Cut each input into pieces, count the pieces, and watch the cost, because every piece looks at every other piece.
 
+```text
+1 second of sound: 8,000 numbers
+window of 256, moved on by 128 each time
+(8,000 - 256) / 128 = 60.5, so 60 moves
+1 + 60 = 61 slices
+
+image 64 by 64, patches 16 by 16
+4 across x 4 down = 16 patches
+
+video, 16 frames of that size
+one patch per frame:     16 x 16 = 256 tokens
+one patch per 2 frames:  8 x 16 = 128 tokens
+
+attention pairs: tokens x tokens
+256 x 256 = 65,536
+128 x 128 = 16,384, a quarter
+
+12 words and 2 images: 12 + 2 x 16 = 44
+44 x 44 = 1,936 pairs
+```
+
 [![A spectrogram grows column by column as a window slides over a changing tone](../assets/clip.gif)](../assets/clip.mp4)
 
-*A short window slides over the wave, and each slice adds one column showing which pitch is loudest.*
+*The orange window slides over the wave (blue). Each slice adds one column below, and yellow marks the loudest pitch.*
 
 ![Text, sound and image pieces join into one sequence for one model](../assets/diagram-one-sequence.gif)
 
-*Each kind of input becomes tokens, and the model sees one row.*
+*Text (blue), sound (purple) and image (yellow) become one row of tokens (green) for one model (red).*
 
 ![Counting video tokens by sharing time](../assets/diagram-video-tokens.gif)
 
-*Letting a patch span two frames halves the tokens.*
+*One patch per frame: 256 tokens (red). A patch over two frames: 128 (green).*
 
 ![Spectrogram of a tone that changes pitch, and relative video cost](../assets/fig-spectrogram-and-tokens.gif)
 
-*The spectrogram shows the pitch jump, and sharing time cuts tokens to half and attention pairs to a quarter.*
+*Left: yellow shows the pitch jump. Right: sharing time halves tokens (blue) and quarters attention pairs (orange).*
 
 <details><summary>The math (optional)</summary>
 
-At 8,000 samples per second, a window of 256 and a hop of 128 give 1 + floor((8,000 - 256) / 128) = 61 slices per second. A 440 Hz tone peaks near bin 14, which is 437.5 Hz, because bins are 31.25 Hz apart.
+Slices are `1 + floor((samples - window) / hop)`, where the hop is how far the window moves.
 
-A 64 by 64 image with 16 by 16 patches has 16 patches. A video of 16 frames then has 256 tokens, or 128 if each patch spans 2 frames.
-
-Attention compares every token with every token, so the pairs are the length squared: 128 tokens give 16,384 pairs and 256 give 65,536. Twelve text tokens plus two images of 16 patches make 44 tokens and 1,936 pairs.
+Each slice splits into pitch bins that are 8,000 / 256 = 31.25 Hz apart. A 440 Hz tone therefore peaks in bin 14, at 14 x 31.25 = 437.5 Hz, the nearest bin.
 
 </details>
 
@@ -59,13 +78,16 @@ Attention compares every token with every token, so the pairs are the length squ
 `patchify` cuts an image into tiles and `spectrogram` slides a window over a wave.
 
 ```python
+# a 4 by 4 image of 0 to 15, p = 2
+# -> 0 1 4 5 | 2 3 6 7 | 8 9 12 13 | 10 11 14 15
 def patchify(img, p):
     h, w, c = img.shape
     return img.reshape(h // p, p, w // p, p, c).transpose(0, 2, 1, 3, 4).reshape(-1, p * p * c)
 
+# 1 second, 8,000 numbers -> 61 slices, 129 pitches each
 def spectrogram(wave):
-    window = np.hanning(WIN)
-    n = 1 + (len(wave) - WIN) // HOP
+    window = np.hanning(WIN)          # fades both ends of a slice to 0
+    n = 1 + (len(wave) - WIN) // HOP  # 61
     return np.array([np.abs(np.fft.rfft(window * wave[i * HOP:i * HOP + WIN])) for i in range(n)])
 ```
 
@@ -96,6 +118,16 @@ Sources: [Vision Transformer](https://arxiv.org/abs/2010.11929),
 
 ## Exercises
 
-1. Change `HOP` to 64 and predict the number of slices per second before running.
-2. Find a patch size that makes a 64 by 64 image 64 tokens.
-3. Add a third image to the mixed sequence and count the pairs.
+1. In `code/main.py`, change `WIN, HOP = 256, 128` to `WIN, HOP = 256, 64`. How many slices fill one second?
+2. Which patch size cuts a 64 by 64 image into 64 tokens?
+3. Add a third image to the 12 words. How many tokens and attention pairs is that?
+
+<details><summary>Answers</summary>
+
+1. 122. (8,000 - 256) / 64 = 121, and 121 + 1 = 122. A smaller hop makes more slices.
+2. 8 by 8, since 8 across x 8 down = 64.
+3. 12 + 3 x 16 = 60 tokens and 60 x 60 = 3,600 pairs. One more image nearly doubles the 1,936 pairs.
+
+Site mission: 64 tokens, since 16 / 4 = 4 groups of 16 patches. That is 64 x 64 = 4,096 pairs, a quarter of 16,384.
+
+</details>

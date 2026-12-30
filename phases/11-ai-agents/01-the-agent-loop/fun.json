@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "A model cannot check today's weather, but it can ask a tool, read the answer, and ask again. That loop is an agent.",
-    "mission": "In `code/main.py` call `run(TASK, scripted_model, max_steps=2)` and read the result. What does the step limit do to a model that was about to answer?",
-    "clip": "The agent loop turns twice, calling the weather tool for Oslo and for Rome, then answers on step three. The log lines come from `main.py`."
+    "mission": "Open `phases/11-ai-agents/01-the-agent-loop/code/main.py` in a text editor and change `run(TASK, stuck_model, max_steps=4)` to `run(TASK, scripted_model, max_steps=2)`. Save it. This model was about to answer at step 3. Predict the last line, then run `python3 phases/11-ai-agents/01-the-agent-loop/code/main.py`. Undo the change afterwards.",
+    "clip": "The agent loop turns twice, calling the weather tool for Oslo and for Rome, then answers on step three. Requests are blue, tool replies brown and the final answer green. The log lines come from `main.py`."
   },
   "ko": {
     "hook": "모델은 오늘 날씨를 직접 확인할 수 없지만 도구에 묻고 답을 읽고 다시 물을 수 있어요. 그 반복이 agent예요.",
-    "mission": "`code/main.py`에서 `run(TASK, scripted_model, max_steps=2)`를 호출하고 결과를 읽어 보세요. 막 답하려던 모델에게 step limit은 무슨 일을 하나요?",
-    "clip": "에이전트 루프가 두 바퀴 돌며 Oslo와 Rome의 날씨 도구를 부르고 세 번째 단계에서 답합니다. 기록 줄은 `main.py`가 만든 값입니다."
+    "mission": "텍스트 편집기로 `phases/11-ai-agents/01-the-agent-loop/code/main.py`를 열고 `run(TASK, stuck_model, max_steps=4)`를 `run(TASK, scripted_model, max_steps=2)`로 바꿔 저장하세요. 이 모델은 3단계에서 답하려던 참입니다. 출력의 마지막 줄을 예측한 다음 `python3 phases/11-ai-agents/01-the-agent-loop/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "에이전트 루프가 두 바퀴 돌며 Oslo와 Rome의 날씨 도구를 부르고 세 번째 단계에서 답합니다. 요청은 파란색, tool의 답은 갈색, 최종 답은 초록색입니다. 기록 줄은 `main.py`가 만든 값입니다."
   }
 }

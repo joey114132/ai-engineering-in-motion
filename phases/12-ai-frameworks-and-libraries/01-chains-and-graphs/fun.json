@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "A chain runs once and hands back whatever it got. A graph checks its answer and goes back until nothing is missing.",
-    "mission": "In `code/main.py` add a fourth sentence and key to `SENTS` and `KEYS`. Predict the number of steps, then run `python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py`.",
-    "clip": "A graph visits draft, check and revise, and the answer gains one sentence per revise. The step count and keys covered come from `main.py`."
+    "mission": "Open `phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py` in a text editor. In `SENTS`, change `\"The nearest chunks come back first\"]` to `\"The nearest chunks come back first\", \"The model writes the answer\"]`. In `KEYS`, change `\"nearest\"]` to `\"nearest\", \"writes\"]`. Save it. The graph took 6 steps before. Predict the new number, then run `python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py`. Undo the changes afterwards.",
+    "clip": "A graph visits draft, check and revise, with the running node in yellow, and the answer gains one sentence per revise. The step count and keys covered come from `main.py`."
   },
   "ko": {
     "hook": "chain은 한 번 실행하고 얻은 것을 그대로 돌려줘요. graph는 답을 검사하고 빠진 것이 없을 때까지 되돌아가요.",
-    "mission": "`code/main.py`의 `SENTS`와 `KEYS`에 네 번째 문장과 키워드를 더하세요. 단계 수를 예측한 다음 `python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py`를 실행해 보세요.",
-    "clip": "graph가 draft와 check와 revise를 오가고 revise마다 답에 문장이 하나씩 늘어납니다. 단계 수와 채운 키워드 수는 `main.py`가 계산한 값입니다."
+    "mission": "텍스트 편집기로 `phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py`를 여세요. `SENTS`에서 `\"The nearest chunks come back first\"]`를 `\"The nearest chunks come back first\", \"The model writes the answer\"]`로 바꾸고 `KEYS`에서 `\"nearest\"]`를 `\"nearest\", \"writes\"]`로 바꿔 저장하세요. graph는 원래 6단계였습니다. 새 단계 수를 예측한 다음 `python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "graph가 draft와 check와 revise를 오가고 지금 실행 중인 node는 노란색입니다. revise마다 답에 문장이 하나씩 늘어납니다. 단계 수와 채운 키워드 수는 `main.py`가 계산한 값입니다."
   }
 }

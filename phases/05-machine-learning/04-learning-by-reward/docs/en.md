@@ -30,9 +30,28 @@ A corridor has six cells in a row. The agent starts at the left end and a reward
 
 Q-learning keeps a table of Q-values. After each move it nudges one entry toward the reward it just saw plus gamma times the best value of the next cell.
 
+```text
+gamma 0.9, nudge size (alpha) 0.5
+every Q starts at 0
+
+cell 4, first step into the goal, reward 1:
+0 + 0.5 x (1 - 0) = 0.5
+cell 3, next episode, on to cell 4, reward 0:
+0 + 0.5 x (0.9 x 0.5 - 0) = 0.225
+cell 4, into the goal again:
+0.5 + 0.5 x (1 - 0.5) = 0.75
+
+after many episodes
+cell 4: 1.00
+cell 3: 0.9 x 1.00 = 0.90
+cell 2: 0.9 x 0.90 = 0.81
+cell 1: 0.9 x 0.81 = 0.73
+cell 0: 0.9 x 0.73 = 0.66
+```
+
 [![Episodes shrink to the shortest walk while Q-values spread from the goal](../assets/clip.gif)](../assets/clip.mp4)
 
-*The first episode wanders for 26 steps. By episode 7 the agent walks 5 steps, and values spread backward from the goal.*
+*The first episode wanders for 26 steps. By episode 5 the agent walks 5, and values (blue bars) spread backward from the goal.*
 
 ![The agent and world loop](../assets/diagram-reward-loop.gif)
 
@@ -40,11 +59,11 @@ Q-learning keeps a table of Q-values. After each move it nudges one entry toward
 
 ![One Q-learning update in four steps](../assets/diagram-q-update.gif)
 
-*The nudge moves a Q-value toward a target built from the reward.*
+*The nudge (green) moves a Q-value toward a target built from the reward (purple).*
 
 ![Steps per episode and learned values](../assets/fig-steps-and-values.gif)
 
-*A random walk needs 26 steps on average. The learned value is 1 beside the goal and shrinks by gamma with each cell back.*
+*A random walk, cut at 50 steps, averages 26 (orange line). Learned values (blue bars) are 1 beside the goal and shrink by gamma per cell back.*
 
 <details><summary>The math (optional)</summary>
 
@@ -59,6 +78,8 @@ With gamma 0.9, the reward arrives on the fifth move from cell 0, so it is disco
 The environment is two lines: move, clip at the wall, reward at the goal.
 
 ```python
+# cell s = 4, action a = 1 (right) -> 5, 1.0, True
+# cell s = 0, action a = 0 (left)  -> 0, 0.0, False
 s2 = min(max(s + (1 if a else -1), 0), GOAL)
 return s2, float(s2 == GOAL), s2 == GOAL
 ```
@@ -66,6 +87,7 @@ return s2, float(s2 == GOAL), s2 == GOAL
 The learning step is one update per move.
 
 ```python
+# cell 4, first step into the goal: 0 + 0.5 * (1 + 0 - 0) = 0.5
 Q[s, a] += alpha * (r + gamma * Q[s2].max() * (not done) - Q[s, a])
 ```
 
@@ -77,7 +99,7 @@ python3 phases/05-machine-learning/04-learning-by-reward/code/main.py
 
 ## Use It
 
-Real projects use libraries such as Gymnasium for environments and Stable-Baselines3 for algorithms. Their agents follow the same loop: act, observe a reward, update.
+Real projects use Gymnasium for environments and Stable-Baselines3 for algorithms. Their agents follow the same loop: act, observe a reward, update.
 
 Sources: [Gymnasium documentation](https://gymnasium.farama.org/).
 
@@ -87,6 +109,16 @@ Sources: [Gymnasium documentation](https://gymnasium.farama.org/).
 
 ## Exercises
 
-1. Set `gamma` to 0.5 and read the Q-values. Why do far cells look nearly worthless?
-2. Set `eps` to 1.0. Does the learned policy change? Does the walk get shorter?
-3. Move the reward to cell 3 and rerun. Which cells change?
+1. With gamma 0.5, what values do cells 4 down to 0 settle at?
+2. In `code/main.py`, change `hist = train()` to `hist = train(eps=1.0)`, so every move is random. Does the learned policy change? Do the walks get shorter?
+3. With gamma 0.9, the reward moves to cell 3. Which cells get which values?
+
+<details><summary>Answers</summary>
+
+1. 1, 0.5, 0.25, 0.125 and 0.0625. Each cell back halves the value, so far cells look nearly worthless.
+2. The policy stays "right" in every cell. The walks do not get shorter: the last 20 episodes average 33.3 steps instead of 6.05.
+3. Cell 2 gets 1, cell 1 gets 0.9 and cell 0 gets 0.81.
+
+Site mission: the values shrink from 0.41, 0.61, 0.77, 0.89 and 1.00 to 0.00, 0.01, 0.06, 0.26 and 0.65. Smaller nudges spread the reward more slowly.
+
+</details>

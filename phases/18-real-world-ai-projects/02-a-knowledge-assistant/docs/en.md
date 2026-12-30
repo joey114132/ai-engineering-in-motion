@@ -28,27 +28,46 @@ Customers ask about returns, shipping, warranty and care. The answers live in fo
 
 The model may only repeat what retrieval hands it, so the quality of the chunks decides the quality of the answer.
 
+```text
+"Where is the serial number?"
+chunk warranty#1   score 0.37
+all other chunks   score 0.00
+0.37 is over the floor of 0.15
+answer: that chunk's text + [warranty#1]
+
+"Who won the football match yesterday?"
+all chunks         score 0.00
+0.00 is under 0.15
+answer: not found
+
+six test questions, cut at 80 characters
+answer in the top chunk   3 / 6 = 0.50
+answer in the top three   5 / 6 = 0.83
+cut at 200 characters
+answer in the top chunk   6 / 6 = 1.00
+```
+
 [![Score bars grow for each chunk, one is picked, then a stray question finds none](../assets/clip.gif)](../assets/clip.mp4)
 
-*A question scores every chunk. A football question scores none, so the answer is not found.*
+*Each bar scores one chunk, the best in blue. The dashed line is the floor. The football question ends with no bars.*
 
 ![Documents become chunks, vectors and a cited answer](../assets/diagram-rag-pipeline.gif)
 
-*Only the chunks answer, never memory.*
+*Documents (yellow) become chunks and vectors (purple). A search (blue) picks one for the cited answer (green).*
 
 ![A score floor decides between an answer and not found](../assets/diagram-not-found.gif)
 
-*A wrong guess is worse than no answer.*
+*Above the floor: a cited answer (green). Below it: "not found" (yellow).*
 
 ![Recall for two chunk sizes](../assets/fig-recall-by-chunk-size.gif)
 
-*Cutting 80 characters loses half the answers at the top spot.*
+*Orange checks the top chunk, blue the top three. At 80 characters the top chunk misses half the answers.*
 
 <details><summary>The math (optional)</summary>
 
-Chunks overlap by 40 characters. At 80 characters the four documents make 30 chunks, and the answer text is in the top chunk for 0.50 of the six questions and in the top three for 0.83. At 200 characters they make 9 chunks and both recalls are 1.00.
+Chunks overlap by 40 characters. Cut at 80 characters, the four documents make 30 chunks. Cut at 200 they make 9, and recall at 1 and at 3 are both 1.00.
 
-A chunk's weight for a word is its count times `log(N / df) + 1`, then the vector is normalised. The cosine score of the best chunk must reach 0.15, otherwise the answer is "not found". The football question scores 0.00.
+A chunk's weight for a word is its count times `log(N / df) + 1`, where N is the number of chunks and df is how many contain the word. Vectors are then scaled to length 1, so their dot product is the cosine score.
 
 </details>
 
@@ -57,14 +76,17 @@ A chunk's weight for a word is its count times `log(N / df) + 1`, then the vecto
 Cut with overlap, weight words, and rank chunks by cosine score.
 
 ```python
+# chunk("abcdefghij", 5, 2) -> ["abcde", "defgh", "ghij"]
 def chunk(text, size, overlap):
     step = size - overlap
     return [text[i:i + size] for i in range(0, max(len(text) - overlap, 1), step)]
 
+# retrieve(ix, "Where is the serial number?")[0] -> (0.37, "warranty", 1, text of the chunk)
 def retrieve(ix, question, k=3):
-    scores = ix["mat"] @ embed(question, ix["index"], ix["idf"])
+    scores = ix["mat"] @ embed(question, ix["index"], ix["idf"])  # one score per chunk
     return [(float(scores[j]), *ix["items"][j]) for j in np.argsort(-scores)[:k]]
 
+# answer(ix, "Who won the football match yesterday?") -> "not found"
 def answer(ix, question, k=3, min_score=0.15):
     score, src, i, text = retrieve(ix, question, k)[0]
     return "not found" if score < min_score else f"{text.strip()} [{src}#{i}]"
@@ -80,7 +102,7 @@ python3 phases/18-real-world-ai-projects/02-a-knowledge-assistant/code/main.py
 
 ## Use It
 
-A production assistant swaps these word-weight vectors for a learned embedding model and stores them in a vector database. The check is the same: recall at k on questions you wrote down.
+A production assistant uses a learned embedding model and a vector database. The check is the same: recall at k on questions you wrote down.
 
 Sources: [RAG paper](https://arxiv.org/abs/2005.11401),
 [Sentence Transformers quickstart](https://www.sbert.net/docs/quickstart.html).
@@ -91,6 +113,16 @@ Sources: [RAG paper](https://arxiv.org/abs/2005.11401),
 
 ## Exercises
 
-1. Add a document and a question about it, then run `recall_at`.
-2. Try 500 characters and compare the length of the answers.
-3. Raise `min_score` to 0.3 and find which three real questions turn into "not found".
+1. `chunk("abcdefghij", 4, 2)` cuts 4 letters and moves on 2 each time. Write the pieces.
+2. The six best scores are 0.58, 0.29, 0.48, 0.20, 0.37 and 0.25. Which questions become "not found" at `min_score` 0.3?
+3. The longest document has 362 characters. Cut at 500, how many chunks are there, and what is an answer?
+
+<details><summary>Answers</summary>
+
+1. `abcd`, `cdef`, `efgh`, `ghij`.
+2. The second, fourth and sixth: 0.29, 0.20 and 0.25 are below 0.3.
+3. 4 chunks, one per document. Every answer is a whole document, so it is found but slow to read.
+
+Site mission: recall at 1 stays at 0.5, the same as at 80 characters, while recall at 3 rises to 1.0.
+
+</details>

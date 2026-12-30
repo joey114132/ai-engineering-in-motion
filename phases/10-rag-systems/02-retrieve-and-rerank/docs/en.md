@@ -27,52 +27,66 @@ Someone asks what error E1234 means. A meaning search ranks the page for a diffe
 
 ## The Concept
 
-Real questions mix ideas and exact names, so a retriever should use both and then check the finalists closely.
+Questions mix ideas and exact names, so a retriever should use both and recheck the best few.
+
+```text
+question: what does E1234 mean
+meaning list:   1. doc 3   2. doc 0
+keyword list:   1. doc 0   2. doc 3
+
+fusion adds 1 / (60 + rank) from both lists
+doc 3:  1/61 + 1/62 = 0.0164 + 0.0161 = 0.0325
+doc 0:  1/62 + 1/61 = 0.0161 + 0.0164 = 0.0325
+a tie, and doc 3 was met first
+
+reranker: share of question words found
+doc 0 has "E1234" and "mean":  2 of 2 = 1.0
+doc 3 has only "mean":         1 of 2 = 0.5
+doc 0 moves to the top
+```
 
 [![Seven passages change places across four steps](../assets/clip.gif)](../assets/clip.mp4)
 
-*Doc 3 starts first, doc 0 draws level, and the reranker puts doc 0 on top.*
+*Green is doc 0, the right one. Orange is doc 3, a different code.*
 
 ![One question through the pipeline](../assets/diagram-hybrid-pipeline.gif)
 
-*Two searches run side by side, then fusion and reranking.*
+*Meaning (blue) and keyword (purple) searches feed fusion (yellow), then the reranker (green).*
 
 ![Each search covers the other's gap](../assets/diagram-search-gaps.gif)
 
-*Meaning search misses the code, and keyword search keeps it.*
+*Meaning search (blue) misses the code. Keyword search (purple) finds it.*
 
 ![Rank of three documents at each step](../assets/fig-rank-by-step.gif)
 
-*Doc 0 and doc 3 swap places until the reranker settles it.*
+*Doc 0 (green) against doc 3 (orange).*
 
 <details><summary>The math (optional)</summary>
 
-BM25 adds, for each query word, `idf × tf × (k1 + 1) / (tf + k1 × (1 - b + b × length / average))`, with k1 = 1.5 and b = 0.75.
-
-Rank fusion gives a document the sum of 1 / (60 + rank) over the lists. Doc 3 is first and doc 0 second in the meaning list, and the order flips in the keyword list. Both earn 1 / 61 + 1 / 62, a tie.
-
-The reranker's coverage score is the share of query words found in the passage. For "what does E1234 mean", doc 0 covers both words (1.0) and doc 3 only "mean" (0.5).
+BM25 adds, for each query word, `idf × tf × (k1 + 1) / (tf + k1 × (1 - b + b × length / average))`, with k1 = 1.5 and b = 0.75. `tf` counts the word in the passage, and `idf` is high for a rare word.
 
 </details>
 
 ## Build It
 
-`dense_rank` scores every stored vector and sorts. `bm25_rank` does the same with word counts. `rrf` merges the lists, and `rerank` re-sorts the top few by `coverage`.
+`dense_rank` scores every stored vector and sorts. `bm25_rank` does the same with word counts. `rrf` merges them, and `rerank` re-sorts the top few by `coverage`.
 
 ```python
+# rrf([[3, 0], [0, 3], [0, 3]]) -> [0, 3]
 def rrf(rankings, k=60):
     score = {}
     for r in rankings:
-        for pos, i in enumerate(r, 1):
+        for pos, i in enumerate(r, 1):  # 1st place gives 1/61
             score[i] = score.get(i, 0) + 1 / (k + pos)
     return sorted(score, key=lambda i: -score[i])
 
+# coverage("what does E1234 mean", DOCS[3]) -> 0.5
 def coverage(query, doc):
     q = set(words(query))
     return len(q & set(words(doc))) / len(q)
 ```
 
-The meaning vector ignores codes like E1234 on purpose. That is the weakness the keyword list repairs.
+The meaning vector ignores codes like E1234 on purpose, and the keyword list repairs that.
 
 ```bash
 cd ai-engineering-in-motion
@@ -82,7 +96,7 @@ python3 phases/10-rag-systems/02-retrieve-and-rerank/code/main.py
 
 ## Use It
 
-A real reranker is a cross-encoder model from Sentence Transformers. It replaces `coverage` and sees the question and passage as one input. Compare its order with ours.
+A real reranker is a cross-encoder model, for example from Sentence Transformers. It replaces `coverage`.
 
 Sources: [cross-encoders](https://www.sbert.net/examples/applications/cross-encoder/README.html), [rank fusion paper](https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf), [Passage Re-ranking with BERT](https://arxiv.org/abs/1901.04085).
 
@@ -92,6 +106,16 @@ Sources: [cross-encoders](https://www.sbert.net/examples/applications/cross-enco
 
 ## Exercises
 
-1. Change `QUERY` to "pump pressure" and explain why all four lists now agree.
-2. Add a third ranking, shortest passage first, and watch the fused order.
-3. Say why `coverage` cannot replace a real reranker on long passages.
+1. Doc A is 1st in one list and 4th in the other. Doc B is 2nd in both. Which one wins the fusion?
+2. In `code/main.py`, change `rrf([d, s])` to `rrf([d, s, s])`. Which doc leads the fused list?
+3. A long manual has "E1234" on page 1 and an unrelated "mean" on page 9. What does `coverage` give it?
+
+<details><summary>Answers</summary>
+
+1. B. It earns 1/62 + 1/62 = 0.0323, and A earns 1/61 + 1/64 = 0.0320. Two good places beat one top place.
+2. Doc 0. It is now 1st in two of the three lists.
+3. 1.0, a full score, because both words are there. It only counts words. A real reranker reads whether they belong together.
+
+Site mission: all four lists start 0, 1, 2, 6. The question has no code, so both searches see the same two words and rank alike.
+
+</details>

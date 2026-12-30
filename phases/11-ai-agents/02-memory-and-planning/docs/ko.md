@@ -24,33 +24,50 @@
 
 ## 문제
 
-사용자가 한 번 Python을 선호한다고 말했고 일주일 뒤에 스크립트에 어떤 언어를 쓸지 묻습니다. agent는 옛 메시지를 모두 들고 다닐 수 없으므로 그 사실 하나를 찾아야 합니다. 데이터 작업에는 서로 의존하는 단계도 있고 한 단계가 가끔 실패합니다.
+사용자가 한 번 Python을 선호한다고 말했고 일주일 뒤에 스크립트에 어떤 언어를 쓸지 묻습니다. agent는 옛 메시지를 모두 들고 다닐 수 없는데 그 사실을 어떻게 찾을까요? 그리고 계획의 한 단계가 실패하면 어떻게 될까요?
 
 ## 개념
 
 recall은 저장된 사실마다 점수를 매기고 계획은 필요한 단계가 끝난 뒤에야 각 단계를 실행합니다.
 
+```text
+시간 4의 질문에서 세는 낱말:
+language, user, prefer, script
+
+"prefers Python over Java for scripts", 나이 4
+겹침 user, prefer, script:  3 / 4 = 0.75
+최신 보너스:  0.3 x 0.5 = 0.15
+점수:  0.75 + 0.15 = 0.90
+
+"likes short answers", 나이 1
+겹침 user:  1 / 4 = 0.25
+최신 보너스:  0.3 x 0.84 = 0.25
+점수:  0.25 + 0.25 = 0.50
+
+계획: load 성공, clean 성공, stats 성공,
+train 실패, train 성공, report 성공
+단계 5개, 실행 6번, 재시도 1번
+```
+
 [![계획의 단계가 켜지고 실패한 단계가 다시 도는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*train 단계가 한 번 실패하고 다시 시도해서 통과합니다. 아래에서는 기억 점수가 채워집니다.*
+*초록색은 통과한 단계이고 주황색은 다시 시도하기 전에 실패한 train입니다. 아래에서 점수가 가장 높은 기억은 파란색이고 나머지는 회색입니다. 점수는 질문 끝에 "for scripts"를 붙였을 때의 값입니다.*
 
 ![기억을 꺼내는 과정](../assets/diagram-recall.gif)
 
-*겹치는 낱말이 있어야 사실에 점수가 생깁니다.*
+*사실마다 점수를 매기고(파란색) 점수가 높은 두 개를 모델에 넘깁니다(초록색). 겹치는 낱말(share words)이 있어야 점수가 생깁니다.*
 
 ![의존 순서대로 실행되는 계획](../assets/diagram-plan.gif)
 
-*report는 train과 stats를 둘 다 기다립니다.*
+*report(초록색)는 train(노란색)과 stats(파란색)를 둘 다 기다립니다.*
 
 ![사실 점수와 계획 실행](../assets/fig-recall-and-plan.gif)
 
-*계속 실패하는 단계는 report를 막지만 stats는 막지 않습니다.*
+*왼쪽은 겹치는 낱말 점수(shared words, 파란색)에 최신 보너스(recent bonus, 초록색)를 더한 값입니다. 오른쪽에서 초록색은 통과, 주황색은 실패, 회색은 건너뜀입니다.*
 
 <details><summary>The math (optional)</summary>
 
-사실의 점수는 관련도에 최신도 보너스를 더한 값입니다. 관련도는 질문의 낱말 가운데 그 사실이 담은 낱말의 비율입니다. 보너스는 0.3 × 0.5^(나이 / 4)이므로 시간 단위 네 개마다 절반이 됩니다.
-
-시간 4에 스크립트를 묻는 질문에서 Python 사실은 낱말 4개 중 3개가 겹쳐서 0.75 + 0.3 × 0.5 = 0.9점입니다. 짧은 답변 사실은 4개 중 1개가 겹치고 더 최근이라 0.25 + 0.252 = 0.502점입니다. 땅콩 사실은 0.428점입니다.
+사실의 점수는 관련도에 최신도 보너스를 더한 값입니다. 관련도는 질문의 낱말 가운데 그 사실이 담은 낱말의 비율입니다. 보너스는 0.3 × 0.5^(나이 / 4)이므로 시간 단위 네 개마다 절반이 됩니다. 나이 4에서 0.15이고 나이 8에서 0.075입니다.
 
 창은 낱말 수의 합이 예산에 들어가는 가장 최근 메시지를 남깁니다.
 
@@ -58,25 +75,39 @@ recall은 저장된 사실마다 점수를 매기고 계획은 필요한 단계�
 
 ## 만들기
 
-`Memory.scores`는 질문과 겹치는 정도에 먼저 점수를 주고 최신도에 나중에 줍니다. 겹치는 낱말이 없는 사실은 점수가 없어서 방금 들어온 무관한 사실도 꺼내지 않습니다.
+`Memory.scores`는 질문과 겹치는 정도에 먼저 점수를 주고 최신도에 나중에 줍니다. 겹치는 낱말이 없는 사실은 아무리 새것이어도 점수가 없습니다.
 
 ```python
-rel = len(q & words(it["text"])) / len(q)
-score = rel + 0.3 * 0.5 ** ((now - it["t"]) / half_life)
+# inside class Memory
+# scores(question, now=4) -> 0.90 Python, 0.43 peanuts, 0.50 short answers
+def scores(self, query, now, half_life=4.0):
+    q, out = words(query), []
+    for it in self.items:
+        if rel := len(q & words(it["text"])) / len(q):  # 0 shared words: skipped
+            out.append((rel + 0.3 * 0.5 ** ((now - it["t"]) / half_life), it["text"]))
+    return out
 ```
 
-`run_plan`은 `TopologicalSorter` 순서로 단계를 걷습니다. 실패한 단계는 다시 시도하고 필요한 단계가 끝내 성공하지 못한 단계는 건너뜁니다.
+`run_plan`은 의존 순서대로 단계를 하나씩 실행합니다. 실패한 단계는 다시 시도하고 필요한 단계가 끝내 성공하지 못한 단계는 건너뜁니다.
 
 ```python
-for attempt in range(1, retries + 2):
-    try:
-        acts[step]()
-    except RuntimeError:
-        trace.append((step, attempt, "fail"))
-    else:
-        trace.append((step, attempt, "ok"))
-        ok.add(step)
-        break
+# train fails once -> ("train", 1, "fail"), ("train", 2, "ok")
+def run_plan(plan, acts, retries=1):
+    ok, trace = set(), []
+    for step in TopologicalSorter(plan).static_order():
+        if not all(d in ok for d in plan[step]):  # a needed step never passed
+            trace.append((step, 0, "skipped"))
+            continue
+        for attempt in range(1, retries + 2):     # 1 try + 1 retry
+            try:
+                acts[step]()
+            except RuntimeError:
+                trace.append((step, attempt, "fail"))
+            else:
+                trace.append((step, attempt, "ok"))
+                ok.add(step)
+                break
+    return trace
 ```
 
 ```bash
@@ -98,6 +129,16 @@ Sources: [LangGraph documentation](https://langchain-ai.github.io/langgraph/),
 
 ## 연습 문제
 
-1. 예시 질문의 `scores`를 `half_life` 4와 40으로 출력하세요. 어느 두 점수가 가까워지고 왜 그런가요?
-2. `report`가 필요한 단계 `deploy`를 더하고 `train`이 계속 실패할 때의 기록을 예측하세요.
-3. 예산 2로 `window`를 부르고 결과를 설명하세요.
+1. 어떤 사실이 질문의 낱말 4개 중 2개를 담고 나이가 시간 단위 8입니다. 점수는 얼마입니까?
+2. `code/main.py`에서 `["train", "stats"]}`를 `["train", "stats"], "deploy": ["report"]}`로, `fail_train=1`을 `fail_train=9`로 바꾸세요. 건너뛰는 단계는 무엇입니까?
+3. 메시지의 낱말 수가 오래된 것부터 3, 2, 4개입니다. 예산이 5이면 `window`는 무엇을 남깁니까?
+
+<details><summary>정답</summary>
+
+1. 0.5 + 0.3 x 0.25 = 0.575입니다. 나이 8이면 반감기가 두 번 지나서 보너스가 두 번 절반이 됩니다.
+2. `report`와 `deploy`입니다. train이 두 번 실패하고 report는 train이, deploy는 report가 필요합니다. stats는 그대로 돕니다.
+3. 가장 최근의 4낱말짜리만 남습니다. 2낱말짜리를 더하면 6으로 5를 넘습니다.
+
+사이트 미션: 0.43과 0.50이 0.53과 0.54로 바뀝니다. 둘은 똑같이 한 낱말만 겹치고 나이만 다릅니다. 반감기가 길면 나이 차이가 거의 드러나지 않습니다.
+
+</details>

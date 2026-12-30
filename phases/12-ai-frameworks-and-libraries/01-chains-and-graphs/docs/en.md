@@ -30,27 +30,41 @@ An answer must mention three facts, but the first search finds only one sentence
 
 Real AI products need steps that check their own work, so libraries let you draw the steps as a chain or as a graph.
 
+```text
+three keys to cover: stores, embedded, nearest
+
+step  node    result
+1     draft   finds "stores"        1 of 3
+2     check   missing: embedded, nearest
+3     revise  adds "embedded"       2 of 3
+4     check   missing: nearest
+5     revise  adds "nearest"        3 of 3
+6     check   nothing missing, so done
+
+steps = draft + check + 2 for each revise
+      = 2 + 2 x 2 = 6
+the chain stops after step 2 with 1 of 3
+```
+
 [![The graph visiting draft, check and revise until all three keys are covered](../assets/clip.gif)](../assets/clip.mp4)
 
-*The graph runs six steps and the answer grows from none to three keys.*
+*Yellow marks the node running now. Green means done.*
 
 ![A chain runs three boxes once](../assets/diagram-chain.gif)
 
-*A chain has no way back.*
+*One search (purple) leaves the answer (red) with one key.*
 
 ![A graph loops from check to revise and back](../assets/diagram-graph.gif)
 
-*The check chooses between revising and finishing.*
+*The check (yellow) chooses between revising (purple) and finishing (green).*
 
 ![Keys covered after each step, chain against graph](../assets/fig-keys-covered.gif)
 
-*The chain stops at one key. The graph keeps going to three.*
+*The chain (orange) stops at one key. The graph (blue) keeps going to three.*
 
 <details><summary>The math (optional)</summary>
 
-A chain is function composition: `(f | g)(x) = g(f(x))`. A graph is a loop. Run the node, store the new state, then follow its edge to the next node until the edge says END.
-
-Here the first search covers 1 of 3 keys. Each revise adds one sentence, so two revises are needed. The path is draft, check, revise, check, revise, check, which is 6 steps. A `max_steps` cap stops a loop that never passes.
+A chain is function composition: `(f | g)(x) = g(f(x))`. A graph is a loop. Run the node, store the new state, then follow its edge to the next node until the edge says END. A `max_steps` cap stops a loop that never passes.
 
 </details>
 
@@ -59,11 +73,13 @@ Here the first search covers 1 of 3 keys. Each revise adds one sentence, so two 
 A step pipes into the next one, and a search picks the sentence sharing the most words with the question.
 
 ```python
+# (Step(draft) | Step(check))(state) runs draft, then check
 class Step:
     def __init__(self, fn): self.fn = fn
     def __call__(self, x): return self.fn(x)
     def __or__(self, other): return Step(lambda x: other(self(x)))
 
+# retrieve(SENTS, "embedded") -> "The query is embedded the same way"
 def retrieve(sents, question):
     return max(sents, key=lambda s: len(words(s) & words(question)))
 ```
@@ -71,10 +87,16 @@ def retrieve(sents, question):
 The graph runner calls a node, saves the state, and asks the edge where to go.
 
 ```python
-while node != "END":
-    state = nodes[node](state)
-    trace.append((node, state))
-    node = edges[node](state) if callable(edges[node]) else edges[node]
+# run_graph(nodes, EDGES, {"question": q}, "draft") -> 6 steps in trace
+def run_graph(nodes, edges, state, start, max_steps=20):
+    node, trace = start, []
+    while node != "END":
+        if len(trace) >= max_steps:
+            raise RuntimeError(f"graph still running after max_steps={max_steps}")
+        state = nodes[node](state)
+        trace.append((node, state))
+        node = edges[node](state) if callable(edges[node]) else edges[node]  # "check" -> "revise" or "END"
+    return state, trace
 ```
 
 ```bash
@@ -85,7 +107,7 @@ python3 phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/code/main.py
 
 ## Use It
 
-LangChain supplies the chain parts and a common model interface. LangGraph is a low-level framework for stateful agents: nodes, edges and a shared state like `run_graph`. LlamaIndex builds the chunk index for you. Compare each with this lesson's version.
+LangChain supplies the chain parts and a common model interface. LangGraph is a low-level framework for stateful agents: nodes, edges and a shared state like `run_graph`. LlamaIndex builds the chunk index for you.
 
 Sources: [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/overview),
 [LangChain introduction](https://python.langchain.com/docs/introduction/),
@@ -97,6 +119,16 @@ Sources: [LangGraph overview](https://docs.langchain.com/oss/python/langgraph/ov
 
 ## Exercises
 
-1. Add a fourth key to `KEYS` and a sentence for it, then predict the step count.
-2. Set `max_steps=4` in the lesson run and say what happens.
-3. Make `check` pass when two of three keys are covered and compare the path.
+1. The first search covers 2 of 7 keys, and each revise adds one. How many steps does the graph run?
+2. In `code/main.py`, change `max_steps=20` to `max_steps=4`. What happens?
+3. Change `if s["missing"] else "END"` to `if len(s["missing"]) > 1 else "END"`, so one gap is allowed. What is the new path?
+
+<details><summary>Answers</summary>
+
+1. 5 keys are missing, so 5 revises: 2 + 2 x 5 = 12 steps.
+2. It stops with `RuntimeError: graph still running after max_steps=4`. Nothing is returned, because the graph needs 6 steps.
+3. Draft, check, revise, check: 4 steps, and `nearest` stays missing. A looser check is faster but accepts a thinner answer.
+
+Site mission: 8 steps. The fourth key needs one more revise and one more check. The chain still stops at 2 steps, now with 3 keys missing.
+
+</details>

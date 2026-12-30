@@ -4,9 +4,9 @@
   "stage": "pre",
   "question": "chain의 단계가 실행됩니다. 실행 순서에 대해 맞는 것은 무엇입니까?",
   "options": [
-   "항상 같은 단계가 같은 순서로 실행된다",
-   "답이 약하면 단계를 반복한다",
-   "state를 보고 다음 단계를 고른다"
+   "항상 같은 단계가 같은 순서로 실행됩니다",
+   "답이 약하면 단계를 반복합니다",
+   "state를 보고 다음 단계를 고릅니다"
   ],
   "answer": 0,
   "explanation": "chain은 고정된 줄입니다. 각 단계가 한 번 실행되고 결과를 넘깁니다."
@@ -28,8 +28,8 @@
   "stage": "check",
   "question": "graph에는 있고 chain에는 없는 것은 무엇입니까?",
   "options": [
-   "state를 보고 고르는 edge가 있어서 되돌아갈 수 있다",
-   "상자가 더 많다",
+   "state를 보고 고르는 edge가 있어서 되돌아갈 수 있습니다",
+   "상자가 더 많습니다",
    "더 빠른 모델"
   ],
   "answer": 0,
@@ -40,9 +40,9 @@
   "stage": "check",
   "question": "레슨의 graph는 몇 단계를 실행하고 마지막에 실행되는 node는 무엇입니까?",
   "options": [
-   "4단계 revise",
-   "6단계 check",
-   "6단계 revise"
+   "4단계, revise",
+   "6단계, check",
+   "6단계, revise"
   ],
   "answer": 1,
   "explanation": "draft, check, revise, check, revise, check로 6단계이고 마지막 check에서 빠진 것이 없습니다."
@@ -52,9 +52,9 @@
   "stage": "post",
   "question": "graph의 모든 반복에 max_steps 상한이 있어야 하는 이유는 무엇입니까?",
   "options": [
-   "state가 너무 커져서 출력할 수 없기 때문이다",
-   "각 node가 빨라지기 때문이다",
-   "check가 영원히 통과하지 못하면 반복이 끝나지 않기 때문이다"
+   "state가 너무 커져서 출력할 수 없기 때문입니다",
+   "각 node가 빨라지기 때문입니다",
+   "check가 영원히 통과하지 못하면 반복이 끝나지 않기 때문입니다"
   ],
   "answer": 2,
   "explanation": "check가 통과하지 못하면 반복을 멈출 것이 따로 없어서 상한이 제어권을 돌려줍니다."

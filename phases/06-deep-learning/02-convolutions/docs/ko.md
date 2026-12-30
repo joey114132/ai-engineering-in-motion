@@ -24,19 +24,35 @@ convolution은 작은 창을 그림 위로 밀면서 모든 자리에 점수를 
 
 ## 문제
 
-8 by 8 이미지를 6 by 6 지도로 바꾸는 plain layer에는 weight가 2304개 필요합니다. 물체가 한 픽셀만 움직여도 새로운 입력처럼 보입니다. 모델이 가장자리를 한 번 배워서 어디서나 찾으려면 어떻게 해야 할까요?
+8 by 8 이미지를 6 by 6 지도로 바꾸는 보통의 dense layer에는 weight가 2304개 필요합니다. 물체가 한 픽셀만 움직여도 새로운 입력처럼 보입니다. 모델이 가장자리를 한 번 배워서 어디서나 찾으려면 어떻게 해야 할까요?
 
 ## 개념
 
 이미지 모델은 작은 kernel 하나를 어디서나 다시 쓰기 때문에 weight가 훨씬 적게 들고 무늬가 어디에 나타나든 알아봅니다.
 
+```text
+어두운 픽셀은 0, 밝은 픽셀은 1
+kernel의 한 행은 -1 0 1이고 모두 3행
+점수는 오른쪽 픽셀에서 왼쪽 픽셀을 뺀 값
+
+왼쪽 가장자리의 창, 행마다 0 0 1
+-1 x 0 + 0 x 0 + 1 x 1 = 1, 1 + 1 + 1 = 3
+정사각형 안쪽의 창, 행마다 1 1 1
+-1 x 1 + 0 x 1 + 1 x 1 = 0, 0 + 0 + 0 = 0
+오른쪽 가장자리의 창, 행마다 1 0 0
+-1 x 1 + 0 x 0 + 1 x 0 = -1, 합은 -3
+
+8픽셀에 너비 3인 창을 놓는 자리
+8 - 3 + 1 = 6, 그래서 지도는 6 by 6
+```
+
 [![kernel이 이미지 위를 밀리며 feature map을 채우는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*파란 창이 밀리면서 점수가 한 칸씩 채워집니다.*
+*파란 창이 밀리면서 점수가 한 칸씩 채워집니다. 빨간 칸은 양수이고 파란 칸은 음수입니다.*
 
 ![창과 kernel을 곱하면 숫자 하나가 나온다](../assets/diagram-slide.gif)
 
-*창에 kernel을 곱해서 더합니다.*
+*창(Window, 파란색)에 kernel(보라색)을 곱해서 더하면 숫자 하나(초록색)가 됩니다.*
 
 ![작은 CNN은 convolution과 pooling과 분류기를 쌓는다](../assets/diagram-cnn-stack.gif)
 
@@ -44,13 +60,11 @@ convolution은 작은 창을 그림 위로 밀면서 모든 자리에 점수를 
 
 ![이미지와 가장자리 지도와 pooling 지도를 나란히 놓은 그림](../assets/fig-feature-maps.gif)
 
-*왼쪽 가장자리는 양수이고 오른쪽 가장자리는 음수입니다.*
+*왼쪽 가장자리는 양수(빨간색)이고 오른쪽 가장자리는 음수(파란색)입니다.*
 
 <details><summary>The math (optional)</summary>
 
-출력 크기는 이미지 크기 `n`, kernel 크기 `k`, padding `p`, stride `s`에 대해 `(n + 2p - k) / s + 1`입니다. `n = 8`이고 `k = 3`이면 6이고 padding 1이면 8이며 stride 2이면 3입니다.
-
-kernel은 모든 행이 `[-1, 0, 1]`입니다. 오른쪽 픽셀에서 왼쪽 픽셀을 뺍니다. 밝은 정사각형에서 왼쪽 가장자리는 3점이고 안쪽은 0점이며 오른쪽 가장자리는 -3점입니다.
+출력 크기는 이미지 크기 `n`, kernel 크기 `k`, padding `p`, stride `s`에 대해 `(n + 2p - k) / s + 1`이고 나눗셈은 소수점 아래를 버립니다. `n = 8`이고 `k = 3`이면 6이고 padding 1이면 8이며 stride 2이면 3입니다.
 
 같은 6 by 6 지도를 만드는 dense layer는 64 곱하기 36인 2304개의 weight가 필요합니다. 테스트는 예시에서 gradient descent로 kernel을 다시 배워 냅니다.
 
@@ -61,12 +75,16 @@ kernel은 모든 행이 `[-1, 0, 1]`입니다. 오른쪽 픽셀에서 왼쪽 픽
 모든 창을 모은 다음 행렬 곱 한 번으로 점수를 다 냅니다.
 
 ```python
+# patches(IMG, 3) -> 36 windows, each flattened to 9 numbers
 def patches(img, k, stride=1, pad=0):
+    if k > img.shape[0] + 2 * pad or k > img.shape[1] + 2 * pad:
+        raise ValueError("kernel is bigger than the image")
     img = np.pad(img, pad)
     rows, cols = out_size(img.shape[0], k, stride), out_size(img.shape[1], k, stride)
     return np.array([img[i*stride:i*stride+k, j*stride:j*stride+k].ravel()
                      for i in range(rows) for j in range(cols)])
 
+# conv2d(IMG, V) -> 6 by 6 map, its row 3 is 3 3 0 0 -3 -3
 def conv2d(img, kern, stride=1, pad=0):
     n = out_size(img.shape[0], kern.shape[0], stride, pad)
     return (patches(img, kern.shape[0], stride, pad) @ kern.ravel()).reshape(n, -1)
@@ -91,6 +109,16 @@ Sources: [d2l convolutional networks](https://d2l.ai/chapter_convolutional-neura
 
 ## 연습 문제
 
-1. `V.T`를 kernel로 쓰고 어떤 가장자리가 밝아지는지 말하세요.
-2. `stride=2`와 `pad=1`을 써 보고 출력 shape을 먼저 예측하세요.
-3. `IMG`를 두 열 옮기고 두 가장자리 지도를 비교하세요.
+1. 5 by 5 kernel을 10 by 10 이미지 위에서 stride 1로 padding 없이 밉니다. 지도의 크기는 얼마이고 kernel의 weight는 몇 개입니까?
+2. 8 by 8 이미지에 padding 1을 붙이고 3 by 3 창을 stride 2로 밉니다. 크기는 (8 + 2 - 3) / 2 + 1이고 나눗셈은 소수점 아래를 버립니다. 지도의 크기는 얼마입니까?
+3. `code/main.py`에서 `IMG[2:6, 2:6] = 1.0`을 `IMG[2:6, 4:8] = 1.0`으로 바꾸면 정사각형이 두 열 오른쪽으로 갑니다. feature map의 3번 행은 어떻게 됩니까?
+
+<details><summary>정답</summary>
+
+1. 10 - 5 + 1 = 6이라서 6 by 6입니다. kernel의 weight는 5 x 5 = 25개입니다.
+2. 7 / 2는 소수점 아래를 버려 3이고 3 + 1 = 4라서 4 by 4입니다.
+3. 0 0 3 3 0 0입니다. 왼쪽 가장자리가 두 열 오른쪽으로 옮겨집니다. 오른쪽 가장자리는 그림의 끝에 닿아서 그곳을 가로지르는 창이 없습니다.
+
+사이트 미션: 위쪽과 아래쪽 가장자리입니다. `V.T`는 아래 픽셀에서 위 픽셀을 빼므로 위쪽 가장자리는 3점이고 아래쪽 가장자리는 -3점입니다.
+
+</details>

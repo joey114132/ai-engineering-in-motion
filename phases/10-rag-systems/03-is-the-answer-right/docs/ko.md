@@ -29,29 +29,45 @@ RAG 시스템은 두 곳에서 틀릴 수 있어요. 노트를 펼쳐 놓고 시
 
 검색과 답변을 따로 채점하면 어느 단계를 고쳐야 하는지 알 수 있습니다.
 
+```text
+시험 질문                       맞는 글의 순위
+return window (반품 기간)       2
+refund time (환불 시간)         1
+software (소프트웨어)           1
+broken item (부서진 물건)       8
+gift cards (선물 카드)          1
+
+recall@1: 1등이 5개 중 3개       = 0.6
+recall@3: 1~3등이 5개 중 4개     = 0.8
+MRR: (1/2 + 1 + 1 + 1/8 + 1) / 5
+   = 3.625 / 5 = 0.725 (main.py는 0.72로 출력)
+
+문장이 2개인 답의 충실도,
+하나는 글에서 베끼고 하나는 지어냄:
+2개 중 1개만 뒷받침됨 = 0.5
+```
+
 [![질문 다섯 개를 하나씩 채점하는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*질문 다섯 개를 거치며 합계가 쌓입니다. 지어낸 문장 하나가 충실도 점수를 절반으로 깎습니다.*
+*맞는 글은 초록색입니다. 아래에서 초록 막대는 recall@1(found at rank 1), 파란 막대는 recall@3(found in top 3)과 MRR이고 주황 막대는 지어낸 문장이 있을 때의 충실도입니다.*
 
 ![단계마다 따로 매기는 점수](../assets/diagram-score-steps.gif)
 
-*검색과 답변은 점수가 따로 있습니다.*
+*검색(Retrieve, 파란색)과 답변(Answer, 초록색)은 점수가 따로 있습니다.*
 
 ![어느 단계가 틀렸나](../assets/diagram-triage.gif)
 
-*틀린 답 세 종류에는 고치는 곳도 세 곳입니다.*
+*맞는 글을 못 찾음(빨간색), 찾고도 무시함(노란색), 글에 없는 말을 함(보라색)으로 나뉘고 고치는 곳도 다릅니다.*
 
 ![gold passage 순위와 충실도](../assets/fig-retrieval-and-faithfulness.gif)
 
-*받은 물건이 부서졌을 때를 묻는 질문은 맞는 글을 끝내 찾지 못합니다.*
+*주황색이 문제입니다. 부서진 물건(broken item)의 맞는 글은 8등이고 지어낸 문장 하나(adds one invented line)가 충실도를 절반으로 깎습니다.*
 
 <details><summary>The math (optional)</summary>
 
-gold passage의 순위는 2, 1, 1, 8, 1이었습니다. recall@1은 3 / 5 = 0.6이고 recall@3은 4 / 5 = 0.8입니다. MRR은 (1/2 + 1 + 1 + 1/8 + 1) / 5 = 0.725입니다.
-
 받은 물건이 부서졌을 때를 묻는 질문은 어느 글과도 겹치는 낱말이 없어서 모든 글의 점수가 0이고 순서는 임의입니다.
 
-문장의 내용어 가운데 0.6 이상이 상위 세 글에 나오면 그 문장은 뒷받침된 것입니다. 맨 위 글을 그대로 베끼면 1.0점입니다. "Shipping is always free."를 덧붙이면 두 문장 중 하나만 뒷받침되어 0.5점이 됩니다.
+문장의 내용어 가운데 0.6 이상이 상위 세 글에 나오면 그 문장은 뒷받침된 것입니다. 맨 위 글을 그대로 베끼면 1.0점입니다. 지어낸 문장은 "Shipping is always free."(배송은 언제나 무료)입니다.
 
 </details>
 
@@ -60,14 +76,17 @@ gold passage의 순위는 2, 1, 1, 8, 1이었습니다. recall@1은 3 / 5 = 0.6�
 `rank`는 겹치는 드문 낱말로 글의 순서를 정합니다. `recall_at_k`와 `mrr`은 gold passage 순위를 숫자 두 개로 바꿉니다.
 
 ```python
+# recall_at_k([2, 1, 1, 8, 1], 3) -> 0.8
 def recall_at_k(ranks, k):
     return sum(r <= k for r in ranks) / len(ranks)
 
+# mrr([2, 1, 1, 8, 1]) -> 0.725
 def mrr(ranks):
     return sum(1 / r for r in ranks) / len(ranks)
 
+# 1 of the 3 words is in the context, 1/3 < 0.6 -> False
 def supported(sentence, context, need=0.6):
-    w = words(sentence)
+    w = words(sentence)  # shipping, always, free
     return len(w & words(context)) / len(w) >= need
 ```
 
@@ -92,6 +111,16 @@ Sources: [RAGAS paper](https://arxiv.org/abs/2309.15217),
 
 ## 연습 문제
 
-1. 동의어를 쓰는 여섯 번째 질문을 더하고 돌리기 전에 순위를 예측하세요.
-2. `need`를 0.9로 바꾸고 어느 문장의 판정이 바뀌는지 찾으세요.
-3. 충실도가 1.0이어도 첫 번째 답이 맞는 것이 아닌 이유를 설명하세요.
+1. 질문 네 개의 맞는 글이 1등, 2등, 4등, 1등입니다. recall@1, recall@3, MRR을 구하세요.
+2. `code/main.py`에서 `shows up broken`을 `shows up damaged`로 바꾸세요. 파손 물품(Damaged items)을 다루는 글은 이제 몇 등이고 recall@3은 얼마입니까?
+3. 문장이 4개인 답이 있습니다. 하나는 지어냈고 하나는 찾아 온 글 중 엉뚱한 글에서 베꼈습니다. 충실도는 얼마입니까?
+
+<details><summary>정답</summary>
+
+1. recall@1은 2 / 4 = 0.5, recall@3은 3 / 4 = 0.75, MRR은 (1 + 1/2 + 1/4 + 1) / 4 = 0.6875입니다.
+2. 이제 질문과 글이 "damaged"를 함께 가지므로 1등입니다. recall@3은 5 / 5 = 1.0이 됩니다.
+3. 3 / 4 = 0.75입니다. 엉뚱한 글에서 베낀 문장도 뒷받침된 것으로 셉니다. 그래서 충실도가 높아도 답이 맞다는 뜻은 아닙니다.
+
+사이트 미션: 5등이고 recall@3은 0.6으로 내려갑니다. 겹치는 낱말이 없어서 모든 글이 0점이고 목록에 놓인 순서가 그대로 순위가 됩니다. 그 글이 마침 다섯 번째입니다.
+
+</details>

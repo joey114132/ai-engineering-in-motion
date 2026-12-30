@@ -30,21 +30,40 @@ You have 30 students with scaled study time and a score, and 80 points that belo
 
 Both models are a weighted sum of the inputs. Regression reads the sum as the answer. Classification squeezes it through a sigmoid into a probability and cuts at a threshold.
 
+One step by hand:
+
+```text
+two students: (x 0, y 1) and (x 1, y 3)
+rule: guess = w x + b, start at w 0, b 0
+learning rate (lr) 0.5
+
+guesses 0 and 0, misses -1 and -3
+error: (1 + 9) / 2 = 5
+
+slope for w: 2 x (-1 x 0 + -3 x 1) / 2 = -3
+slope for b: 2 x (-1 + -3) / 2 = -4
+w = 0 - 0.5 x -3 = 1.5
+b = 0 - 0.5 x -4 = 2
+
+guesses 2 and 3.5, misses 1 and 0.5
+error: (1 + 0.25) / 2 = 0.625
+```
+
 [![A line and a boundary settle as gradient descent runs](../assets/clip.gif)](../assets/clip.mp4)
 
-*Top: the line settles from error 1.79 to 0.14. Bottom: the boundary reaches accuracy 0.96 against 0.50 for guessing.*
+*Top: the blue line settles from error 1.79 to 0.14 (orange: always the mean). Bottom: the boundary between class 0 (orange) and class 1 (blue) reaches accuracy 0.96 (guessing: 0.50).*
 
 ![Regression gives a number and classification gives a category](../assets/diagram-two-answers.gif)
 
-*One learned rule can answer with a number or a category.*
+*One learned rule (purple) can answer with a number or a category.*
 
 ![Guess, measure, nudge, repeat](../assets/diagram-fit-by-steps.gif)
 
-*Each pass measures the error, nudges the rule, and checks the baseline.*
+*Each pass measures the error, nudges the rule, and checks the baseline (red).*
 
 ![The fitted line and the effect of the threshold](../assets/fig-line-and-threshold.gif)
 
-*The line cuts the error 12 times. A lower threshold raises recall but can lower accuracy.*
+*Left: the line (blue) has 12 times less error than the mean (orange). Right: a lower threshold raises recall (blue) but can lower accuracy (orange).*
 
 <details><summary>The math (optional)</summary>
 
@@ -56,17 +75,19 @@ The classifier turns a score z into a probability p = 1 / (1 + e^-z). A point on
 
 ## Build It
 
-Gradient descent on the squared error, then the exact answer to check it.
+Gradient descent on the squared error. `fit_line_exact()` checks it.
 
 ```python
-r = w * x + b - y
-w, b = w - lr * 2 * np.mean(r * x), b - lr * 2 * np.mean(r)
+# x = [0, 1], y = [1, 3], w = b = 0, lr = 0.5
+r = w * x + b - y  # misses: [-1, -3]
+w, b = w - lr * 2 * np.mean(r * x), b - lr * 2 * np.mean(r)  # 1.5, 2.0
 ```
 
 The logistic version uses the same loop with a sigmoid.
 
 ```python
-p = sigmoid(X @ w + b)
+# X: 80 rows of 2 numbers, y: 0 or 1 for each row
+p = sigmoid(X @ w + b)  # 80 probabilities, all 0.5 while w and b are 0
 w, b = w - lr * X.T @ (p - y) / len(y), b - lr * np.mean(p - y)
 ```
 
@@ -78,7 +99,7 @@ python3 phases/05-machine-learning/01-fit-a-line-draw-a-boundary/code/main.py
 
 ## Use It
 
-In practice you call a library: `LinearRegression().fit(X, y)` or `LogisticRegression().fit(X, y)` from scikit-learn. Compare its coefficients with `fit_line_exact()`.
+In practice, call scikit-learn: `LinearRegression().fit(X, y)` or `LogisticRegression().fit(X, y)`. Compare coefficients with `fit_line_exact()`.
 
 Sources: [scikit-learn linear models](https://scikit-learn.org/stable/modules/linear_model.html).
 
@@ -88,6 +109,16 @@ Sources: [scikit-learn linear models](https://scikit-learn.org/stable/modules/li
 
 ## Exercises
 
-1. Raise `lr` to 5 and watch the error. Why does it grow instead of shrink?
-2. Find the threshold where recall reaches 1.0, and read the accuracy there.
-3. Add noise to the blobs and see where accuracy stops beating 0.50.
+1. Redo the hand step with learning rate 5. What is the new error?
+2. In `code/main.py`, change `(0.7, 0.5, 0.3)` to `(0.3, 0.2, 0.1)`. Which is the highest threshold with recall 1.0?
+3. Of 20 rows, 8 are class 1. A model finds 6 of them and gets 11 of the other 12 right. Find recall, accuracy and baseline.
+
+<details><summary>Answers</summary>
+
+1. w = 15 and b = 20, so the guesses are 20 and 35 and the misses 19 and 32. The error is (361 + 1024) / 2 = 692.5, up from 5: the step jumped far past the bottom.
+2. 0.2. The output is 0.97, 1.0 and 1.0. The label still says 0.7/0.5/0.3.
+3. Recall 6 / 8 = 0.75, accuracy 17 / 20 = 0.85, baseline 12 / 20 = 0.60.
+
+Site mission: no. Accuracy falls to 0.75, because the clouds now overlap. Guessing still gets 0.50.
+
+</details>

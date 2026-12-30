@@ -28,25 +28,45 @@ Six small functions each have a bug and one test. How do you let a model fix the
 
 The model only proposes text. Your code decides where it can write, what runs and when to stop.
 
+```text
+task        try 1  try 2  try 3
+add         pass
+is_even     fail   pass
+clamp       fail   fail   pass
+first_word  pass
+vowels      pass
+median      fail   fail   fail
+
+solved within 1 try     3 / 6 = 0.50
+solved within 2 tries   4 / 6 = 0.67
+solved within 3 tries   5 / 6 = 0.83
+
+task folder: /tmp/task
+"solution.py" is /tmp/task/solution.py
+              inside, allowed
+"../evil.txt" is /tmp/evil.txt
+              outside, refused
+```
+
 [![Attempt cells open one by one, failures orange and passes blue](../assets/clip.gif)](../assets/clip.mp4)
 
-*Each row is one bug. Each cell is one attempt, and a row stops at its first pass.*
+*Each row is one bug. Orange attempts fail, blue ones pass, and gray ones are not needed.*
 
 ![The fix loop with at most three attempts](../assets/diagram-fix-loop.gif)
 
-*The model never picks the command.*
+*The model (purple) only writes code. Your command (blue) decides: stop (green) or try again (red).*
 
 ![Every path is resolved and checked first](../assets/diagram-path-check.gif)
 
-*Tools are the only door to your files.*
+*Inside the folder is allowed (green). Outside is refused (red).*
 
 ![Attempts used per task](../assets/fig-attempts-per-task.gif)
 
-*Three tasks pass on the first try. Five pass within three. `median` never does.*
+*Blue tasks pass. `median` (orange) fails all three attempts.*
 
 <details><summary>The math (optional)</summary>
 
-Six tasks, three attempts each. Passing attempts are: add 1, first_word 1, vowels 1, is_even 2, clamp 3, median none. So pass@1 is 3 of 6, which is 0.50. Pass@3 is 5 of 6, which is 0.83.
+pass@k = tasks solved within k attempts / all tasks. Here pass@1 is 0.50 and pass@3 is 0.83.
 
 The stand-in model replays scripted patches, so these numbers are fixed. With a real model they vary from run to run, so run each task several times.
 
@@ -57,16 +77,22 @@ The stand-in model replays scripted patches, so these numbers are fixed. With a 
 Resolve every path, refuse any that leaves the folder, and run tests with a fixed command and a timeout.
 
 ```python
+# folder /tmp/task: path("solution.py") -> /tmp/task/solution.py
+#                   path("../evil.txt") -> PermissionError
 def path(self, rel):
     p = (self.root / rel).resolve()
     if not p.is_relative_to(self.root):
         raise PermissionError(f"path leaves the task folder: {rel}")
     return p
 
+# fixed code -> (True, "1 passed ..."),  a patch that hangs -> (False, "timeout")
 def run_tests(root, timeout=30):
-    p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q"],
-                       cwd=root, capture_output=True, text=True, timeout=timeout)
-    return p.returncode == 0
+    try:
+        p = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider"],
+                           cwd=root, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, "timeout"
+    return p.returncode == 0, (p.stdout + p.stderr)[-2000:]  # exit code 0 means all tests passed
 ```
 
 The `-B` flag matters. Two patches of equal size written within one second can reuse a cached `.pyc` and run the old code.
@@ -79,7 +105,7 @@ python3 phases/18-real-world-ai-projects/03-a-coding-assistant/code/main.py
 
 ## Use It
 
-Real assistants add tools such as search and run, and a real model chooses the patch. Keep the same three limits: a folder copy, a fixed test command and an attempt cap.
+Real assistants add tools such as search and run, and a real model chooses the patch. Keep three limits: a folder copy, a fixed test command and an attempt cap.
 
 Sources: [Claude tool use](https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview),
 [Python pathlib](https://docs.python.org/3/library/pathlib.html),
@@ -91,6 +117,16 @@ Sources: [Claude tool use](https://docs.claude.com/en/docs/agents-and-tools/tool
 
 ## Exercises
 
-1. Add a seventh bug with its test and a patch that fixes it on the second try.
-2. Put `("../evil.txt", "x")` first in the patches of `add` and check that the loop survives.
-3. Lower the timeout to 5 seconds and add a patch that hangs with `while True: pass`.
+1. Five tasks pass on attempts 1, 2, 2, 3 and never. What are pass@1, pass@2 and pass@3?
+2. The folder is `/tmp/task`. Is `a/../solution.py` allowed? Is `a/../../evil.txt`?
+3. In `main.py`, find `["def add(a, b):` and put `("../evil.txt", "x"), ` right after its `[`. What does `add` print now?
+
+<details><summary>Answers</summary>
+
+1. 1 / 5 = 0.20, 3 / 5 = 0.60 and 4 / 5 = 0.80.
+2. The first is allowed, because it is `/tmp/task/solution.py`. The second is `/tmp/evil.txt`, so it is refused.
+3. `[False, True]`. The refused write costs one attempt, and the loop goes on.
+
+Site mission: pass@3 can drop from 5 to 4 or 3, and it can change between runs. When two equal-size patches land in the same second, Python runs the old cached code.
+
+</details>

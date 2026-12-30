@@ -24,33 +24,48 @@ A model server is a cafe with a few chairs. If every group must leave together, 
 
 ## The Problem
 
-Six users ask for replies of different lengths. A server that works in fixed groups of three makes the short replies wait for the long one. How can the same GPU finish them sooner?
+Six users ask for replies of different lengths. A server that works in fixed groups of three makes the short replies wait for the long one. How can it finish them sooner?
 
 ## The Concept
 
 A real AI product downloads one pinned model and serves many users, so every idle slot turns into waiting time for someone.
 
+```text
+replies of 8, 2, 2, 7, 2, 2 tokens, 3 slots
+
+static: groups of three leave together
+group 1 ends with its longest:   step 8
+group 2 needs 7 more:    8 + 7 = step 15
+
+continuous: a free slot is refilled at once
+slot 0:  8             ends at step 8
+slot 1:  2 + 7         ends at step 9
+slot 2:  2 + 2 + 2     ends at step 6
+
+busy = tokens written / (steps x slots)
+static:      23 / (15 x 3) = 51%
+continuous:  23 / (9 x 3)  = 85%
+```
+
 [![Six replies filling three slots, static against continuous batching](../assets/clip.gif)](../assets/clip.mp4)
 
-*The same six replies finish at step 15 with static batches and at step 9 with continuous batching.*
+*Each color is one reply. Gray stripes are a slot waiting.*
 
 ![A branch name resolves to a fixed commit id](../assets/diagram-hub.gif)
 
-*Pin the commit id, not the branch.*
+*A branch (yellow) moves. A commit id (green) stays.*
 
 ![A scheduler refills slots and hands out KV blocks](../assets/diagram-server.gif)
 
-*The scheduler works every step.*
+*The scheduler (purple) refills slots (green) and gives out blocks (yellow).*
 
 ![Finish step per reply and KV memory held](../assets/fig-latency-and-memory.gif)
 
-*Short replies leave early, and blocks hold less memory.*
+*Left: static (orange) against continuous (blue). Right: reserved memory (orange) against small blocks (blue).*
 
 <details><summary>The math (optional)</summary>
 
-Replies of 8, 2, 2, 7, 2, 2 tokens use three slots. Static batches end at their longest reply, so the run takes 8 + 7 = 15 steps. Continuous batching ends at step 9.
-
-Busy share is work over slot-steps: 23 / (15 × 3) = 51% against 23 / (9 × 3) = 85%. For the KV cache, reserving 8 slots per reply holds 6 × 8 = 48. Blocks of 2 need 4 + 1 + 1 + 4 + 1 + 1 = 12 blocks, which is 24 slots for 23 used.
+The KV cache needs one place per token. Reserving 8 places per reply holds 6 × 8 = 48. Blocks of 2 need 4 + 1 + 1 + 4 + 1 + 1 = 12 blocks, which is 24 places for 23 tokens.
 
 </details>
 
@@ -59,20 +74,34 @@ Busy share is work over slot-steps: 23 / (15 × 3) = 51% against 23 / (9 × 3) =
 Pushing the same repo again moves the branch, while the old commit id still returns the old files.
 
 ```python
+# inside class Hub
+# pull("org/tiny") -> the newest id and its files
+# pull("org/tiny", "b52feb4") -> always the same files
 def pull(self, repo, ref="main"):
-    cid = self.branches.get((repo, ref), ref)
+    cid = self.branches.get((repo, ref), ref)  # a branch name, or already an id
     return cid, self.commits[(repo, cid)]
 ```
 
-The continuous scheduler fills free slots, advances one step, and frees a slot when a reply is done.
+The continuous scheduler fills free slots, advances one step, and frees finished slots.
 
 ```python
-while waiting or running:
-    while waiting and free:
-        running[waiting.pop(0)] = [free.pop(0), t, 0]
-    t += 1
-    for i in list(running):  # a reply that reaches its length leaves
-        ...
+# continuous([5, 1, 3], 2) -> {1: (1, 0, 1), 2: (1, 1, 4), 0: (0, 0, 5)}
+# reply 2 took slot 1 from step 1 to step 4
+def continuous(lengths, slots):
+    free, waiting, running, out, t = list(range(slots)), list(range(len(lengths))), {}, {}, 0
+    while waiting or running:
+        while waiting and free:
+            running[waiting.pop(0)] = [free.pop(0), t, 0]
+        t += 1
+        for i in list(running):
+            s, t0, done = running[i]
+            if done + 1 == lengths[i]:     # finished: note it and free the slot
+                out[i] = (s, t0, t)
+                free = sorted(free + [s])
+                del running[i]
+            else:
+                running[i][2] += 1         # one more token written
+    return out
 ```
 
 ```bash
@@ -83,7 +112,7 @@ python3 phases/12-ai-frameworks-and-libraries/02-model-hubs-and-servers/code/mai
 
 ## Use It
 
-Hugging Face is the main model hub, and `huggingface_hub` downloads from Python. Transformers loads a pretrained model through one `pipeline` call. vLLM serves on GPUs with PagedAttention and continuous batching. Ollama runs a quantized model on a laptop. Compare vLLM's scheduler with `continuous`.
+Hugging Face is the main model hub, and `huggingface_hub` downloads from Python. Transformers loads a pretrained model through one `pipeline` call. vLLM serves on GPUs with PagedAttention and continuous batching. Ollama runs quantized models on a laptop.
 
 Sources: [Hugging Face Hub documentation](https://huggingface.co/docs/hub/index),
 [Transformers documentation](https://huggingface.co/docs/transformers/index),
@@ -95,6 +124,16 @@ Sources: [Hugging Face Hub documentation](https://huggingface.co/docs/hub/index)
 
 ## Exercises
 
-1. Set `SLOTS` to 2 and predict both totals before running.
-2. Give all six replies the same length and say why both batchers tie.
-3. Pull by branch after a second push and say which files you get.
+1. Replies of 5, 1, 1 and 3 tokens use 2 slots. How many steps, static and continuous?
+2. In `code/main.py`, change `L = [8, 2, 2, 7, 2, 2]` to `L = [4, 4, 4, 4, 4, 4]`. Why do both tie?
+3. After new files are pushed to `main`, what does `pull` return for `main`, and for the old commit id?
+
+<details><summary>Answers</summary>
+
+1. Static: groups 5, 1 and 1, 3 give 5 + 3 = 8. Continuous: slot 0 takes 5 and slot 1 takes 1 + 1 + 3 = 5, so step 5.
+2. Both take 8 steps at 100% busy. No reply ends early, so no slot is ever free to refill.
+3. With `main`, the new files. With the old id, the old files.
+
+Site mission: static 17 steps, 8 + 7 + 2. Continuous 12 steps. Fewer slots slow both, but continuous stays busier, 96% against 68%.
+
+</details>

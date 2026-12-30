@@ -10,9 +10,9 @@
 
 ## In Plain Words
 
-Finding a book by walking every shelf is slow. A library sorts books into sections first, and you walk only to the sections nearest your topic.
+Finding a book by walking every shelf is slow. A library sorts books into sections, and you walk only to the ones nearest your topic.
 
-You see far fewer books, so you finish sooner. A book shelved just across a section border is missed unless you also open the next section. Looking in more sections finds more of the right books but costs more walking.
+A book shelved just across a section border is missed unless you also open the next section. More sections find more of the right books but cost more walking.
 
 ## Key Terms
 
@@ -25,33 +25,48 @@ You see far fewer books, so you finish sooner. A book shelved just across a sect
 
 ## The Problem
 
-A shop has hundreds of product vectors and a customer query. Comparing the query with every vector works, but it gets slower with every product added. How can a search skip most vectors and still find the right ones?
+A shop has hundreds of product vectors and a customer query. Comparing with every vector works, but slows down as products are added. How can a search skip most vectors and still find the right ones?
 
 ## The Concept
 
 Real AI products search millions of vectors, so they accept a small loss of recall for far less work.
 
+```text
+600 points in 12 lists, averages of 60 queries
+work = 12 centres + points in the opened lists
+
+lists opened   distance checks   recall
+1              12 +  44 =  56    0.88
+2              12 +  95 = 107    0.99
+3              12 + 148 = 160    1.00
+all 12         12 + 600 = 612    1.00
+brute force               600    1.00
+
+3 lists: 160 / 600 = 27% of the work
+
+recall 0.88: about 4.4 of the 5 true
+neighbours are found
+```
+
 [![A query probing one, two, then three lists and finding its neighbours](../assets/clip.gif)](../assets/clip.mp4)
 
-*Probing more lists lights up more points, and the search finds all five true neighbours.*
+*The star is the query, orange dots are found, and black rings are the true neighbours.*
 
 ![Points are grouped into lists by their nearest centre](../assets/diagram-build.gif)
 
-*Build once, ahead of any query.*
+*Points (blue) get 12 centres (purple), and each point joins one list (green).*
 
 ![A query ranks the centres and scans only the nearest lists](../assets/diagram-search.gif)
 
-*Each query looks in only a few lists.*
+*A query (blue) ranks the centres (purple) and scans only the nearest lists (yellow).*
 
 ![Recall and distance checks against lists probed](../assets/fig-recall-and-work.gif)
 
-*Recall jumps by three lists while the work stays small.*
+*Left: recall (blue) reaches 1 at three lists. Right: work (orange) grows with every list.*
 
 <details><summary>The math (optional)</summary>
 
-Brute force costs N distance checks per query. The index costs L checks to rank the centres plus the points in the probed lists. Here N = 600 and L = 12.
-
-Over 60 queries and 5 neighbours, one probe averages 56 checks at recall 0.88. Two probes cost 107 and reach 0.99. Three probes cost 160 and reach 1.00, a bit over a quarter of the brute-force work. Probing all 12 lists returns exactly the brute-force answer for 612 checks.
+Brute force costs N distance checks per query. With L lists and p probes, the index costs about `L + p × N / L`. For N = 600 and L = 12, one probe is about 12 + 50 = 62. The measured 56 is lower, because the opened lists held 44 points on average, not 50.
 
 </details>
 
@@ -60,14 +75,16 @@ Over 60 queries and 5 neighbours, one probe averages 56 checks at recall 0.88. T
 Brute force sorts every point by distance. The index sorts only the points in the probed lists.
 
 ```python
+# brute([(0, 0), (3, 0), (1, 1)], (0, 0), 2) -> [0, 2]
 def brute(points, q, k):
     return sorted(range(len(points)), key=lambda i: d2(points[i], q))[:k]
 
+# returns the ids found, the distance checks, and the lists opened
 def search(index, points, q, k, nprobe):
     centres, lists = index
     probed = sorted(range(len(centres)), key=lambda j: d2(q, centres[j]))[:nprobe]
-    cand = [i for j in probed for i in lists[j]]
-    return sorted(cand, key=lambda i: d2(points[i], q))[:k]
+    cand = [i for j in probed for i in lists[j]]  # only these points are compared
+    return sorted(cand, key=lambda i: d2(points[i], q))[:k], len(centres) + len(cand), probed
 ```
 
 `build` picks the centres with a few rounds of k-means, then files each point under its nearest centre.
@@ -80,7 +97,7 @@ python3 phases/13-vector-databases-and-storage/01-a-vector-index-from-scratch/co
 
 ## Use It
 
-Chroma runs inside your Python process or as a small server. Qdrant is a vector search engine written in Rust. Milvus offers several index types and can scale across machines. Compare any of them with the recall and distance checks from `evaluate`.
+Chroma runs inside your Python process or as a small server. Qdrant is a vector search engine written in Rust. Milvus offers several index types and can scale across machines.
 
 Sources: [Chroma docs](https://docs.trychroma.com/),
 [Qdrant concepts](https://qdrant.tech/documentation/concepts/),
@@ -92,6 +109,16 @@ Sources: [Chroma docs](https://docs.trychroma.com/),
 
 ## Exercises
 
-1. Set `LISTS` to 6 and predict whether recall at one probe rises or falls.
-2. Change `K` to 10 and compare `evaluate` for one, two and three probes.
-3. Set `LISTS` to 1 and say what the search becomes.
+1. An index holds 1,000 points in 20 equal lists. How many distance checks does opening 3 lists cost?
+2. The true neighbours are 4, 7, 9, 12 and 30. A search returns 4, 7, 12, 18 and 21. What is its recall?
+3. In `code/main.py`, change `600, 12, 5` to `600, 1, 5`. What does the search become?
+
+<details><summary>Answers</summary>
+
+1. 20 centres + 3 x 50 points = 170, instead of 1,000.
+2. 3 / 5 = 0.6. It found 4, 7 and 12.
+3. Brute force. The single list holds every point, so recall is 1.00 and the work is 1 + 600 = 601.
+
+Site mission: recall rises to 0.93, because one list now holds about twice as many points. The price is 110 checks instead of 56.
+
+</details>

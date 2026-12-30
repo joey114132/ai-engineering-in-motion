@@ -30,25 +30,42 @@ recurrent network는 기억을 한 걸음씩 넘기므로 먼 낱말은 흐려�
 
 attention은 모든 key를 query와 채점하고 점수를 합이 1인 가중치로 바꿔서 value의 가중 섞음을 돌려줍니다.
 
+```text
+query가 cat을 가리키고 scale은 3
+점수 = 3 x (낱말과 이루는 각도의 cosine)
+
+cat:   3 x 1.00 = 3.00   e^3.00 = 20.1
+dog:   3 x 0.82 = 2.46   e^2.46 = 11.7
+bird:  3 x 0.34 = 1.02   e^1.02 = 2.8
+mat, sofa, bed 합쳐서:            0.5
+합: 20.1 + 11.7 + 2.8 + 0.5 = 35.1
+
+가중치 (모두 더하면 1)
+cat:   20.1 / 35.1 = 0.57
+dog:   11.7 / 35.1 = 0.33
+bird:   2.8 / 35.1 = 0.08
+답: cat의 value 0.57, dog의 value 0.33 ...
+```
+
 [![query가 고리를 따라 돌고 가중치가 따라가는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*query가 돌면 가중치가 가장 가까운 낱말로 옮겨 갑니다.*
+*파란 점은 낱말이고 검은 화살표는 query입니다. 주황색 선이 굵고 막대가 길수록 가중치가 큽니다.*
 
 ![점수 내기, softmax, 섞기](../assets/diagram-attention-steps.gif)
 
-*세 단계로 query마다 섞음 하나가 나옵니다.*
+*점수(Score, 파란색), softmax(보라색), 섞기(Mix, 초록색)를 query마다 한 번씩 합니다.*
 
 ![transformer 블록은 attention과 feed-forward 층을 더한다](../assets/diagram-transformer-block.gif)
 
-*각 하위 층은 결과를 입력에 다시 더합니다.*
+*attention(보라색)과 feed-forward 층(주황색)은 결과를 각자의 입력에 다시 더합니다(add input back).*
 
 ![세 가지 scale의 가중치와 크기에 따른 점수 분산](../assets/fig-scale-and-variance.gif)
 
-*scale 덕분에 vector가 커져도 점수를 쓸 수 있습니다.*
+*왼쪽은 scale 1(파란색), 3(주황색), 20(초록색)입니다. 오른쪽에서 원래 점수(raw score, 주황색)는 vector가 커질수록 퍼지고 √d로 나눈 점수(파란색)는 그대로입니다.*
 
 <details><summary>The math (optional)</summary>
 
-`attention(Q, K, V) = softmax(Q Kᵀ / √d) V`입니다. query가 고리의 cat 쪽을 가리키고 scale이 3이면 가중치는 cat 0.57, dog 0.33, bird 0.08입니다. scale이 20이면 cat 가중치는 0.97입니다.
+`attention(Q, K, V) = softmax(Q Kᵀ / √d) V`입니다. `Q Kᵀ`에는 모든 점수가 한 줄에 query 하나씩 들어 있고 `d`는 vector의 크기입니다.
 
 크기 64인 무작위 vector의 원래 점수는 분산이 64 근처이고 √64 = 8로 나누면 약 1로 돌아옵니다. causal mask는 미래 위치에 -1e9 점수를 줘서 가중치가 0이 되게 합니다.
 
@@ -59,13 +76,16 @@ attention은 모든 key를 query와 채점하고 점수를 합이 1인 가중치
 점수를 내고 가리고 softmax를 하고 섞습니다. 블록은 attention과 feed-forward 층을 각각 입력에 다시 더합니다.
 
 ```python
+# attention(query(0)[None], K, K, scale=3.0)[1]
+# -> cat 0.57, dog 0.33, bird 0.08, the rest near 0
 def attention(Q, K, V, scale=None, mask=None):
     s = (1 / np.sqrt(Q.shape[-1]) if scale is None else scale) * Q @ K.T
     if mask is not None:
-        s = np.where(mask, s, -1e9)
-    w = softmax(s)
-    return w @ V, w
+        s = np.where(mask, s, -1e9)  # a hidden word ends up with weight 0
+    w = softmax(s)                   # each row adds up to 1
+    return w @ V, w                  # the mix, and the weights
 
+# x: 4 words of 8 numbers -> 4 new rows of 8 numbers
 def block(x, P):
     a, _ = attention(x @ P["Wq"], x @ P["Wk"], x @ P["Wv"], mask=causal_mask(len(x)))
     x = x + a @ P["Wo"]
@@ -92,6 +112,25 @@ Sources: [Attention Is All You Need](https://arxiv.org/abs/1706.03762),
 
 ## 연습 문제
 
-1. `attention`을 `scale=0`으로 돌리고 가중치가 어떻게 되는지 말하세요.
-2. `block`에서 `causal_mask`를 빼고 어떤 규칙을 깼는지 설명하세요.
-3. `x = np.random.rand(4, 8)`과 `P = init_block(8)`을 만드세요. `x`의 행을 섞고 `attention(x, x, x)`와 `block(x, P)`에 넣으세요. 왜 `attention`의 출력은 자리만 바뀌고 `block`은 숫자까지 바뀔까요?
+1. 낱말 세 개의 e^점수가 30, 15, 5입니다. 가중치는 각각 얼마입니까?
+2. causal mask가 있으면 낱말 네 개 중 두 번째는 어느 낱말을 볼 수 있습니까? `block`에 mask가 없으면 학습에서 무엇이 잘못됩니까?
+3. `x = np.random.rand(4, 8)`과 `P = init_block(8)`을 만들고 `x[::-1]`로 행을 거꾸로 놓으세요. 왜 `attention(x, x, x)`의 행은 자리만 바뀌고 `block(x, P)`는 숫자까지 바뀝니까?
+
+<details><summary>정답</summary>
+
+1. 합이 50이므로 0.6, 0.3, 0.1입니다.
+2. 첫 번째와 두 번째입니다. mask가 없으면 낱말마다 바로 다음 낱말까지 봅니다. 그 다음 낱말이 바로 모델이 맞혀야 할 정답입니다.
+3. `attention`은 순서를 모르므로 행마다 전과 똑같은 행들을 만납니다. `block`에서는 mask 때문에 자기 위쪽 행만 보는데 그 행들이 달라졌습니다. `main.py` 끝에 더해서 확인하세요.
+
+   ```python
+   x, P = np.random.rand(4, 8), init_block(8)
+   y = x[::-1]
+   a, b = attention(x, x, x)[0], attention(y, y, y)[0]
+   print(np.allclose(a[::-1], b))  # True
+   c, d = block(x, P), block(y, P)
+   print(np.allclose(c[::-1], d))  # False
+   ```
+
+사이트 미션: scale 20에서는 cat이 0.97, dog가 0.03입니다. scale 0에서는 모든 점수가 0이라 낱말 여섯 개가 모두 0.17입니다.
+
+</details>

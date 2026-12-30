@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Write only the forward pass. The framework writes the backward pass, and a GPU runs the math in parallel.",
-    "mission": "In `code/main.py` add `__pow__` to `Value`, then check its gradient on `x ** 3` at x = 2 against `3 * x ** 2`.",
+    "mission": "In `phases/06-deep-learning/04-autograd-and-gpus/code/main.py`, add a `__pow__` method to `Value`, right before `def backward(self):`. Then add `a = Value(2.0); (a ** 3).backward(); print(a.grad)` as a new last line, with no space in front. By hand, what should the gradient `3 * x ** 2` be at x = 2? Save it and run `python3 phases/06-deep-learning/04-autograd-and-gpus/code/main.py` to check. Undo the change afterwards.",
     "clip": "A small graph computes tanh of w times x plus b. Blue values appear node by node going forward. Then orange gradients flow back from the output to w, x and b. Every number comes from `main.py`."
   },
   "ko": {
     "hook": "앞으로 가는 계산만 쓰면 framework가 뒤로 가는 계산을 써 주고 GPU가 그 계산을 병렬로 돌려요.",
-    "mission": "`code/main.py`의 `Value`에 `__pow__`를 더한 다음 x = 2에서 `x ** 3`의 gradient가 `3 * x ** 2`와 같은지 확인하세요.",
+    "mission": "`phases/06-deep-learning/04-autograd-and-gpus/code/main.py`에서 `def backward(self):` 바로 앞에 `Value`의 `__pow__` 메서드를 더하세요. 그다음 맨 끝에 `a = Value(2.0); (a ** 3).backward(); print(a.grad)`를 앞에 빈칸 없이 새 줄로 더하세요. x = 2에서 gradient `3 * x ** 2`가 얼마인지 손으로 구한 다음 저장하고 `python3 phases/06-deep-learning/04-autograd-and-gpus/code/main.py`를 실행해 확인하세요. 나중에 원래대로 되돌리세요.",
     "clip": "작은 그래프가 w 곱하기 x 더하기 b의 tanh를 계산합니다. 파란 값이 앞으로 가며 노드마다 나타나고 이어서 주황 gradient가 출력에서 w, x, b로 되돌아옵니다. 모든 숫자는 `main.py`가 계산했습니다."
   }
 }

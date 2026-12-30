@@ -10,9 +10,9 @@
 
 ## In Plain Words
 
-A chef tunes a soup on summer tomatoes. In winter the tomatoes taste different, but the chef keeps the same recipe, so every bowl drifts off.
+A chef tunes a soup on summer tomatoes. In winter the tomatoes taste different, but the recipe stays, so every bowl drifts off.
 
-Monitoring is tasting each delivery crate and comparing it with the summer ones. A model has the same weakness. When its inputs move away from its training data, its answers slip, and true answers arrive too late to warn you.
+Monitoring is tasting each delivery crate and comparing it with the summer ones. A model has the same weakness. When its inputs move away from its training data, its answers slip, and true answers come too late to warn you.
 
 ## Key Terms
 
@@ -24,31 +24,48 @@ Monitoring is tasting each delivery crate and comparing it with the summer ones.
 
 ## The Problem
 
-Your model serves requests all day, and nobody checks the numbers it receives. One week a sensor starts to read a little too high, and the error keeps growing. The service stays up and returns answers, so no error ever fires.
+Your model serves requests all day, and nobody checks the numbers it receives. One week a sensor starts to read too high, and the error grows. The service still answers, so no error fires.
 
 ## The Concept
 
 A monitor turns "the inputs moved" into one number per window of requests.
 
+```text
+training: half the values low, half high
+live 1:   30% low, 70% high
+live 2:   20% low, 80% high
+
+PSI adds (live - training)
+         x ln(live / training) for each part
+
+live 1:  -0.2 x ln(0.3 / 0.5) = 0.102
+         +0.2 x ln(0.7 / 0.5) = 0.067
+         total 0.169, below 0.2: quiet
+
+live 2:  -0.3 x ln(0.2 / 0.5) = 0.275
+         +0.3 x ln(0.8 / 0.5) = 0.141
+         total 0.416, above 0.2: ALERT
+```
+
 [![A live histogram slides right of the training histogram while PSI bars pass the line](../assets/clip.gif)](../assets/clip.mp4)
 
-*Live windows slide right of the training shape. PSI bars climb past the dashed line from window 6.*
+*The gray line is training data, blue is live data. Bars past the dashed line turn orange.*
 
 ![Training data and live windows feed PSI, which feeds an alert](../assets/diagram-drift-flow.gif)
 
-*Each window is compared with the same baseline.*
+*Each live window (yellow) meets the training data (blue). A large PSI (purple) raises an alert (red).*
 
 ![A request leads to a quick input check and a slow accuracy check](../assets/diagram-input-first.gif)
 
-*Inputs are known at once. Correct answers come later.*
+*The input check (green) runs now. The accuracy check (gray) must wait.*
 
 ![PSI bars by window and training against live histograms](../assets/fig-psi-by-window.gif)
 
-*Quiet windows stay under 0.04. The shift starts at window 5 and alerts from window 6.*
+*Orange bars are alerts. Right: training (black outline), window 0 (blue), window 11 (orange).*
 
 <details><summary>The math (optional)</summary>
 
-Cut the reference into 10 bins at its deciles. With `p` the reference share and `q` the live share per bin, `PSI = sum((q - p) * ln(q / p))`. Each term is never negative, so PSI is never negative.
+The lesson cuts the reference into 10 bins with equal counts. With `p` the reference share and `q` the live share per bin, `PSI = sum((q - p) * ln(q / p))`. No term is ever negative.
 
 Window 5 has a mean shift of 0.3 and PSI 0.12. Window 6 has 0.6 and PSI 0.47, over the 0.2 threshold.
 
@@ -59,18 +76,26 @@ Window 5 has a mean shift of 0.3 and PSI 0.12. Window 6 has 0.6 and PSI 0.47, ov
 PSI bins both samples by the reference's deciles. Values past the edges land in the outer bins, and a floor stops an empty bin from breaking the log.
 
 ```python
-def shares(xs):
-    counts = [0] * bins
-    for x in xs:
-        counts[bisect.bisect(cuts, x)] += 1
-    return [max(c / len(xs), 1e-4) for c in counts]
+# ref: 50 zeros and 50 ones, live: 20 zeros and 80 ones
+# psi(ref, live, bins=2) -> 0.416
+def psi(ref, live, bins=10):
+    s = sorted(ref)
+    cuts = [s[len(s) * i // bins] for i in range(1, bins)]
 
-return sum((q - p) * math.log(q / p) for p, q in zip(shares(ref), shares(live)))
+    def shares(xs):
+        counts = [0] * bins
+        for x in xs:
+            counts[bisect.bisect(cuts, x)] += 1
+        return [max(c / len(xs), 1e-4) for c in counts]  # never exactly 0
+
+    return sum((q - p) * math.log(q / p) for p, q in zip(shares(ref), shares(live)))
 ```
 
 A span times one step and logs it even when the step fails.
 
 ```python
+# with span(log, "psi"): psi(ref, live)
+# log -> [{"span": "psi", "ms": 0.6}]
 @contextmanager
 def span(log, name):
     t = time.perf_counter()
@@ -88,7 +113,7 @@ python3 phases/15-mlops-and-llmops/02-watch-for-drift/code/main.py
 
 ## Use It
 
-Evidently builds drift reports from a reference and a live table, and OpenTelemetry records spans in production. Compare their drift scores and span names with `psi` and `span`.
+Evidently builds drift reports from a reference and a live table, and OpenTelemetry records spans in production.
 
 Sources: [Evidently docs](https://docs.evidentlyai.com/), [OpenTelemetry docs](https://opentelemetry.io/docs/).
 
@@ -98,6 +123,16 @@ Sources: [Evidently docs](https://docs.evidentlyai.com/), [OpenTelemetry docs](h
 
 ## Exercises
 
-1. Make the shift in `make_stream` `step=0.15` and find the first window that alerts.
-2. In `make_stream` set `step` to 0 and change `* step, 1)` to `* step, 2)`, so only the spread grows. Read the PSI.
-3. Wrap `psi` in `span` and print how long one window takes.
+1. Training is half low, half high. Live is 10% low, 90% high. With ln(0.2) = -1.609 and ln(1.8) = 0.588, what is the PSI?
+2. In `code/main.py`, change `step: float = 0.3` to `step: float = 0.15`. Which window alerts first?
+3. Change it to `step: float = 0` and change `* step, 1)` to `* step, 2)`. Only the spread doubles. Is it noticed?
+
+<details><summary>Answers</summary>
+
+1. -0.4 x -1.609 + 0.4 x 0.588 = 0.644 + 0.235 = 0.879.
+2. Window 8, with PSI 0.348. A slower drift is found later: window 7 reaches only 0.184.
+3. Yes. Every window alerts, with PSI from 0.42 to 0.66, although the mean never moves. PSI compares shapes, not averages.
+
+Site mission: window 7, with PSI 0.673. Window 6 has 0.473, now under the line. A higher threshold means fewer false alarms but a later warning.
+
+</details>

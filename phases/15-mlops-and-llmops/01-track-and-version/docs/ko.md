@@ -30,21 +30,37 @@ tracking은 모델 실행을 위한 그 공책이에요. versioning은 다 구�
 
 모델은 어떤 실행이 만들었는지 말할 수 있고 다시 만들 수 있어야 쓸모가 있습니다.
 
+```text
+기록, 실행마다 한 줄
+learning rate   마지막 loss
+0.02            1.216
+0.05            0.410
+0.1             0.097
+0.3             0.01045
+0.5             0.01032   가장 낮음: 최고 실행
+1.2             3e11      폭발했지만 기록함
+
+버전은 바이트로 정함
+"weights-A" 저장  hash 7a2c...  새것: 버전 1
+"weights-A" 저장  hash 7a2c...  같음: 버전 1
+"weights-a" 저장  hash 1761...  새것: 버전 2
+```
+
 [![학습 실행 여섯 개가 차례로 그려지고 최고 실행이 주황색이 되는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*실행 여섯 개가 하나씩 학습합니다. 지금까지의 최고 loss가 갱신되고 마지막 실행은 폭발합니다.*
+*파란색은 지금 학습하는 실행, 회색은 끝난 실행, 마지막의 주황색은 최고 실행입니다. 첫 실행이 끝난 뒤부터 아래 글자(best so far)는 지금까지의 최고 기록입니다.*
 
 ![학습하고 기록하고 저장한 뒤 최고 실행을 고르는 흐름](../assets/diagram-run-log.gif)
 
-*끝난 실행마다 한 줄이 추가되므로 최고 실행은 조회로 찾습니다.*
+*실행(파란색)마다 한 줄을 기록하므로(보라색) 최고 실행(초록색)은 찾아보기만 하면 됩니다.*
 
 ![fingerprint가 다른 weights 파일 둘이 버전 1과 2가 된다](../assets/diagram-content-version.gif)
 
-*글자 하나를 바꾸면 fingerprint가 바뀌어서 새 버전이 생깁니다.*
+*글자 하나를 바꾸면(노란색) fingerprint가 달라져서 버전 2(초록색)가 생깁니다.*
 
 ![learning rate 여섯 개의 loss 곡선과 최종 loss](../assets/fig-sweep.gif)
 
-*기록에는 그림에 필요한 것이 다 있습니다. lr 0.5가 이기고 lr 1.2는 발산합니다.*
+*주황색이 최고 실행인 learning rate(lr) 0.5입니다. lr 1.2는 치솟습니다.*
 
 <details><summary>The math (optional)</summary>
 
@@ -59,10 +75,12 @@ tracking은 모델 실행을 위한 그 공책이에요. versioning은 다 구�
 실행마다 JSON 한 줄을 남기고 최고 실행은 그 줄들의 최솟값입니다.
 
 ```python
+# log_run("runs.jsonl", {"lr": 0.5}, {"loss": 0.0103}, "<data hash>") adds one line
 def log_run(path, params, metrics, data):
     with Path(path).open("a") as f:
         f.write(json.dumps({"params": params, "metrics": metrics, "data": data}) + "\n")
 
+# losses 1.216, 0.0103, 3e11 -> the run with 0.0103
 def best_run(path, metric="loss"):
     return min(read_runs(path), key=lambda r: r["metrics"][metric])
 ```
@@ -70,10 +88,12 @@ def best_run(path, metric="loss"):
 버전은 바이트의 hash입니다. 같은 바이트는 새 버전이 아닙니다.
 
 ```python
+# inside class Registry
+# add("clf", b"A") -> 1, add("clf", b"B") -> 2, add("clf", b"A") -> 1
 def add(self, name, blob):
     versions = self.models.setdefault(name, [])
     h = digest(blob)
-    if h not in versions:
+    if h not in versions:  # identical bytes are not a new version
         versions.append(h)
     return versions.index(h) + 1
 ```
@@ -86,7 +106,7 @@ python3 phases/15-mlops-and-llmops/01-track-and-version/code/main.py
 
 ## 실제 도구로 보기
 
-MLflow tracking은 실행마다 params와 metrics를 기록하고 DVC는 데이터와 모델 파일을 hash로 버전 관리합니다. 두 도구의 실행 목록과 파일 hash를 여러분의 `runs.jsonl` 및 `Registry`와 비교해 보세요.
+MLflow tracking은 실행마다 params와 metrics를 기록하고 DVC는 데이터와 모델 파일을 hash로 버전 관리합니다.
 
 Sources: [MLflow tracking](https://mlflow.org/docs/latest/ml/tracking/), [DVC get started](https://dvc.org/doc/start).
 
@@ -96,6 +116,16 @@ Sources: [MLflow tracking](https://mlflow.org/docs/latest/ml/tracking/), [DVC ge
 
 ## 연습 문제
 
-1. 기록된 실행의 params로 `train(**params)[-1]`을 호출하고 기록된 loss와 같은지 확인하세요.
-2. `make_data`의 숫자 하나를 바꾸고 기록의 데이터 hash가 바뀌는지 확인하세요.
-3. 값이 클수록 좋은 metric도 `best_run(path, metric)`이 다루게 만드세요.
+1. 한 이름 아래에 파일 A, B, A, C를 차례로 저장합니다. 저장할 때마다 몇 번 버전이 됩니까?
+2. 기록에 정확도 0.80, 0.91, 0.85가 있습니다. `best_run(path, "accuracy")`는 무엇을 돌려주고 무엇이 잘못입니까?
+3. `code/main.py`에서 `rng.gauss(0, 0.1)`을 `rng.gauss(0, 0.2)`로 바꿔 데이터를 더 들쭉날쭉하게 만드세요. 이제 어느 learning rate가 이기고 그 loss는 높아집니까, 낮아집니까?
+
+<details><summary>정답</summary>
+
+1. 1, 2, 1, 3입니다. 두 번째 A는 바이트가 같아서 그대로 버전 1입니다.
+2. 가장 나쁜 0.80짜리 실행을 돌려줍니다. `best_run`은 최솟값을 고르므로 loss에는 맞고 정확도에는 틀립니다.
+3. 그대로 0.5지만 loss는 0.0103에서 0.0413으로 높아집니다. 데이터의 잡음은 어떤 직선으로도 없앨 수 없는 오차입니다.
+
+사이트 미션: 아닙니다. 0.9는 0.0141로 끝나서 0.0103보다 높습니다. 걸음이 너무 커서 가장 낮은 곳을 지나쳐 왔다 갔다 합니다.
+
+</details>

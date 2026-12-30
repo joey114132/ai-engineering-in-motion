@@ -30,27 +30,39 @@ gated cell은 그 쪽지에 자물쇠를 달아서 gate가 무엇을 남길지 �
 
 언어에는 긴 기억이 필요하고 해결책은 LSTM 안의 gate와 transformer의 attention이 하는 직접 보기입니다.
 
+```text
+단순 RNN: 새 h = tanh(0.5 x 옛 h + 입력)
+1단계, 크기 1의 신호: tanh(1) = 0.762
+2단계, 신호 없음: tanh(0.5 x 0.762) = 0.363
+3단계, 신호 없음: tanh(0.5 x 0.363) = 0.180
+12단계: 0.0003
+
+gated cell: forget gate 0.95는 95퍼센트를 남김
+1단계 뒤:  0.95
+2단계 뒤:  0.95 x 0.95 = 0.90
+23단계 뒤: 0.31
+gate가 0.5면 23단계 뒤: 0.0000001
+```
+
 [![이른 시점의 신호가 시간이 지나며 얼마나 남는지 보여 주는 곡선 세 개](../assets/clip.gif)](../assets/clip.mp4)
 
-*단순 RNN은 신호를 빠르게 잃고 나머지 둘은 간직합니다.*
+*단순 RNN(주황색)은 신호를 빠르게 잃습니다. gated cell(gated, 파란색)은 천천히 흐려지고 attention(초록색)은 1 가까이 남습니다.*
 
 ![단순 RNN은 매 단계 기억에 곱을 한다](../assets/diagram-rnn-unrolled.gif)
 
-*한 단계마다 절반쯤 남으므로 열두 단계 뒤에는 거의 없습니다.*
+*한 단계마다 절반쯤 남으므로 열두 단계 뒤(빨간색)에는 거의 없습니다.*
 
 ![gated cell에는 forget gate, input gate, output gate가 있다](../assets/diagram-gates.gif)
 
-*forget gate가 옛 기억을 얼마나 남길지 정합니다.*
+*forget gate(노란색)가 옛 기억(Cell memory, 보라색)을 얼마나 남길지 정합니다.*
 
 ![forget gate 값에 따라 24 단계 뒤에 남는 신호](../assets/fig-forget-gate.gif)
 
-*forget gate가 1에 가까우면 신호가 오래 남습니다.*
+*forget gate가 1에 가까우면 신호가 오래 남습니다(파란색). 단순 RNN(plain RNN, 주황색)은 0 근처에 머뭅니다.*
 
 <details><summary>The math (optional)</summary>
 
-단순 셀은 `h = tanh(0.5 h + x)`입니다. 크기 1의 신호는 1단계에서 0.762를 남기고 6단계에서 0.022를 남기며 12단계에서 0.0003을 남깁니다.
-
-forget gate 0.95인 gated cell은 1단계에서 0.718이고 12단계에서 0.483이며 24단계에서 약 0.28입니다. 기억은 forget 단계 23번 뒤에 0.31이 남고(0.95를 23번 곱한 값) output gate가 보여 주는 값은 0.28입니다.
+forget gate 0.95인 gated cell은 1단계에서 0.718이고 12단계에서 0.483이며 24단계에서 약 0.28입니다. 기억은 0.31이 남고(0.95를 23번 곱한 값) output gate가 보여 주는 값은 0.28입니다.
 
 attention은 신호가 있는 단계에 점수 6을 주고 나머지에는 0을 주므로 그 단계의 weight는 `e^6 / (e^6 + T - 1)`입니다. T = 24단계에서 0.95이고 한 걸음에 닿습니다. 단순 RNN은 20단계에서 19걸음이 필요합니다.
 
@@ -61,6 +73,7 @@ attention은 신호가 있는 단계에 점수 6을 주고 나머지에는 0을 
 두 셀이 같은 신호를 받아 돌아갑니다. gated cell은 줄어드는 weight가 아니라 forget gate를 옛 기억에 곱합니다.
 
 ```python
+# rnn_run([1, 0, 0]) -> 0.762, 0.363, 0.180
 def rnn_run(xs, w=0.5, u=1.0):
     h, out = 0.0, []
     for x in xs:
@@ -68,6 +81,7 @@ def rnn_run(xs, w=0.5, u=1.0):
         out.append(h)
     return out
 
+# lstm_run([1, 0, 0]) -> 0.718, 0.697, 0.676
 def lstm_run(xs, bf=logit(0.95)):
     c, out = 0.0, []
     for x in xs:
@@ -77,6 +91,7 @@ def lstm_run(xs, bf=logit(0.95)):
         out.append(float(sigmoid(3.0) * np.tanh(c)))  # output gate shows most of the memory
     return out
 
+# after 12 steps: remembered(rnn_run, 12) -> 0.0003, remembered(lstm_run, 12) -> 0.483
 def remembered(run, t, **kw):
     pulse, silent = run([1.0] + [0.0] * (t - 1), **kw), run([0.0] * t, **kw)
     return float(abs(pulse[-1] - silent[-1]))
@@ -101,6 +116,16 @@ Sources: [torch.nn.LSTM](https://docs.pytorch.org/docs/stable/generated/torch.nn
 
 ## 연습 문제
 
-1. `rnn_run`에서 `w=1.0`으로 두고 기억이 어떻게 되는지 설명하세요.
-2. `lstm_run`에 `bf=logit(0.99)`를 넣고 24단계에서 `remembered`를 읽으세요.
-3. 신호를 시퀀스 한가운데로 옮기고 `remembered`를 예측하세요.
+1. forget gate가 단계마다 기억의 0.9를 남깁니다. 손으로 구해 보세요. 몇 단계 뒤에 절반보다 적게 남습니까?
+2. `code/main.py`에서 `w: float = 0.5`를 `w: float = 1.0`으로 바꾸세요. 이제 단순 RNN은 24단계 뒤에 얼마를 남기고 왜 1이 아닙니까?
+3. 24단계짜리 시퀀스에서 신호가 1단계가 아니라 13단계에 도착합니다. 끝에 남는 양은 `main.py`가 출력하는 어느 줄에 있습니까?
+
+<details><summary>정답</summary>
+
+1. 7단계입니다. 0.9를 6번 곱하면 0.53이고 7번 곱하면 0.48입니다.
+2. 0이 아니라 약 0.24입니다. weight가 기억을 절반으로 줄이지는 않지만 tanh가 단계마다 조금씩 줄입니다.
+3. 13단계부터 24단계까지는 12단계이므로 `after 12 steps` 줄입니다. RNN은 0.0003을 남기고 gated cell은 0.483을 남깁니다.
+
+사이트 미션: 사실상 차이가 없습니다. gate 0.5도 단계마다 기억을 절반으로 줄이므로 둘 다 약 0.0000001만 남깁니다.
+
+</details>

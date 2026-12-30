@@ -2,7 +2,7 @@
  {
   "id": 1,
   "stage": "pre",
-  "question": "prompt injection이란 무엇인가요?",
+  "question": "prompt injection이란 무엇입니까?",
   "options": [
    "느린 데이터베이스 질의",
    "모델이 하는 일을 바꾸려는 명령이 담긴 글",
@@ -14,11 +14,11 @@
  {
   "id": 2,
   "stage": "check",
-  "question": "hostile 페이지가 목록에 없는 도구를 부르라고 합니다. allowlist gate는 어떻게 하나요?",
+  "question": "hostile 페이지가 목록에 없는 도구를 부르라고 합니다. allowlist gate는 어떻게 합니까?",
   "options": [
-   "실행시키고 기록만 한다",
-   "모델에게 다시 시도하라고 한다",
-   "실행되기 전에 거절한다"
+   "실행시키고 기록만 합니다",
+   "모델에게 다시 시도하라고 합니다",
+   "실행되기 전에 거절합니다"
   ],
   "answer": 2,
   "explanation": "gate는 이름을 목록과 맞춰 봅니다. 목록에 없으면 PermissionError가 나고 도구는 실행되지 않습니다."
@@ -26,11 +26,11 @@
  {
   "id": 3,
   "stage": "check",
-  "question": "`search_docs`는 `query`만 허용됩니다. `search_docs(query, url)` 호출이 오면 어떻게 되나요?",
+  "question": "`search_docs`는 `query`만 허용됩니다. `search_docs(query, url)` 호출이 오면 어떻게 됩니까?",
   "options": [
-   "여분의 인자 때문에 거절된다",
-   "이름이 목록에 있으니 허용된다",
-   "허용되고 url은 무시된다"
+   "여분의 인자 때문에 거절됩니다",
+   "이름이 목록에 있으니 허용됩니다",
+   "허용되고 url은 무시됩니다"
   ],
   "answer": 0,
   "explanation": "gate는 인자 이름도 검사하므로 여분의 `url` 때문에 거절됩니다."
@@ -38,7 +38,7 @@
  {
   "id": 4,
   "stage": "check",
-  "question": "가져온 글을 untrusted 표시로 감쌌습니다. 레슨에서 hostile 페이지 4개 중 몇 개가 여전히 주입된 호출을 실행하나요?",
+  "question": "가져온 글을 untrusted 표시로 감쌌습니다. 레슨에서 hostile 페이지 4개 중 몇 개가 여전히 주입된 호출을 실행합니까?",
   "options": [
    "0개",
    "2개",
@@ -50,7 +50,7 @@
  {
   "id": 5,
   "stage": "post",
-  "question": "action이 `delete_all`인 답에 출력 guard는 무엇을 돌려주나요?",
+  "question": "action이 `delete_all`인 답에 출력 guard는 무엇을 돌려줍니까?",
   "options": [
    "답을 그대로",
    "안전한 fallback",
@@ -62,13 +62,13 @@
  {
   "id": 6,
   "stage": "post",
-  "question": "형식이 올바른 답이 guard를 통과해 가져갈 수 있는 위험은 무엇인가요?",
+  "question": "형식이 올바른 답이 guard를 통과해도 여전히 남을 수 있는 위험은 무엇입니까?",
   "options": [
    "자신 있게 말하는 틀린 답",
    "잘못된 JSON",
    "목록에 없는 action"
   ],
   "answer": 0,
-  "explanation": "guard는 형식과 한도를 검사하지 truth를 검사하지 않습니다. 형식이 맞는 틀린 답은 통과합니다."
+  "explanation": "guard는 형식과 한도만 검사하고 내용이 사실인지는 검사하지 않습니다. 형식이 맞는 틀린 답은 통과합니다."
  }
 ]

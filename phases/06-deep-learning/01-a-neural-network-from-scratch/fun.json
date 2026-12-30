@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "A single line cannot split XOR, yet a few dials with one hidden layer learn it in a blink.",
-    "mission": "In `code/main.py` call `init(hidden=1)` and train. Predict the accuracy first, then run it and compare with the 4 of 4 you get at `hidden=4`.",
-    "clip": "A colored map shows where the network says yes. At first it is nearly flat. As training runs the red region bends until each yes corner is inside it and each no corner is outside. The step, loss and correct count come from `main.py`."
+    "mission": "Open `phases/06-deep-learning/01-a-neural-network-from-scratch/code/main.py` in a text editor and change `train(init(), X, Y)` to `train(init(hidden=1), X, Y)`. Save it. Predict how many of the 4 it gets right, then run `python3 phases/06-deep-learning/01-a-neural-network-from-scratch/code/main.py` and compare with the 4 of 4 you get with 4 hidden units. Undo the change afterwards.",
+    "clip": "A colored map shows where the network says yes (red) and no (blue). At first it is nearly flat. As training runs the red region bends until each yes corner (orange) is inside it and each no corner (blue) is outside. The step, loss and correct count come from `main.py`."
   },
   "ko": {
     "hook": "직선 하나로는 XOR을 가를 수 없어요. 하지만 hidden layer 하나를 더하면 다이얼 몇 개로도 순식간에 배워요.",
-    "mission": "`code/main.py`에서 `init(hidden=1)`로 학습시키세요. 정확도를 먼저 예측한 다음 실행해서 `hidden=4`에서 얻는 4개 중 4개와 비교하세요.",
-    "clip": "색칠한 지도가 네트워크가 참이라고 답하는 곳을 보여 줍니다. 처음에는 거의 밋밋하지만 학습이 진행되면서 빨간 영역이 휘어 참인 모서리는 안에 거짓인 모서리는 밖에 놓입니다. step, loss, 맞힌 개수는 `main.py`가 계산한 값입니다."
+    "mission": "`phases/06-deep-learning/01-a-neural-network-from-scratch/code/main.py`를 텍스트 편집기로 열고 `train(init(), X, Y)`를 `train(init(hidden=1), X, Y)`로 바꿔 저장하세요. 4개 중 몇 개를 맞힐지 예측한 다음 `python3 phases/06-deep-learning/01-a-neural-network-from-scratch/code/main.py`를 실행해서 hidden unit 4개일 때의 4개 중 4개와 비교하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "색칠한 지도에서 빨간색은 네트워크가 참이라고 답하는 곳이고 파란색은 거짓이라고 답하는 곳입니다. 처음에는 거의 밋밋하지만 학습이 진행되면서 빨간 영역이 휘어 참인 모서리(주황색)는 안에, 거짓인 모서리(파란색)는 밖에 놓입니다. step, loss, 맞힌 개수는 `main.py`가 계산한 값입니다."
   }
 }

@@ -29,29 +29,45 @@ A help bot answers from nine short policy passages. Asked five test questions, i
 
 Scoring retrieval and answering separately tells you which step to fix.
 
+```text
+test question     rank of the right passage
+return window     2
+refund time       1
+software          1
+broken item       8
+gift cards        1
+
+recall@1: rank 1 in 3 of 5        = 0.6
+recall@3: rank 1 to 3 in 4 of 5   = 0.8
+MRR: (1/2 + 1 + 1 + 1/8 + 1) / 5
+   = 3.625 / 5 = 0.725 (main.py shows 0.72)
+
+faithfulness of an answer with 2 sentences,
+one copied from a passage, one invented:
+1 of 2 supported = 0.5
+```
+
 [![Five questions scored one by one](../assets/clip.gif)](../assets/clip.mp4)
 
-*Totals build up over five questions. The invented line halves the faithfulness score.*
+*The right passage is green. Below: recall@1 (green), recall@3 and MRR (blue), faithfulness with an invented line (orange).*
 
 ![Score each step on its own](../assets/diagram-score-steps.gif)
 
-*Retrieval and answering have separate scores.*
+*Retrieval (blue) and answering (green) have separate scores.*
 
 ![Which step failed](../assets/diagram-triage.gif)
 
-*Three kinds of wrong answer, three different fixes.*
+*Passage not found (red), passage ignored (yellow), or answer made up (purple).*
 
 ![Gold passage rank and faithfulness](../assets/fig-retrieval-and-faithfulness.gif)
 
-*The question about a broken order never finds its passage.*
+*Orange marks trouble: a passage at rank 8, and an invented line that halves faithfulness.*
 
 <details><summary>The math (optional)</summary>
 
-The gold passages landed at ranks 2, 1, 1, 8 and 1. Recall@1 is 3 / 5 = 0.6 and recall@3 is 4 / 5 = 0.8. MRR is (1/2 + 1 + 1 + 1/8 + 1) / 5 = 0.725.
-
 The broken-order question shares no word with any passage, so every passage scores zero and the order is arbitrary.
 
-A sentence is supported when at least 0.6 of its content words appear in the top three passages. Copying the top passage scores 1.0. Adding "Shipping is always free." leaves one of two sentences supported, so 0.5.
+A sentence is supported when at least 0.6 of its content words appear in the top three passages. Copying the top passage scores 1.0. The invented line is "Shipping is always free."
 
 </details>
 
@@ -60,14 +76,17 @@ A sentence is supported when at least 0.6 of its content words appear in the top
 `rank` orders passages by shared rare words. `recall_at_k` and `mrr` turn the gold ranks into two numbers.
 
 ```python
+# recall_at_k([2, 1, 1, 8, 1], 3) -> 0.8
 def recall_at_k(ranks, k):
     return sum(r <= k for r in ranks) / len(ranks)
 
+# mrr([2, 1, 1, 8, 1]) -> 0.725
 def mrr(ranks):
     return sum(1 / r for r in ranks) / len(ranks)
 
+# 1 of the 3 words is in the context, 1/3 < 0.6 -> False
 def supported(sentence, context, need=0.6):
-    w = words(sentence)
+    w = words(sentence)  # shipping, always, free
     return len(w & words(context)) / len(w) >= need
 ```
 
@@ -81,7 +100,7 @@ python3 phases/10-rag-systems/03-is-the-answer-right/code/main.py
 
 ## Use It
 
-Ragas scores these steps with a language model as judge, so it needs no hand-labelled answers. Run it on the same five questions and compare its faithfulness with ours.
+Ragas scores these steps with a language model as judge, so it needs no hand-labelled answers. Compare its faithfulness with ours on the same questions.
 
 Sources: [RAGAS paper](https://arxiv.org/abs/2309.15217), [Ragas documentation](https://docs.ragas.io/).
 
@@ -91,6 +110,16 @@ Sources: [RAGAS paper](https://arxiv.org/abs/2309.15217), [Ragas documentation](
 
 ## Exercises
 
-1. Add a sixth question that uses a synonym and predict its rank before running.
-2. Set `need` to 0.9 and find which sentences change.
-3. Explain why a faithfulness of 1.0 does not mean the first answer is right.
+1. Four questions find their passage at ranks 1, 2, 4 and 1. Work out recall@1, recall@3 and MRR.
+2. In `code/main.py`, change `shows up broken` to `shows up damaged`. What rank does the damaged-items passage get, and what is recall@3?
+3. An answer has 4 sentences. One is made up, and one is copied from a wrong retrieved passage. What is its faithfulness?
+
+<details><summary>Answers</summary>
+
+1. Recall@1 is 2 / 4 = 0.5, recall@3 is 3 / 4 = 0.75, and MRR is (1 + 1/2 + 1/4 + 1) / 4 = 0.6875.
+2. Rank 1, because question and passage now share "damaged". Recall@3 becomes 5 / 5 = 1.0.
+3. 3 / 4 = 0.75. The sentence from the wrong passage still counts as supported, so faithfulness does not prove an answer right.
+
+Site mission: rank 5, and recall@3 falls to 0.6. No word is shared, so every passage scores 0 and the list order decides. The passage is simply fifth.
+
+</details>

@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "Sizing for the noon rush wastes money all night, and sizing for the average drops half of the lunch crowd. The cheapest plan follows the load.",
-    "mission": "In `code/main.py` change `RESERVED` from `0.6` to `0.9`, run `python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py`, and read whether reserving still helps.",
+    "mission": "Open `phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py` in a text editor and change `1.0, 0.6` to `1.0, 0.9`, so reserving is only a little cheaper. Save it. Reserving 2 instances cut the bill from 143 to 123.8. Predict whether it still helps, then run `python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py`. Undo the change afterwards.",
     "clip": "A black line is the demand over one day. A blue staircase is autoscale capacity, which trails the demand by one hour, with the missed requests shaded orange. A dashed line is peak sizing. Numbers come from `main.py`."
   },
   "ko": {
     "hook": "낮 12시 피크에 맞추면 밤새 돈이 새고 평균에 맞추면 점심 손님의 절반을 놓쳐요. 가장 싼 계획은 부하를 따라가요.",
-    "mission": "`code/main.py`에서 `RESERVED`를 `0.6`에서 `0.9`로 바꾸고 `python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py`를 실행해 reserved가 여전히 도움이 되는지 읽으세요.",
-    "clip": "검은 선이 하루 동안의 요청량이에요. 파란 계단은 autoscale 용량으로 요청량을 한 시간 늦게 따라가고 놓친 요청은 주황으로 칠했어요. 점선은 피크 기준 용량이에요. 값은 `main.py`가 계산한 거예요."
+    "mission": "텍스트 편집기로 `phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py`를 열고 `1.0, 0.6`을 `1.0, 0.9`로 바꿔 저장하세요. reserved가 조금만 싸집니다. 원래는 2대를 reserved로 잡아 비용이 143에서 123.8로 줄었습니다. 여전히 도움이 될지 예측한 다음 `python3 phases/16-ai-infrastructure-and-deployment/03-sizing-for-the-cloud/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "검은 선이 하루 동안의 요청량입니다. 파란 계단은 autoscale 용량으로 요청량을 한 시간 늦게 따라가고 놓친 요청은 주황색으로 칠했습니다. 점선은 피크 기준 용량입니다. 값은 `main.py`가 계산한 값입니다."
   }
 }

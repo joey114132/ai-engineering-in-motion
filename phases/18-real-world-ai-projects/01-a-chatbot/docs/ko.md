@@ -22,33 +22,47 @@
 
 ## 문제
 
-사용자가 첫 메시지에서 이름을 말해요. 여섯 번째 턴에 이름이 뭐냐고 물어요. 기록 한도 때문에 그 메시지는 이미 버려졌어요. 봇은 뭐라고 답하고 어떻게 고쳐야 할까요?
+사용자가 첫 메시지에서 이름을 말합니다. 여섯 번째 턴에 이름이 뭐냐고 묻습니다. 기록 한도 때문에 그 메시지는 이미 버려졌습니다. 봇은 뭐라고 답하고 어떻게 고쳐야 할까요?
 
 ## 개념
 
 모델은 호출 사이에 아무것도 기억하지 않으므로 기록과 한도와 로그는 내 코드가 맡아야 합니다.
 
+```text
+4번째 턴, 한도 90자, 새 메시지부터
+
+메시지                     글자  합계
+"Why is the sky blue?"      20     20  담음
+"Short answer coming up."   23     43  담음
+"What is a token?"          16     59  담음
+"Noted."                     6     65  담음
+"I like tea."               11     76  담음
+"Noted."                     6     82  담음
+"Hi, my name is Mina."      20    102  멈춤
+
+102는 90을 넘으므로 메시지 7개 중 6개만
+보내고 이름은 그 안에 없음
+```
+
 [![메시지 막대가 쌓이고 모델이 보는 창이 이름을 지나 미끄러지는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*상자는 모델이 보는 범위입니다. 마지막 턴에는 이름이 그 밖으로 밀려나 있습니다.*
+*파란색은 나(you)이고 회색은 봇(bot)이고 상자는 모델이 보는 범위(what the model sees)입니다. 6번째 턴에는 이름이 상자 밖에 있습니다.*
 
 ![기록에서 로그까지 한 턴의 흐름](../assets/diagram-chat-turn.gif)
 
-*모델은 호출 사이에 아무것도 기억하지 않습니다.*
+*앱이 기록을 보관하고(노란색) 자르고(Trim, 보라색) 모델을 부르고(파란색) 한 턴을 로그로 남깁니다(초록색).*
 
 ![자르면 잊고 고정하면 기억하는 흐름](../assets/diagram-pin-fact.gif)
 
-*고정한 사실은 잘려도 남습니다.*
+*빨간색 길은 고정하지 않아서(no pin) 이름이 잘려 나갑니다. 초록색 길은 고정한(pin) 이름이 남습니다.*
 
 ![턴마다 보낸 글자 수와 한도](../assets/fig-history-window.gif)
 
-*4번째 턴부터 모델이 보는 글에서 이름이 사라집니다.*
+*주황색 턴에서는 모델이 이름을 보지 못합니다. 점선은 한도(limit) 90자입니다.*
 
 <details><summary>The math (optional)</summary>
 
-한도는 90자입니다. 여섯 턴은 20자와 37자와 59자와 82자와 79자와 78자를 보내고 메시지를 1개와 3개와 5개와 6개와 4개와 5개 남깁니다.
-
-4번째 턴에서 기록은 메시지 7개인데 6개만 들어가므로 첫 메시지 "Hi, my name is Mina."가 빠집니다. 6번째 턴에서 봇은 "I do not know your name."이라고 답합니다.
+여섯 턴은 차례로 기록 20, 37, 59, 82, 79, 78자를 보내고 메시지를 1, 3, 5, 6, 4, 5개 남깁니다. 6번째 턴에서 봇은 "I do not know your name."이라고 답합니다.
 
 이름을 system prompt에 고정하면 6번째 턴에서 "Your name is Mina."라고 답합니다.
 
@@ -59,15 +73,17 @@
 가장 새 메시지부터 거꾸로 담다가 한도를 넘으면 멈춥니다. 답은 단어씩 스트리밍합니다.
 
 ```python
+# messages of 20, 6 and 11 characters, limit 20 -> the 6 and the 11
 def trim_history(messages, max_chars):
     kept, total = [], 0
-    for msg in reversed(messages):
+    for msg in reversed(messages):  # newest first
         total += len(msg["content"])
         if total > max_chars:
             break
         kept.append(msg)
     return list(reversed(kept))
 
+# list(stream("Your name is Mina.")) -> ["Your ", "name ", "is ", "Mina."]
 def stream(reply):
     for word in re.findall(r"\S+\s*", reply):
         yield word
@@ -83,7 +99,7 @@ python3 phases/18-real-world-ai-projects/01-a-chatbot/code/main.py
 
 ## 실제 도구로 보기
 
-`fake_model`을 제공자의 호출로 바꾸고 `stream`을 SSE 응답으로 내보내세요. 제공자들은 streaming 이벤트를 문서로 설명하고 FastAPI는 generator를 스트리밍할 수 있습니다.
+`fake_model`을 제공자의 호출로 바꾸세요. FastAPI는 `stream`을 SSE 응답으로 보낼 수 있습니다.
 
 Sources: [Claude streaming](https://docs.claude.com/en/docs/build-with-claude/streaming),
 [OpenAI text guide](https://platform.openai.com/docs/guides/text),
@@ -95,6 +111,16 @@ Sources: [Claude streaming](https://docs.claude.com/en/docs/build-with-claude/st
 
 ## 연습 문제
 
-1. 여섯 턴 내내 이름이 남는 가장 작은 `MAX_CHARS`를 찾아보세요.
-2. 좋아하는 음료 같은 두 번째 사실을 고정하고 테스트하세요.
-3. 답이 100단어를 넘지 않는다는 규칙 테스트를 추가하세요.
+1. 한도가 20자입니다. 메시지는 오래된 것부터 20자, 6자, 11자입니다. 어느 메시지를 보냅니까?
+2. 6번째 턴에서 메시지 11개를 모두 더하면 160자입니다. 이름까지 보내는 가장 작은 `MAX_CHARS`는 얼마입니까?
+3. 앱은 "my name is"라는 말을 읽을 때만 이름을 고정합니다. `main.py`에서 `"Hi, my name is Mina."`를 `"Hi, call me Mina."`로 바꿉니다. 고정하는 봇은 이제 이름을 물으면 뭐라고 답합니까?
+
+<details><summary>정답</summary>
+
+1. 11자와 6자를 보냅니다. 둘을 더하면 17자이고 20자까지 더하면 37자가 됩니다.
+2. 160입니다. 이름이 가장 오래된 메시지라서 열한 개가 모두 들어가야 합니다.
+3. "I do not know your name."입니다. "my name is"와 맞는 말이 없어서 고정한 것이 없습니다.
+
+사이트 미션: 5번째 턴입니다. 남는 메시지는 1, 3, 5, 7, 8, 8개인데 5번째 턴의 메시지는 9개입니다.
+
+</details>

@@ -30,27 +30,42 @@
 
 세 작업 모두 글을 세기로 바꾸고 그 세기를 비교합니다. 라벨 하나가 이기거나 태그 하나가 이기거나 문서 하나가 가장 높은 점수를 받습니다.
 
+```text
+도움말 6쪽에서 refund my payment 찾기
+
+refund는 1쪽에만 있음:   가중치 2.25
+the는 4쪽에 있음:        가중치 1.34
+my, payment는 어디에도 없어서 건너뜀
+
+환불 안내 쪽에는 refund가 두 번 나옴
+refund의 무게:      2 x 2.25 = 4.50
+이 쪽 무게 목록 전체의 길이:   7.29
+점수 = 4.50 / 7.29 = 0.62
+나머지 5쪽에는 refund가 없음: 0
+환불 안내 쪽이 1등
+```
+
 [![질의에 낱말을 더하면 검색 결과 순서가 바뀌는 영상](../assets/clip.gif)](../assets/clip.mp4)
 
-*낱말을 더할 때마다 가장 잘 맞는 문서가 바뀝니다.*
+*가장 잘 맞는 문서는 주황색이고 나머지는 파란색입니다. `invoice`를 더하면 카드 문서(update card)가 맨 위로 올라갑니다.*
 
 ![naive Bayes 모델 하나가 글에 라벨을 붙이고 token에 태그를 붙인다](../assets/diagram-one-model.gif)
 
-*같은 모델이 글에 라벨을 붙이거나 token에 태그를 붙입니다.*
+*세기 모델 하나(보라색)가 글 전체(whole text)에 라벨(초록색)을 붙이거나 낱말마다(each token) 태그(주황색)를 붙입니다.*
 
 ![TF-IDF 가중치, cosine 점수, 정렬된 목록](../assets/diagram-tfidf-search.gif)
 
-*검색은 질의를 순위 목록으로 바꿉니다.*
+*낱말 가중치(파란색)가 vector(보라색)가 되고 cosine 점수(초록색)가 문서의 순위를 정합니다.*
 
 ![정답 라벨의 확률과 idf 가중치](../assets/fig-probability-and-idf.gif)
 
-*파란색은 billing이고 주황색은 tech이며 드문 낱말이 더 무겁습니다.*
+*왼쪽에서 파란색은 billing(요금) 티켓이고 주황색은 tech(기술) 티켓이고 막대 길이는 정답 라벨에 준 확률입니다. 오른쪽에서는 드문 낱말일수록 무겁습니다.*
 
 <details><summary>The math (optional)</summary>
 
 naive Bayes는 `log P(label) + Σ log P(word | label)`이 가장 큰 라벨을 고릅니다. 어떤 낱말도 확률이 0이 되지 않도록 모든 세기에 1을 더합니다. "refund my card"의 billing 확률은 0.98이고 시험 티켓 6개 중 6개가 맞습니다.
 
-가중치는 `idf = ln((1 + N) / (1 + df)) + 1`입니다. 문서가 6개일 때 `refund`의 가중치는 2.25이고 `the`는 1.34입니다. cosine은 내적을 두 길이의 곱으로 나눈 값입니다.
+가중치는 `idf = ln((1 + N) / (1 + df)) + 1`입니다. `N`은 문서 수이고 `df`는 그 낱말이 있는 문서 수입니다. cosine은 내적을 두 길이의 곱으로 나눈 값입니다.
 
 </details>
 
@@ -59,14 +74,17 @@ naive Bayes는 `log P(label) + Σ log P(word | label)`이 가장 큰 라벨을 �
 같은 세기 모델이 글에 라벨을 붙이고 두 단서로 token에 태그를 붙입니다. 두 단서는 대문자로 시작하는지와 바로 앞 낱말입니다.
 
 ```python
+# TRAIN holds 6 billing and 6 tech tickets
+# train(TRAIN) -> label counts 6 and 6, plus word counts per label
 def train(examples):
     cls, cnt = Counter(y for _, y in examples), defaultdict(Counter)
     for f, y in examples:
-        cnt[y].update(f)
+        cnt[y].update(f)  # "refund my card" adds 1 to each of its words
     return cls, cnt
 
+# search("refund my payment", DOCS)[0] -> (0, 0.62): page number, score
 def search(query, docs):
-    w = idf(docs)
+    w = idf(docs)  # rare words get a high weight
     return sorted(((i, cos(vec(query, w), vec(d, w))) for i, d in enumerate(docs)), key=lambda p: -p[1])
 ```
 
@@ -91,6 +109,16 @@ Sources: [scikit-learn text features](https://scikit-learn.org/stable/modules/fe
 
 ## 연습 문제
 
-1. "get my money back"를 검색하고 모든 점수가 왜 0인지 말하세요.
-2. "Omar visited Cairo"에 태그를 붙이고 모델이 무엇을 틀렸고 왜 그런지 말하세요.
-3. `BILL`에 billing 티켓 세 개를 더하고 가장 약한 시험 티켓이 나아지는지 보세요.
+1. `your`는 도움말 6쪽 중 2쪽에 있습니다. `your`, `the`, `refund`를 가중치가 높은 순서로 놓으세요.
+2. "get my money back"은 모든 쪽에서 0점입니다. 왜 그렇습니까? 낱말 하나를 바꿔 환불 안내 쪽이 이기게 하세요.
+3. `code/main.py`에서 `Lena moved to Oslo`를 `Omar visited Cairo`로 바꾸세요. 어느 태그가 틀렸고 왜 그렇습니까?
+
+<details><summary>정답</summary>
+
+1. `refund`(1쪽), `your`(2쪽), `the`(4쪽) 순서입니다. 가중치는 2.25, 1.85, 1.34입니다.
+2. 네 낱말 모두 어느 쪽에도 없습니다. "get my refund back"은 0.62점입니다.
+3. Cairo에 LOC(장소)가 아니라 PER(사람)가 붙습니다. 모델은 "visited"를 본 적이 없어서 대문자 단서만 남습니다. 훈련에서 대문자는 사람 5번, 장소 5번이라 동점이고 먼저 나온 라벨이 이깁니다.
+
+사이트 미션: `invoice`가 있으면 카드 문서(번호 2)가 0.47 대 0.36으로 앞섭니다. 빼면 환불 문서(번호 0)가 0.44 대 0.29로 앞섭니다.
+
+</details>

@@ -127,7 +127,7 @@
 | **Loss** | 손실입니다. 모델이 얼마나 틀렸는지를 나타내는 숫자 하나입니다. 학습은 이 값을 작게 만들려고 합니다. | [01-02](phases/01-mathematics-and-foundations/02-gradients-and-descent/docs/ko.md) |
 | **LSTM** | 기억 칸 둘레에 forget gate, input gate, output gate를 둔 순환 셀입니다. | [06-03](phases/06-deep-learning/03-memory-in-sequences/docs/ko.md) |
 | **Matrix** | 행렬입니다. 숫자를 가로세로로 늘어놓은 표입니다. 벡터를 넣으면 늘 같은 규칙으로 다른 벡터를 내놓습니다. 가로줄은 행, 세로줄은 열이라고 합니다. | [01-01](phases/01-mathematics-and-foundations/01-vectors-and-matrices/docs/ko.md) |
-| **Matrix factorization** | 좋아요 행렬을 사용자와 항목의 작은 숨은 요인으로 쪼갠 뒤 그 요인으로 점수를 다시 만드는 방법입니다. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/ko.md) |
+| **Matrix factorization** | 사용자와 항목을 학습한 숫자 몇 개로 나타낸 뒤 서로 곱해서 모든 짝의 점수를 내는 방법입니다. SVD가 그중 하나입니다. | [18-04](phases/18-real-world-ai-projects/04-a-recommender/docs/ko.md) |
 | **MCP** | Model Context Protocol입니다. agent가 서버의 tool 목록을 보고 부르는 표준 방식입니다. | [11-03](phases/11-ai-agents/03-many-agents-and-mcp/docs/ko.md) |
 | **Message history** | 앱이 새 질문마다 모델에게 보내는 이전 메시지 목록입니다. | [18-01](phases/18-real-world-ai-projects/01-a-chatbot/docs/ko.md) |
 | **Metadata filter** | 사이즈나 날짜처럼 항목의 라벨에 거는 규칙으로 모든 결과가 통과해야 합니다. | [13-02](phases/13-vector-databases-and-storage/02-filters-storage-and-choice/docs/ko.md) |
@@ -216,7 +216,7 @@
 | **State** | 질문과 지금까지의 답과 아직 빠진 것처럼 한 번의 실행이 함께 보는 공유 메모입니다. | [12-01](phases/12-ai-frameworks-and-libraries/01-chains-and-graphs/docs/ko.md) |
 | **Status code** | 응답에 담겨 일이 어떻게 되었는지 알려 주는 숫자입니다. 성공은 200이고 입력 문제는 422입니다. | [03-03](phases/03-python-for-ai/03-a-first-model-behind-an-api/docs/ko.md) |
 | **Step cap** | 한 번의 실행에서 도구를 부를 수 있는 횟수의 고정 상한입니다. | [18-05](phases/18-real-world-ai-projects/05-a-research-agent/docs/ko.md) |
-| **Step limit** | 프로그램이 멈추기 전에 루프가 돌 수 있는 횟수의 하드 상한입니다. | [11-01](phases/11-ai-agents/01-the-agent-loop/docs/ko.md) |
+| **Step limit** | 루프가 돌 수 있는 횟수의 절대 상한입니다. 여기에 닿으면 프로그램이 루프를 멈춥니다. | [11-01](phases/11-ai-agents/01-the-agent-loop/docs/ko.md) |
 | **Streaming** | 답이 만들어지는 대로 단어씩 화면에 보내는 일입니다. | [18-01](phases/18-real-world-ai-projects/01-a-chatbot/docs/ko.md) |
 | **Stride** | 창이 점수 하나를 내고 나서 몇 픽셀 움직이는지입니다. | [06-02](phases/06-deep-learning/02-convolutions/docs/ko.md) |
 | **Supply chain** | 내 코드가 돌기 전에 내려받아 믿게 되는 모델 파일이나 데이터셋 같은 모든 것입니다. | [17-02](phases/17-ai-security-and-governance/02-privacy-and-model-security/docs/ko.md) |

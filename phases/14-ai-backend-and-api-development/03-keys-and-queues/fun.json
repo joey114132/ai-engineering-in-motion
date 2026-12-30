@@ -1,12 +1,12 @@
 {
   "en": {
     "hook": "A queue that lives in memory dies with the process. One that is written to disk comes back and finishes the job.",
-    "mission": "Run `simulate` with `crash_job=5` and predict how many jobs the memory queue finishes before you run it.",
-    "clip": "A worker dies holding job 3. The top row, a queue in memory, loses jobs 3 to 6. The bottom row, a database queue, retries job 3 after its lease runs out and finishes all six. States come from the real queue code."
+    "mission": "Open `phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py` in a text editor and change `simulate(d + \"/q.db\")` to `simulate(d + \"/q.db\", crash_job=5)`, so the worker dies holding job 5. Save it. The label will still say job 3. Predict the first number, the jobs finished in memory, then run `python3 phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py`. Undo the change afterwards.",
+    "clip": "A worker dies holding job 3 (yellow). Green jobs are done and orange ones are lost. The top row, a queue in memory, loses jobs 3 to 6. The bottom row, a database queue, retries job 3 after its lease runs out and finishes all six. States come from the real queue code."
   },
   "ko": {
     "hook": "메모리에만 있는 큐는 프로세스와 함께 죽어요. 디스크에 적힌 큐는 돌아와서 작업을 끝내요.",
-    "mission": "`simulate`를 `crash_job=5`로 돌리고 실행하기 전에 메모리 큐가 몇 개를 끝낼지 예측해 보세요.",
-    "clip": "작업자가 3번 작업을 쥔 채 죽습니다. 위 줄인 메모리 큐는 3번부터 6번까지 잃습니다. 아래 줄인 데이터베이스 큐는 lease가 끝난 뒤 3번을 다시 해서 여섯 개를 모두 끝냅니다. 상태는 실제 큐 코드에서 나온 값입니다."
+    "mission": "텍스트 편집기로 `phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py`를 열고 `simulate(d + \"/q.db\")`를 `simulate(d + \"/q.db\", crash_job=5)`로 바꿔 저장하세요. 작업자가 5번을 쥔 채 죽습니다. 출력의 설명 글자는 그대로 job 3입니다. 첫 숫자인 메모리 큐가 끝낸 개수를 예측한 다음 `python3 phases/14-ai-backend-and-api-development/03-keys-and-queues/code/main.py`를 실행하세요. 나중에 원래대로 되돌리세요.",
+    "clip": "작업자가 3번 작업(노란색)을 쥔 채 죽습니다. 초록색은 끝난 작업이고 주황색은 잃은 작업입니다. 위 줄인 메모리 큐는 3번부터 6번까지 잃습니다. 아래 줄인 데이터베이스 큐는 lease가 끝난 뒤 3번을 다시 해서 여섯 개를 모두 끝냅니다. 상태는 실제 큐 코드에서 나온 값입니다."
   }
 }

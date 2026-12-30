@@ -33,7 +33,7 @@
    "It ignores headroom"
   ],
   "answer": 1,
-  "explanation": "It reacts to the past. During the morning ramp the load is higher than last hour's, so capacity is short once."
+  "explanation": "It reacts to the past. During the morning ramp the load is higher than last hour's, so capacity is short until it catches up."
  },
  {
   "id": 4,

@@ -30,25 +30,39 @@ To write "keys ... are", the model must remember "keys" across many words. The n
 
 Language needs long memory, and the fixes are the gates inside LSTMs and the direct look of attention in transformers.
 
+```text
+plain RNN: new h = tanh(0.5 x old h + input)
+step 1, a pulse of 1: tanh(1) = 0.762
+step 2, silence: tanh(0.5 x 0.762) = 0.363
+step 3, silence: tanh(0.5 x 0.363) = 0.180
+step 12: 0.0003
+
+gated cell: forget gate 0.95 keeps 95 percent
+after 1 step:   0.95
+after 2 steps:  0.95 x 0.95 = 0.90
+after 23 steps: 0.31
+with a gate of 0.5, after 23 steps: 0.0000001
+```
+
 [![Three curves show how much of an early pulse is left over time](../assets/clip.gif)](../assets/clip.mp4)
 
-*The plain RNN loses the pulse fast while the other two keep it.*
+*The plain RNN (orange) loses the pulse fast. The gated cell (blue) fades slowly; attention (green) stays near 1.*
 
 ![A plain RNN multiplies the memory at every step](../assets/diagram-rnn-unrolled.gif)
 
-*Each step keeps about half, so little is left after twelve.*
+*Each step keeps about half, so little is left after twelve (red).*
 
 ![A gated cell has forget, input and output gates](../assets/diagram-gates.gif)
 
-*The forget gate decides how much old memory stays.*
+*The forget gate (yellow) decides how much old memory stays.*
 
 ![Signal left after 24 steps against forget gate value](../assets/fig-forget-gate.gif)
 
-*A forget gate near 1 keeps the signal for a long time.*
+*A forget gate near 1 keeps the signal for a long time (blue). The plain RNN (orange) stays near zero.*
 
 <details><summary>The math (optional)</summary>
 
-The plain cell is `h = tanh(0.5 h + x)`. A pulse of 1 leaves 0.762 at step 1, 0.022 at step 6 and 0.0003 at step 12. The gated cell with forget gate 0.95 leaves 0.718 at step 1, 0.483 at step 12 and about 0.28 at step 24. The memory keeps 0.31 after 23 forget steps (0.95 multiplied 23 times), and the output gate shows 0.28.
+The gated cell with forget gate 0.95 leaves 0.718 at step 1, 0.483 at step 12 and about 0.28 at step 24. The memory keeps 0.31 (0.95 multiplied 23 times), and the output gate shows 0.28.
 
 Attention gives the pulse's step a score of 6 and every other step 0, so its weight is `e^6 / (e^6 + T - 1)`. That is 0.95 at T = 24 steps, reached in one hop. A plain RNN needs 19 hops over 20 steps.
 
@@ -59,6 +73,7 @@ Attention gives the pulse's step a score of 6 and every other step 0, so its wei
 Both cells run over the same pulse. The gated one multiplies old memory by the forget gate, not by a shrinking weight.
 
 ```python
+# rnn_run([1, 0, 0]) -> 0.762, 0.363, 0.180
 def rnn_run(xs, w=0.5, u=1.0):
     h, out = 0.0, []
     for x in xs:
@@ -66,6 +81,7 @@ def rnn_run(xs, w=0.5, u=1.0):
         out.append(h)
     return out
 
+# lstm_run([1, 0, 0]) -> 0.718, 0.697, 0.676
 def lstm_run(xs, bf=logit(0.95)):
     c, out = 0.0, []
     for x in xs:
@@ -75,6 +91,7 @@ def lstm_run(xs, bf=logit(0.95)):
         out.append(float(sigmoid(3.0) * np.tanh(c)))  # output gate shows most of the memory
     return out
 
+# after 12 steps: remembered(rnn_run, 12) -> 0.0003, remembered(lstm_run, 12) -> 0.483
 def remembered(run, t, **kw):
     pulse, silent = run([1.0] + [0.0] * (t - 1), **kw), run([0.0] * t, **kw)
     return float(abs(pulse[-1] - silent[-1]))
@@ -99,6 +116,16 @@ Sources: [torch.nn.LSTM](https://docs.pytorch.org/docs/stable/generated/torch.nn
 
 ## Exercises
 
-1. Set `w=1.0` in `rnn_run` and describe what the memory does.
-2. Pass `bf=logit(0.99)` to `lstm_run` and read `remembered` at 24 steps.
-3. Move the pulse to the middle of the sequence and predict `remembered`.
+1. A forget gate keeps 0.9 of the memory per step. After how many steps is less than half left?
+2. In `code/main.py`, change `w: float = 0.5` to `w: float = 1.0`. What does the RNN now keep after 24 steps, and why not 1?
+3. The pulse arrives at step 13 of 24. Which row printed by `main.py` shows what is left at the end?
+
+<details><summary>Answers</summary>
+
+1. 7 steps. 0.9 multiplied 6 times is 0.53, and 7 times is 0.48.
+2. About 0.24 instead of 0. The memory is no longer halved, but tanh still shrinks it a little each step.
+3. The row for 12 steps, since steps 13 to 24 are 12. The RNN keeps 0.0003 and the gated cell 0.483.
+
+Site mission: no real difference. Both keep about 0.0000001, because a gate of 0.5 halves the memory at every step too.
+
+</details>
